@@ -1,0 +1,13 @@
+{
+    "data_version": "demo-v1",
+    "users": [
+        {
+            "id": "user_a",
+            "display_name": "演示用户A"
+        },
+        {
+            "id": "user_b",
+            "display_name": "演示用户B"
+        }
+    ]
+}

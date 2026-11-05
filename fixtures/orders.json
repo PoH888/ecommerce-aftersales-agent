@@ -1,0 +1,55 @@
+{
+    "data_version": "demo-v1",
+    "orders": [
+        {
+            "id": "order_a_001",
+            "user_id": "user_a",
+            "product_name": "蓝牙耳机",
+            "status": "DELIVERED",
+            "purchased_at": "2026-10-31T12:00:00+08:00",
+            "delivered_at": "2026-11-03T12:00:00+08:00",
+            "returnable": true,
+            "version": 1
+        },
+        {
+            "id": "order_a_002",
+            "user_id": "user_a",
+            "product_name": "蓝牙耳机",
+            "status": "DELIVERED",
+            "purchased_at": "2026-10-30T12:00:00+08:00",
+            "delivered_at": "2026-11-02T12:00:00+08:00",
+            "returnable": true,
+            "version": 1
+        },
+        {
+            "id": "order_a_003",
+            "user_id": "user_a",
+            "product_name": "薯片",
+            "status": "DELIVERED",
+            "purchased_at": "2026-10-25T12:00:00+08:00",
+            "delivered_at": "2026-10-28T12:00:00+08:00",
+            "returnable": true,
+            "version": 1
+        },
+        {
+            "id": "order_a_004",
+            "user_id": "user_a",
+            "product_name": "双肩背包",
+            "status": "SHIPPED",
+            "purchased_at": "2026-10-31T12:00:00+08:00",
+            "delivered_at": null,
+            "returnable": true,
+            "version": 1
+        },
+    {
+            "id": "order_b_001",
+            "user_id": "user_b",
+            "product_name": "中性笔",
+            "status": "DELIVERED",
+            "purchased_at": "2026-11-01T12:00:00+08:00",
+            "delivered_at": "2026-11-04T12:00:00+08:00",
+            "returnable": true,
+            "version": 1
+    }
+    ]
+}
