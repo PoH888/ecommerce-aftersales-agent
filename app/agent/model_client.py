@@ -1,4 +1,5 @@
 import json
+from asyncio import get_running_loop, timeout_at
 from typing import Any, Literal
 
 import httpx
@@ -200,6 +201,70 @@ def parse_model_response(raw_response: Any) -> ModelResponse:
     except ValidationError as exc:
         raise ModelResponseError("模型标识或用量字段无效。") from exc
 
+def build_assistant_tool_message(response: ModelResponse) -> dict[str, Any]:
+    """将含工具调用的模型回复转换为可回填的 assistant 消息。
+    
+    Args:
+        response: 已解析的模型回复，包含正文和本次提出的工具调用。
+    
+    Returns:
+        一条 assistant 消息，包含原正文和按原顺序排列的工具调用。
+
+    Raises:
+        TypeError: 工具参数包含无法序列化的值。
+        ValueError: 回复没有工具调用，或工具参数无法编码为合法 JSON。
+    """
+    # 检查模型回复是否含有工具调用
+    if not response.tool_calls:
+        raise ValueError("模型回复没有工具调用。")
+
+    # 按模型给出的顺序保存整组调用，供下一次请求回填
+    tool_calls: list[dict[str, Any]] = []
+    for call in response.tool_calls:
+        tool_calls.append(
+            {
+                "id": call.call_id,            # 保留原始调用标识，供工具结果与这次请求配对
+                "type": "function",            # 标明本次调用使用函数工具
+                "function": {
+                    "name": call.name,         # 保留模型请求的工具名称
+                    "arguments": json.dumps(    # 将参数字典转为 JSON 字符串，保留中文并拒绝非有限数值
+                        call.arguments,
+                        ensure_ascii=False,
+                        allow_nan=False,
+                    ),
+                },
+            }
+        )
+
+    return {
+        "role": "assistant",
+        "content": response.text, # 保留模型正文。仅有工具调用时，沿用空字符串
+        "tool_calls": tool_calls, # 将本次回复的全部调用放在同一条消息里
+    }
+
+def build_tool_result_message(
+    call_id: str,
+    result: dict[str, Any],    
+) -> dict[str, Any]:
+    """将一次工具返回转换为可回填的 tool 消息。
+    
+    Args:
+        call_id: 对应工具请求的原始调用标识。
+        result: 工具的完整返回字典，包含成功数据或错误信息。
+
+    Returns:
+        一条 tool 消息，包含对应的调用标识和 JSON 格式的结果正文。
+
+    Raises:
+        TypeError: 工具结果包含无法序列化的值。
+        ValueError: 工具结果无法编码为合法 JSON。
+    """
+    return {
+        "role": "tool",
+        "tool_call_id": call_id,
+        "content": json.dumps(result, ensure_ascii=False, allow_nan=False),
+    }
+
 
 class ModelRequestError(RuntimeError):
     """表示模型请求在网络传输或 HTTP 状态检查阶段失败。"""
@@ -209,6 +274,76 @@ class ModelTimeoutError(ModelRequestError):
 
 class ModelAuthenticationError(ModelRequestError):
     """表示模型服务拒绝了本次请求使用的访问凭证。"""
+
+
+def _build_model_request_parts(
+    settings: Settings,
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]] | None,
+    tool_choice: Literal["auto", "required"],
+) -> tuple[str, dict[str, str], dict[str, Any]]:
+    """构造一次模型请求需要的地址、请求头和请求体。
+    
+    Args:
+        settings: 模型服务地址、模型名称和访问凭证。
+        messages: 按发送顺序排列的对话消息。
+        tools: 提供给模型的工具定义。
+        tool_choice: 有工具时使用的调用选择方式。
+
+    Returns:
+        二元请求内容及其地址，按 url、headers、payload 的顺序返回。
+    """
+    # 将服务根地址转为对话接口地址
+    url = f"{str(settings.model_base_url).rstrip('/')}/chat/completions"
+
+    # 将访问凭证放进认证请求头
+    headers = {"Authorization": f"Bearer {settings.model_api_key.get_secret_value()}"}
+
+    # 指定模型和消息，使用非流式响应和当前工具调用模式
+    payload: dict[str, Any] = {
+        "model": settings.model_name,
+        "messages": messages,
+        "stream": False,
+        "thinking": {"type": "disabled"},
+    }
+
+    # 检查是否提供了工具
+    if tools:
+        payload["tools"] = tools
+        payload["tool_choice"] = tool_choice
+
+    return url, headers, payload
+
+def _parse_model_http_response(response: httpx.Response) -> ModelResponse:
+    """检查模型服务的 HTTP 响应，并转换为项目使用的模型结果。
+    
+    Args:
+        response: 模型服务返回的 HTTP 响应。
+
+    Returns:
+        包含正文、工具调用和可用 Token 用量的模型结果。
+
+    Raises:
+        ModelAuthenticationError: 服务返回 HTTP 401。
+        ModelRequestError: 服务返回其他非成功状态。
+        ModelResponseError: 响应无法解码，或模型字段不符合约定。
+    """
+    # 检查服务是否拒绝认证
+    if response.status_code == 401:
+        raise ModelAuthenticationError("模型服务认证失败，请检查 MODEL_API_KEY。")
+
+    # 检查其他 HTTP 状态
+    if not response.is_success:
+        raise ModelRequestError(f"模型服务返回 HTTP {response.status_code}。")
+
+    # 将响应解码为 Python 数据
+    try:
+        raw_response = response.json()
+    except ValueError as exc:
+        raise ModelResponseError("模型服务返回的内容无法解析为 JSON。") from exc
+
+    # 复用现有的字段校验和转化，返回统一的模型回复
+    return parse_model_response(raw_response)
 
 def request_model(
         client: httpx.Client,
@@ -236,24 +371,10 @@ def request_model(
         ModelRequestError: 发生其他网络错误，或服务器返回其他非成功状态。
         ModelResponseError: 响应无法解码为 JSON，或响应结构无效
     """
-    # 将服务根地址和接口路径拼接成请求地址
-    url = f"{str(settings.model_base_url).rstrip('/')}/chat/completions"
-
-    # 取出访问凭证放入认证头，供模型服务验证本次请求
-    headers = {"Authorization": f"Bearer {settings.model_api_key.get_secret_value()}"}
-
-    # 指定模型和对话。使用完整 JSON 回复，并允许验收时要求模型调用工具
-    payload: dict[str, Any] = {
-        "model": settings.model_name,
-        "messages": messages,
-        "stream": False,
-        "thinking": {"type": "disabled"},
-    }
-
-    # 本次有可用工具时，将工具定义和选择方式一起发送给模型
-    if tools:
-        payload["tools"] = tools
-        payload["tool_choice"] = tool_choice
+    # 构造一次模型请求需要的地址、请求头和请求体
+    url, headers, payload = _build_model_request_parts(
+        settings, messages, tools, tool_choice
+    )
 
     # 发送一次模型请求。收到响应后继续检查状态码
     try:
@@ -269,19 +390,68 @@ def request_model(
     except httpx.RequestError:
         raise ModelRequestError("发送模型请求失败。") from None
 
-    # 检查模型服务是否拒绝认证。失败时提示需要检查的配置项
-    if response.status_code == 401:
-        raise ModelAuthenticationError("模型服务认证失败，请检查 MODEL_API_KEY。")
+    return _parse_model_http_response(response)
 
-    # 只有成功状态才进入响应转换
-    if not response.is_success:
-        raise ModelRequestError(f"模型服务返回 HTTP {response.status_code}。")
+async def request_model_async(
+    client: httpx.AsyncClient,
+    settings: Settings,
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]] | None = None,
+    *,
+    deadline: float,
+    tool_choice: Literal["auto", "required"] = "auto",
+) -> ModelResponse:
+    """在本轮截止时间内向 DeepSeek 发起一次异步请求。
+    
+    Args:
+        client: 由调用方管理的异步 HTTP 客户端。
+        settings: 模型服务地址、模型名称和访问凭证。
+        messages: 按发送顺序排列的对话消息。
+        tools: 提供给模型的工具定义。
+        deadline: 由调用方用事件循环时钟计算的本轮截止点。
+        tool_choice: 有工具时使用的调用选择方式。
 
-    # 将响应体解码成 Python 数据
+    Returns:
+        在截止时间内完成解析的模型回复。
+
+    Raises:
+        ModelTimeoutError: 本轮时间用尽，或网络操作超时。
+        ModelAuthenticationError: 服务返回 HTTP 401。
+        ModelRequestError: 网络请求失败，或服务返回其他非成功状态。
+        ModelResponseError: 响应无法解码，或模型字段不符合约定。
+    """
+    url, headers, payload = _build_model_request_parts(
+        settings, messages, tools, tool_choice
+    )
+
+    # 用同一事件循环时钟计算剩余秒数
+    loop = get_running_loop()
+    remaining_seconds = deadline - loop.time()
+    if remaining_seconds <= 0:
+        raise ModelTimeoutError("本轮处理时间已用尽。")
+
+    # 用固定截止点约束完整的网络等待，并用剩余秒数限制各网络环节
     try:
-        raw_response = response.json()
-    except ValueError as exc:
-        raise ModelResponseError("模型服务返回的内容无法解析为 JSON。") from exc
+        async with timeout_at(deadline):
+            response = await client.post(
+                url,
+                headers=headers,
+                json=payload,
+                timeout=remaining_seconds,
+                follow_redirects=False,
+            )
+    except TimeoutError:
+        # 到达整轮截止点
+        raise ModelTimeoutError("本轮处理时间已用尽。") from None
+    except httpx.TimeoutException:
+        # 网络环节先超时
+        raise ModelTimeoutError("等待模型服务超时。") from None
+    except httpx.RequestError:
+        # 网络请求失败
+        raise ModelRequestError("发送模型请求失败。") from None
 
-    # 复用已有解析函数，将服务响应转换成 Agent 使用的结果
-    return parse_model_response(raw_response)
+    # 转换 HTTP 响应，再检查解析结束时是否还有时间交付结果
+    result = _parse_model_http_response(response)
+    if loop.time() >= deadline:
+        raise ModelTimeoutError("本轮处理时间已用尽。")
+    return result
