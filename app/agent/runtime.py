@@ -22,18 +22,22 @@ from app.agent.tracing import (
     TurnTrace,
     summarize_tool_arguments,
 )
+from app.agent.conversation_store import InMemoryConversationStore
 
 
 def _prepare_model_input(
     user_message: str,
+    *,
+    history: list[dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """准备一轮订单查询所需的起始消息和工具清单。
+    """组装模型本轮需要的规则、历史消息和当前问题。
 
     Args:
         user_message: 用户在本轮输入的原始问题。
+        history: 已完整结束的轮次消息，按发送顺序排列。
 
     Returns:
-        二元组 (messages, tools)。messages 保存按发送顺序排列的起始消息，
+        二元组 (messages, tools)。messages 是本轮使用的新消息列表，
         tools 保存提供给模型的已注册工具定义。
 
     Raises:
@@ -48,12 +52,20 @@ def _prepare_model_input(
         {
             "role": "system", # 提供订单查询、追问和失败说明的规则
             "content": ORDER_QUERY_SYSTEM_PROMPT,
-        },
-        {
-            "role": "user", # 保存用户问题原文，供模型提取订单线索
-            "content": user_message,
-        },
+        }
     ]
+
+    # 传入历史时按原顺序加入，保留工具调用和结果的配对
+    if history is not None:
+        messages.extend(history)
+
+    # 把当前输入放在末尾，作为模型本轮要处理的问题
+    messages.append(
+        {
+            "role": "user",
+            "content": user_message
+        }
+    )
 
     # 从注册表生成工具清单，使模型收到的定义与执行入口对应
     tools = get_tool_definitions()
@@ -64,12 +76,23 @@ def _prepare_model_input(
 class TurnLimitError(RuntimeError):
     """表示本轮剩余的次数或时间不足以继续执行。"""
 
+class ConversationBusyError(RuntimeError):
+    """表示同一会话已有一轮正在执行。"""
+
 @dataclass
 class _TurnState:
-    """保存一轮执行期间共享的消息、工具次数和截止时间。"""
-    messages: list[dict[str, Any]]    # 本轮对话消息，供下一次模型请求使用
-    remaining_tool_calls: int         # 本轮还允许尝试的工具次数
-    deadline: float                   # 以事件循环时钟表示的本轮截止点
+    """保存一轮 Agent 执行期间的消息、候选结果和执行预算。
+    Attributes:
+        messages: 本轮发送给模型的消息列表，工具结果追加到这里。
+        remaining_tool_calls: 本轮剩余的工具调用次数。
+        deadline: 用事件循环时钟表示的本轮截止点。
+        latest_candidate_orders: 本轮最后一次候选查询的结果。None 表示未查候选，
+            空列表表示查过但没有可用候选。
+    """
+    messages: list[dict[str, Any]]
+    remaining_tool_calls: int  
+    deadline: float
+    latest_candidate_orders: list[dict[str, Any]] | None = None
 
     def check_deadline(self) -> None:
         """检查本轮是否已经到达截止时间。
@@ -168,6 +191,13 @@ def _execute_tool_batch(
             state.messages.append(
                 build_tool_result_message(call.call_id, result)
             )
+
+            # 检查当前工具是否负责查候选。成功时保留原顺序，业务错误时暂存空列表
+            if call.name == "find_orders":
+                state.latest_candidate_orders = (
+                    result["data"]["orders"] if result["ok"] else []
+                )
+
         except BaseException as error:
             # 检查本次是否有事件对象，有时保存失败状态、阶段和异常类型
             if tool_event is not None:
@@ -201,6 +231,8 @@ async def run_agent_turn(
     current_user_id: str,
     demo_data: DemoData | None,
     trace: TurnTrace | None = None,
+    history: list[dict[str, Any]] | None = None,
+    candidate_orders: list[dict[str, Any]] | None = None
 ) -> str:
     """处理一次用户输入，并按需采集模型请求事件。
     
@@ -210,7 +242,9 @@ async def run_agent_turn(
         user_message: 用户在本轮输入的原始问题。
         current_user_id: 程序提供的用户编号，用于核对订单归属。
         demo_data: 本轮使用的演示资料快照。None 表示资料不可用。
-        trace: 本轮执行记录，传入时追加模型请求与工具处理的结果摘要
+        trace: 本轮执行记录，传入时追加模型请求与工具处理的结果摘要。
+        history: 会话消息列表，正常完成后追加本轮消息。None 表示独立单轮。
+        candidate_orders: 会话候选列表，正常完成时接收本轮最后一次候选查询的结果。
 
     Returns:
         模型给用户的答复正文或追问。
@@ -225,8 +259,11 @@ async def run_agent_turn(
     # 从本轮开始计算唯一截止点
     deadline = get_running_loop().time() + settings.max_turn_seconds
 
-    # 准备起始消息和工具定义。本轮后续请求都使用同一个消息列表
-    messages, tools = _prepare_model_input(user_message)
+    # 按当前会话的历史准备模型输入，本轮工具结果追加到新列表
+    messages, tools = _prepare_model_input(user_message, history=history)
+
+    # 记录本轮用户消息的下标，写回时从这里截取新消息
+    turn_start_index = len(messages) - 1
     state = _TurnState(
         messages=messages,
         remaining_tool_calls=settings.max_tool_calls,
@@ -291,8 +328,25 @@ async def run_agent_turn(
         # 检查收到回复时是否仍在预算内，到点时结束本轮
         state.check_deadline()
 
-        # 没有工具调用时，将正文交给用户，本轮到此结束。
+        # 检查模型是否还要调用工具。没有工具调用时，本轮答复已生成
         if not response.tool_calls:
+            # 传入会话列表时，补上最终答复，再写回本轮完整消息
+            if history is not None:
+                state.messages.append(
+                    {
+                        "role": "assistant",
+                        "content": response.text
+                    }
+                )
+                history.extend(state.messages[turn_start_index:])
+
+            # 本轮查过候选且入口提供了会话列表时，替换原列表内容
+            if (
+                candidate_orders is not None
+                and state.latest_candidate_orders is not None
+            ):
+                candidate_orders[:] = state.latest_candidate_orders
+
             return response.text
 
         # 检查是否还有下一次模型请求机会,没有余量时停止这一批工具调用
@@ -311,3 +365,72 @@ async def run_agent_turn(
 
     # 最后一次模型请求仍要求调用工具时，向调用方报告模型次数耗尽
     raise TurnLimitError("本轮模型调用次数已用尽。")
+
+async def run_conversation_turn(
+    client: httpx.AsyncClient,
+    settings: Settings,
+    user_message: str,
+    *,
+    store: InMemoryConversationStore,
+    conversation_id: str,
+    current_user_id: str,
+    demo_data: DemoData | None,
+    trace: TurnTrace | None = None,
+) -> str:
+    """核对会话归属，并独占该会话执行一轮 Agent。
+
+    Args:
+        client: 由调用方管理的异步 HTTP 客户端。
+        settings: 模型服务配置及本轮执行预算。
+        user_message: 用户本轮输入的原文。
+        store: 当前进程中多轮共用的会话存储。
+        conversation_id: 本轮要继续的会话编号。
+        current_user_id: 程序确认的用户编号，用于核对会话归属。
+        demo_data: 订单工具使用的演示资料快照。None 表示资料不可用。
+        trace: 可选的本轮执行记录，用于收集模型和工具事件。
+
+    Returns:
+        本轮生成的答复或追问正文。
+
+    Raises:
+        ConversationNotFoundError: 会话编号未知或归属与当前用户不符。
+        ConversationBusyError: 同一会话已有一轮正在执行。
+        TurnLimitError: 本轮次数或时间预算已用尽。
+        ModelRequestError: 模型请求失败。
+        ModelResponseError: 模型回复格式或工具调用标识不合法。
+        TypeError: 工具参数或结果包含无法序列化的值。
+        ValueError: 用户问题为空白，或工具参数或结果无法编码为合法 JSON。
+        CancelledError: 本轮任务被取消。
+    """
+    # 检查目标会话是否属于当前用户
+    conversation = store.get(
+        conversation_id,
+        current_user_id=current_user_id,
+    )
+
+    # 检查该会话是否已有一轮在执行。忙碌时拒绝新请求，保留正在执行的状态
+    if conversation.status == "RUNNING":
+        raise ConversationBusyError("该会话正在处理，请稍后再试。")
+
+    # 在第一次 await 前标记会话正在处理，让后续请求能看到占用状态
+    conversation.status = "RUNNING"
+    try:
+        # 使用已核对的用户编号执行本轮，供订单工具检查订单归属
+        answer = await run_agent_turn(
+            client,
+            settings,
+            user_message,
+            current_user_id=conversation.user_id,
+            demo_data=demo_data,
+            trace=trace,
+            history=conversation.messages,
+            candidate_orders=conversation.candidate_orders,
+        )
+    except BaseException:
+        # 执行异常或任务取消时标记失败，再把原异常交给调用方
+        conversation.status = "FAILED"
+        raise
+
+    # 正常答复后恢复空闲状态，把答复交给入口展示
+    conversation.status = "IDLE"
+    return answer

@@ -5,100 +5,46 @@ import httpx
 from pydantic import ValidationError
 
 from app.agent.model_client import ModelRequestError
-from app.agent.runtime import TurnLimitError, run_agent_turn
+from app.agent.runtime import TurnLimitError, run_conversation_turn
 from app.config import Settings
 from app.data.loader import DemoData, load_demo_data
 from app.agent.prompts import ORDER_QUERY_SYSTEM_PROMPT
 from app.agent.trace_store import save_turn_trace
 from app.agent.tracing import TurnTrace
+from argparse import ArgumentParser
+from app.agent.conversation_store import InMemoryConversationStore
 
 
 # 固定终端演示账号，供订单工具核对订单归属
 DEMO_USER_ID = "user_a"
 
 
-async def _run_once(
+def _run_logged_turn(
     settings: Settings,
     user_message: str,
     demo_data: DemoData,
     *,
-    trace: TurnTrace | None = None,
-) -> str:
-    """管理本轮使用的 HTTP 客户端，并将记录对象传入 Agent。
-    
+    store: InMemoryConversationStore,
+    conversation_id: str,
+    current_user_id: str,
+) -> int:
+    """执行一轮，展示结果并保存该轮执行记录。
+
     Args:
-        settings: 已校验的模型配置和本轮调用预算。
-        user_message: 从终端读取的问题原文。
-        demo_data: 订单工具在本轮使用的演示资料快照。
-         trace: 本轮执行记录，传入时采集模型与工具事件。
+        settings: 用于执行本轮的模型配置和预算。
+        user_message: 本轮要处理的问题原文。
+        demo_data: 订单工具使用的演示资料。
+        store: 终端各轮共用的会话存储。
+        conversation_id: 这条消息所属的会话编号。
+        current_user_id: 终端已确认的演示账号。
 
-    Returns:
-        可展示给用户的答复或追问。
-
-    Raises:
-        TurnLimitError: 本轮次数或时间预算已用尽。
-        ModelRequestError: 模型请求超时、认证失败或发生其他请求错误。
-        ModelResponseError: 模型回复格式或工具调用标识不合法。
-        TypeError: 工具参数或结果包含无法序列化的值。
-        ValueError: 问题为空白，或工具参数或结果无法编码为合法 JSON。
-    """
-    # 本轮的模型请求共用一个客户端，离开上下文时关闭连接
-    async with httpx.AsyncClient() as client:
-        # 问题交给模型理解，演示账号和资料交给工具核对归属
-        return await run_agent_turn(
-            client,
-            settings,
-            user_message,
-            current_user_id=DEMO_USER_ID,
-            demo_data=demo_data,
-            trace=trace,
-        )
-
-
-def main() -> int:
-    """读取一个订单问题，展示结果并保存本轮执行记录。
-    
     Returns:
         答复已展示且记录保存成功时返回 0。
-        已处理的失败返回 1，本轮执行被取消时返回 130。
+        已处理的失败返回 1，本轮取消时返回 130。
 
     Raises:
-        BaseException: 本轮执行中的其他系统级异常，在记录收尾后原样传回。
+        BaseException: 其他系统级异常在执行记录收尾后原样传回。
     """
-    # 读取本轮问题原文。输入流提前结束时提示用户并退出
-    try:
-        user_message = input("请输入订单问题：")
-    except EOFError:
-        print("未收到订单问题。", file=sys.stderr)
-        return 1
-
-    # 检查问题是否有正文。只有空白时直接退出，避免发起模型请求
-    if not user_message.strip():
-        print("订单问题不能为空。", file=sys.stderr)
-        return 1
-
-    # 加载模型配置和调用预算。读取或校验失败时给出固定提示
-    try:
-        settings = Settings()
-    except (ValidationError, OSError, UnicodeError):
-        print(
-            "模型配置加载失败。可运行 python -m app.main 查看配置提示。",
-            file=sys.stderr,
-        )
-        return 1
-
-    # 加载本轮订单工具使用的资料快照。加载失败时结束本轮
-    try:
-        demo_data = load_demo_data()
-    except ValueError:
-        print("演示资料加载失败，请检查 fixtures 目录。", file=sys.stderr)
-        return 1
-
-    # 检查固定账号是否存在于演示用户列表。找不到时停止查询
-    if not any(user.id == DEMO_USER_ID for user in demo_data.users):
-        print(f"演示资料缺少用户 {DEMO_USER_ID}。", file=sys.stderr)
-        return 1
-
     # 为即将开始的 Agent 执行创建记录，保存模型目标和本轮规则版本
     trace = TurnTrace.start(
         model_name=settings.model_name,
@@ -111,12 +57,15 @@ def main() -> int:
         # 先展示本轮编号，供用户关联终端结果与本地记录
         print(f"本轮标识：{trace.turn_id}", file=sys.stderr)
 
-        # 将记录对象传入异步入口，保存 Agent 返回的答复或追问
+        # 把当前会话和本轮执行记录交给异步入口，取得答复正文
         answer = asyncio.run(
             _run_once(
                 settings,
                 user_message,
                 demo_data,
+                store=store,
+                conversation_id=conversation_id,
+                current_user_id=current_user_id,
                 trace=trace,
             )
         )
@@ -169,6 +118,196 @@ def main() -> int:
 
     # 返回同时反映执行结果和记录保存结果的退出码
     return exit_code
+
+async def _run_once(
+    settings: Settings,
+    user_message: str,
+    demo_data: DemoData,
+    *,
+    store: InMemoryConversationStore,
+    conversation_id: str,
+    current_user_id: str,
+    trace: TurnTrace | None = None,
+) -> str:
+    """管理本轮使用的 HTTP 客户端，并将记录对象传入 Agent。
+    
+    Args:
+        settings: 已校验的模型配置和本轮调用预算。
+        user_message: 从终端读取的问题原文。
+        demo_data: 订单工具在本轮使用的演示资料快照。
+        store: 终端各轮共用的会话存储。
+        conversation_id: 本轮要继续的会话编号。
+        current_user_id: 终端已确认的演示账号，用于校验归属。
+        trace: 本轮执行记录，传入时采集模型与工具事件。
+
+    Returns:
+        可展示给用户的答复或追问。
+
+    Raises:
+        ConversationNotFoundError: 会话编号未知或归属与当前用户不符。
+        ConversationBusyError: 同一会话已有一轮正在执行。
+        TurnLimitError: 本轮次数或时间预算已用尽。
+        ModelRequestError: 模型请求失败。
+        ModelResponseError: 模型回复格式或工具调用标识不合法。
+        TypeError: 工具参数或结果包含无法序列化的值。
+        ValueError: 问题为空白，或工具参数或结果无法编码为合法 JSON。
+        CancelledError: 本轮任务被取消。
+    """
+    # 本轮的模型请求共用一个客户端，离开上下文时关闭连接
+    async with httpx.AsyncClient() as client:
+        # 问题交给模型理解，演示账号和资料交给工具核对归属
+        return await run_conversation_turn(
+            client,
+            settings,
+            user_message,
+            store=store,
+            conversation_id=conversation_id,
+            current_user_id=current_user_id,
+            demo_data=demo_data,
+            trace=trace,
+        )
+
+def _run_chat(
+    settings: Settings,
+    demo_data: DemoData,
+    *,
+    store: InMemoryConversationStore,
+) -> int:
+    """在终端处理连续消息、新建会话和演示账号切换。
+
+    Args:
+        settings: 本次终端对话使用的模型配置和执行预算。
+        demo_data: 订单工具和账号校验使用的演示资料。
+        store: 从启动到退出共用的会话存储。
+
+    Returns:
+        正常退出时返回 0，用户取消时返回 130。
+    """
+    # 为已校验的默认用户建会话，后续消息复用这个编号
+    current_user_id = DEMO_USER_ID
+    conversation = store.create(current_user_id=current_user_id)
+
+    # 保存可切换的演示账号编号，供 /user 校验
+    demo_user_ids = {user.id for user in demo_data.users}
+    print("输入 /new 新建会话，/user <用户编号> 切换账号，/exit 退出。")
+
+    while True:
+        try:
+            user_message = input(f"[{current_user_id}] 请输入订单问题：")
+        except EOFError:
+            # 输入流结束时正常退出连续模式
+            return 0
+        except KeyboardInterrupt:
+            # 等待输入时收到 Ctrl+C，按取消退出
+            print("\n会话已取消。", file=sys.stderr)
+            return 130
+
+        # 拆出命令名和参数。普通问题使用用户输入的原文
+        parts = user_message.strip().split(maxsplit=1)
+        if not parts:
+            print("订单问题不能为空。", file=sys.stderr)
+            continue
+
+        if parts == ["/exit"]:
+            return 0
+
+        if parts == ["/new"]:
+            # 为同一账号创建空会话，下一条消息使用新编号
+            conversation = store.create(current_user_id=current_user_id)
+            print("已新建会话。")
+            continue
+
+        if parts[0] == "/user":
+            # 检查命令是否指定了预置账号。校验失败时继续使用当前会话
+            if len(parts) != 2 or parts[1] not in demo_user_ids:
+                print("请输入有效的演示用户编号。", file=sys.stderr)
+                continue
+
+            # 切换到已校验的账号，并为它开启一段空会话。
+            current_user_id = parts[1]
+            conversation = store.create(current_user_id=current_user_id)
+            continue
+
+        # 用当前用户和会话编号处理本轮，单独保存这轮的执行记录
+        exit_code = _run_logged_turn(
+            settings,
+            user_message,
+            demo_data,
+            store=store,
+            conversation_id=conversation.conversation_id,
+            current_user_id=current_user_id,
+        )
+
+        # 取消时结束连续模式。可处理的单轮失败由上面的函数提示
+        if exit_code == 130:
+            return exit_code
+
+def main() -> int:
+    """根据终端参数启动单轮查询或连续对话。
+    
+    Returns:
+        正常完成时返回 0，已处理的启动或单轮失败返回 1，
+        用户取消时返回 130。
+
+    Raises:
+        SystemExit: 命令行参数无效或用户请求帮助时，由 argparse 结束进程。
+        BaseException: 执行中的其他系统级异常在记录收尾后原样传回。
+    """
+    # 读取运行模式。指定 --multi-turn 时由会话循环读取问题。
+    parser = ArgumentParser(description="在终端运行电商售后 Agent。")
+    parser.add_argument("--multi-turn", action="store_true", help="开启连续对话")
+    args = parser.parse_args()
+
+    # None 表示由连续模式读取输入。单轮模式在启动前校验本次问题
+    user_message: str | None = None
+    if not args.multi_turn:
+        try:
+            user_message = input("请输入订单问题：")
+        except EOFError:
+            print("未收到订单问题。", file=sys.stderr)
+            return 1
+
+        if not user_message.strip():
+            print("订单问题不能为空。", file=sys.stderr)
+            return 1
+
+    # 加载模型配置和调用预算。读取或校验失败时给出固定提示
+    try:
+        settings = Settings()
+    except (ValidationError, OSError, UnicodeError):
+        print(
+            "模型配置加载失败。可运行 python -m app.main 查看配置提示。",
+            file=sys.stderr,
+        )
+        return 1
+
+    # 加载本轮订单工具使用的资料快照。加载失败时结束本轮
+    try:
+        demo_data = load_demo_data()
+    except ValueError:
+        print("演示资料加载失败，请检查 fixtures 目录。", file=sys.stderr)
+        return 1
+
+    # 检查固定账号是否存在于演示用户列表。找不到时停止查询
+    if not any(user.id == DEMO_USER_ID for user in demo_data.users):
+        print(f"演示资料缺少用户 {DEMO_USER_ID}。", file=sys.stderr)
+        return 1
+
+    # 为这次终端运行创建一份存储，连续模式中的各轮共用它
+    store = InMemoryConversationStore()
+    if user_message is None:
+        return _run_chat(settings, demo_data, store=store)
+
+    # 单轮模式创建一段会话，执行一次后返回该轮退出码
+    conversation = store.create(current_user_id=DEMO_USER_ID)
+    return _run_logged_turn(
+        settings,
+        user_message,
+        demo_data,
+        store=store,
+        conversation_id=conversation.conversation_id,
+        current_user_id=DEMO_USER_ID,
+    )
 
 
 if __name__ == "__main__":
