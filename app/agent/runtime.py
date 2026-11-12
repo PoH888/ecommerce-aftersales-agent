@@ -1,5 +1,5 @@
 from asyncio import get_running_loop
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 from time import perf_counter
 
@@ -23,6 +23,12 @@ from app.agent.tracing import (
     summarize_tool_arguments,
 )
 from app.agent.conversation_store import InMemoryConversationStore
+from app.agent.aftersales_turn import (
+    AFTERSALES_TOOL,
+    AFTERSALES_TOOL_NAME,
+    handle_aftersales_input,
+)
+from app.agent.conversation import ConversationState
 
 
 def _prepare_model_input(
@@ -112,7 +118,9 @@ def _execute_tool_batch(
     demo_data: DemoData | None,
     model_call_number: int | None = None,
     trace: TurnTrace | None = None,
-) -> None:
+    aftersales_draft: ConversationState | None = None,
+    user_message: str = "",
+) -> str | None:
     """顺序执行本批工具、回填结果，并按需采集工具事件。
 
     工具执行或结果回填发生异常时，记录失败后交给外层处理。
@@ -124,6 +132,11 @@ def _execute_tool_batch(
         current_user_id: 程序提供的用户编号，用于核对订单归属。
         demo_data: 本轮使用的演示资料快照。None 表示资料不可用。
         trace: 本轮执行记录，传入时追加工具处理事件。
+        aftersales_draft: 本轮使用的临时售后会话，普通查单时为 None。
+        user_message: 本轮用户原文，供售后工具核对订单和描述。
+
+    Returns:
+        售后工具生成的最终答复。普通查单时返回 None。
 
     Raises:
         TurnLimitError: 本批请求数超过剩余工具次数，或本轮截止时间已到。
@@ -147,8 +160,11 @@ def _execute_tool_batch(
     state.check_deadline()
     state.messages.append(build_assistant_tool_message(response))    
 
+    # 保存售后工具生成的答复，供运行时结束本轮
+    aftersales_reply: str | None = None
+
     for call in response.tool_calls:
-        # 每次工具尝试前检查时间。到点时停止，保留此前已写入的结果。
+        # 每次工具尝试前检查时间。到点时停止，保留此前已写入的结果
         state.check_deadline()
 
         # 保存当前工具对应的事件对象，供执行后更新状态和耗时
@@ -178,13 +194,24 @@ def _execute_tool_batch(
         # 保存当前处理阶段，供异常事件指出失败位置
         stage: Literal["EXECUTE", "RESULT_MESSAGE"] = "EXECUTE"
         try:
-            # 执行入口检查工具名，查询函数校验参数。身份和资料由程序单独传入
-            result = execute_tool(
-                call.name,
-                call.arguments,
-                current_user_id=current_user_id,
-                demo_data=demo_data,
-            )
+            # 售后工具使用临时会话整理信息，普通查询按原注册表执行
+            if aftersales_draft is not None and call.name == AFTERSALES_TOOL_NAME:
+                result = handle_aftersales_input(
+                    call.arguments,
+                    conversation=aftersales_draft,
+                    user_message=user_message,
+                    demo_data=demo_data,
+                )
+                aftersales_reply = (
+                    result["data"]["reply"] if result["ok"] else result["error"]["message"]
+                )
+            else:
+                result = execute_tool(
+                    call.name,
+                    call.arguments,
+                    current_user_id=current_user_id,
+                    demo_data=demo_data,
+                )
 
             # 转换并回填工具结果，转换失败时将失败位置标为结果消息阶段
             stage = "RESULT_MESSAGE"
@@ -223,6 +250,8 @@ def _execute_tool_batch(
                     3,
                 )
 
+    return aftersales_reply
+
 async def run_agent_turn(
     client: httpx.AsyncClient,
     settings: Settings,
@@ -232,7 +261,8 @@ async def run_agent_turn(
     demo_data: DemoData | None,
     trace: TurnTrace | None = None,
     history: list[dict[str, Any]] | None = None,
-    candidate_orders: list[dict[str, Any]] | None = None
+    candidate_orders: list[dict[str, Any]] | None = None,
+    conversation: ConversationState | None = None,
 ) -> str:
     """处理一次用户输入，并按需采集模型请求事件。
     
@@ -245,9 +275,10 @@ async def run_agent_turn(
         trace: 本轮执行记录，传入时追加模型请求与工具处理的结果摘要。
         history: 会话消息列表，正常完成后追加本轮消息。None 表示独立单轮。
         candidate_orders: 会话候选列表，正常完成时接收本轮最后一次候选查询的结果。
+        conversation: 当前会话。传入时使用该会话的历史和候选，并接收售后更新。
 
     Returns:
-        模型给用户的答复正文或追问。
+        本轮给用户的答复或追问。
 
     Raises:
         TurnLimitError: 剩余次数或时间不足以继续执行。
@@ -259,8 +290,21 @@ async def run_agent_turn(
     # 从本轮开始计算唯一截止点
     deadline = get_running_loop().time() + settings.max_turn_seconds
 
-    # 按当前会话的历史准备模型输入，本轮工具结果追加到新列表
+    # 有会话时使用已核对的历史和候选，并判断是否在继续售后申请
+    active_aftersales = False
+    if conversation is not None:
+        if conversation.user_id != current_user_id:
+            raise ValueError("会话所属用户与当前用户不一致。")
+        history = conversation.messages
+        candidate_orders = conversation.candidate_orders
+        active_aftersales = conversation.intent is not None or bool(conversation.missing_fields)
+
+    # 普通会话保留查询工具。进入售后后，每轮只收集本轮售后信息
     messages, tools = _prepare_model_input(user_message, history=history)
+    if conversation is not None:
+        tools = (
+            [AFTERSALES_TOOL] if active_aftersales else [*tools, AFTERSALES_TOOL]
+        )
 
     # 记录本轮用户消息的下标，写回时从这里截取新消息
     turn_start_index = len(messages) - 1
@@ -284,6 +328,7 @@ async def run_agent_turn(
                 state.messages,
                 tools,
                 deadline=state.deadline,
+                tool_choice="required" if active_aftersales else "auto",
             )
         except BaseException as error:
             # 检查调用方是否提供记录对象，有记录对象时追加失败事件
@@ -327,6 +372,48 @@ async def run_agent_turn(
 
         # 检查收到回复时是否仍在预算内，到点时结束本轮
         state.check_deadline()
+
+        # 售后工具直接产生本轮答复。执行前确认模型只提交了这一个调用
+        if conversation is not None and (
+            active_aftersales
+            or any(call.name == AFTERSALES_TOOL_NAME for call in response.tool_calls)
+        ):
+            if (
+                len(response.tool_calls) != 1
+                or response.tool_calls[0].name != AFTERSALES_TOOL_NAME
+            ):
+                raise ModelResponseError("本轮需要一次独立的售后信息提取。")
+
+            # 创建临时会话 draft。本轮失败时不把处理到一半的信息写回
+            # replace()：创建 dataclass 对象的浅拷贝
+            draft = replace(conversation, missing_fields=conversation.missing_fields.copy())
+            answer = _execute_tool_batch(
+                response,
+                state,
+                current_user_id=current_user_id,
+                demo_data=demo_data,
+                model_call_number=model_call_number,
+                trace=trace,
+                aftersales_draft=draft,
+                user_message=user_message,
+            )
+            state.check_deadline()
+            if answer is None:
+                raise ModelResponseError("售后信息处理没有生成答复。")
+
+            # 保存已完成的申请信息和用户实际看到的答复，供下轮继续
+            conversation.intent = draft.intent
+            conversation.reason = draft.reason
+            conversation.order_selection = draft.order_selection
+            conversation.displayed_order_batch = draft.displayed_order_batch
+            conversation.missing_fields[:] = draft.missing_fields
+            conversation.messages.extend(
+                [
+                    state.messages[turn_start_index],
+                    {"role": "assistant", "content": answer},
+                ]
+            )
+            return answer
 
         # 检查模型是否还要调用工具。没有工具调用时，本轮答复已生成
         if not response.tool_calls:
@@ -423,14 +510,13 @@ async def run_conversation_turn(
             current_user_id=conversation.user_id,
             demo_data=demo_data,
             trace=trace,
-            history=conversation.messages,
-            candidate_orders=conversation.candidate_orders,
+            conversation=conversation,
         )
     except BaseException:
         # 执行异常或任务取消时标记失败，再把原异常交给调用方
         conversation.status = "FAILED"
         raise
 
-    # 正常答复后恢复空闲状态，把答复交给入口展示
-    conversation.status = "IDLE"
+    # 检查本轮是否还有缺项。有缺项时等待用户补充，齐全时恢复空闲
+    conversation.status = "WAITING_FOR_INPUT" if conversation.missing_fields else "IDLE"
     return answer
