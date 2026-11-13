@@ -3,7 +3,7 @@ from dataclasses import asdict, dataclass
 
 from datetime import UTC, datetime
 from operator import attrgetter
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -13,7 +13,16 @@ from app.services.eligibility import (
     evaluate_logistics_exception_eligibility,
     evaluate_return_eligibility,
 )
-from app.services.policy_search import rank_policy_candidates, select_policy_candidates
+from app.services.policy_search import (
+    PolicyChunk,
+    rank_policy_candidates,
+    select_policy_candidates,
+)
+from app.services.proposal import Proposal, create_proposal
+
+# 只为类型检查导入会话，避免会话、选单和工具在运行时互相导入
+if TYPE_CHECKING:
+    from app.agent.conversation import ConversationState
 
 
 class GetOrderArgs(BaseModel):
@@ -352,6 +361,109 @@ def search_policy(
             "matches": [asdict(chunk) for chunk in matches],
         },
     }
+
+def prepare_proposal(
+    conversation: "ConversationState",
+    *,
+    demo_data: DemoData | None,
+    now: datetime | None = None,
+) -> tuple[Proposal | None, dict[str, Any]]:
+    """复核会话中的一笔售后申请，生成待确认方案。
+
+    Args:
+        conversation: 已核对归属的会话，提供申请人、选定订单、类型和原因。
+        demo_data: 程序加载的订单、物流和政策快照。None 表示资料不可用。
+        now: 带时区的判断时间。省略时使用当前 UTC 时间。
+
+    Returns:
+        方案与核查结果组成的二元组。失败时方案为 None。
+        结果中 ok 表示是否生成方案，error 说明失败原因，
+        data 保留已取得的资格和政策核查详情。
+
+    Raises:
+        ValueError: 资格核查时提供的判断时间缺少时区。
+    """
+    # 读取会话里确认的申请内容。去掉订单号和原因的首尾空白
+    order_id = (conversation.selected_order_id or "").strip()
+    business_type = conversation.intent
+    reason = (conversation.reason or "").strip()
+
+    # 检查本次申请的订单、类型和原因。任一项缺失时停止生成
+    if not order_id or business_type is None or not reason:
+        return None, _tool_error(
+            "INCOMPLETE_APPLICATION", "请先确认申请类型、订单和申请原因。"
+        )
+
+    # 检查程序是否取得售后资料。资料缺失时返回错误，供用户稍后重试
+    if demo_data is None:
+        return None, _tool_error("DATA_UNAVAILABLE", "售后资料暂不可用，请稍后再试。")
+
+    # 固定本次时间，让资格判断与方案创建使用同一时刻
+    checked_at = datetime.now(UTC) if now is None else now
+
+    # 用会话所属用户和选定订单重新核对订单归属与申请资格
+    eligibility_result = check_eligibility(
+        {"order_id": order_id, "business_type": business_type},
+        current_user_id=conversation.user_id,
+        demo_data=demo_data,
+        now=checked_at,
+    )
+    if not eligibility_result["ok"]:
+        # 资格工具拒绝查询时，保留原错误供调用方展示
+        return None, eligibility_result
+
+    # 检查实际资格结论。未通过时保存结论和原因，结束本次生成
+    eligibility = eligibility_result["data"]
+    if eligibility["status"] != "ELIGIBLE":
+        return None, {
+            **_tool_error(eligibility["status"], eligibility["reason"]),
+            "data": {"eligibility": eligibility},
+        }
+
+    # 核对政策与订单资料是否来自同一批次。批次不一致时停止使用政策
+    if demo_data.policies.data_version != demo_data.data_version:
+        policy_result = _tool_error(
+            "POLICY_VERSION_CONFLICT", "政策与订单资料的批次版本不一致。"
+        )
+    else:
+        # 按已确认的申请类型选择查询词，避免用选单回复去匹配政策
+        policy_query = (
+            "退货申请条件"
+            if business_type == "RETURN"
+            else "物流长时间未更新申请条件"
+        )
+        policy_result = search_policy(
+            {"business_type": business_type, "query": policy_query},
+            current_user_id=conversation.user_id,
+            demo_data=demo_data,
+        )
+
+    # 保留已经取得的资格与政策结果，供调用方解释通过或失败的依据
+    data = {"eligibility": eligibility, "policy_search": policy_result}
+    if not policy_result["ok"]:
+        # 没有可用政策时返回检索错误和核查详情
+        return None, {**policy_result, "data": data}
+
+    # 把排序首位的条款转成 PolicyChunk，保留原文、版本和出处
+    policy = PolicyChunk(**policy_result["data"]["matches"][0])
+
+    # 全部核查通过后，封存用户的申请内容和程序核实的事实
+    proposal = create_proposal(
+        user_id=conversation.user_id,
+        conversation_id=conversation.conversation_id,
+        order_id=order_id,
+        business_type=business_type,
+        reason=reason,
+        eligibility_reason=eligibility["reason"],
+        facts=eligibility["facts"],
+        data_version=eligibility["data_version"],
+        rule_version=eligibility["rule_version"],
+        policy=policy,
+        now=checked_at,
+    )
+
+    # 方案对象供会话保存，核查结果供工具通道和答复使用
+    return proposal, {"ok": True, "data": data}
 
 class FindOrdersArgs(BaseModel):
     """定义 find_orders 接收的模型参数。"""

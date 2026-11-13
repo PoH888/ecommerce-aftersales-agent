@@ -1,4 +1,5 @@
 from asyncio import get_running_loop
+from datetime import UTC, datetime
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 from time import perf_counter
@@ -26,6 +27,7 @@ from app.agent.conversation_store import InMemoryConversationStore
 from app.agent.aftersales_turn import (
     AFTERSALES_TOOL,
     AFTERSALES_TOOL_NAME,
+    handle_aftersales_follow_up,
     handle_aftersales_input,
 )
 from app.agent.conversation import ConversationState
@@ -275,7 +277,7 @@ async def run_agent_turn(
         trace: 本轮执行记录，传入时追加模型请求与工具处理的结果摘要。
         history: 会话消息列表，正常完成后追加本轮消息。None 表示独立单轮。
         candidate_orders: 会话候选列表，正常完成时接收本轮最后一次候选查询的结果。
-        conversation: 当前会话。传入时使用该会话的历史和候选，并接收售后更新。
+        conversation: 当前会话，提供历史和候选，并接收售后申请及方案更新。
 
     Returns:
         本轮给用户的答复或追问。
@@ -299,9 +301,20 @@ async def run_agent_turn(
         candidate_orders = conversation.candidate_orders
         active_aftersales = conversation.intent is not None or bool(conversation.missing_fields)
 
-    # 普通会话保留查询工具。进入售后后，每轮只收集本轮售后信息
+    # 先检查输入，再处理已有售后申请，避免空白消息改变方案
     messages, tools = _prepare_model_input(user_message, history=history)
     if conversation is not None:
+        if active_aftersales or conversation.proposal is not None:
+            # 修改前直接作废真实会话里的旧方案，随后才请求模型
+            reply = handle_aftersales_follow_up(conversation, user_message)
+            if reply is not None:
+                # 直接操作已处理，记录用户原文和程序答复后结束本轮
+                conversation.messages.extend(
+                    [messages[-1], {"role": "assistant", "content": reply}]
+                )
+                return reply
+
+        # 普通会话可查询订单。继续处理售后时只收集本轮申请信息
         tools = (
             [AFTERSALES_TOOL] if active_aftersales else [*tools, AFTERSALES_TOOL]
         )
@@ -405,6 +418,8 @@ async def run_agent_turn(
             conversation.intent = draft.intent
             conversation.reason = draft.reason
             conversation.order_selection = draft.order_selection
+            # 本轮已完整结束，把临时会话中的方案同步到真实会话。
+            conversation.proposal = draft.proposal
             conversation.displayed_order_batch = draft.displayed_order_batch
             conversation.missing_fields[:] = draft.missing_fields
             conversation.messages.extend(
@@ -517,6 +532,14 @@ async def run_conversation_turn(
         conversation.status = "FAILED"
         raise
 
-    # 检查本轮是否还有缺项。有缺项时等待用户补充，齐全时恢复空闲
-    conversation.status = "WAITING_FOR_INPUT" if conversation.missing_fields else "IDLE"
+    # 优先检查当前方案是否仍有效。有效方案进入等待确认
+    proposal = conversation.proposal
+    if proposal is not None and proposal.is_active(now=datetime.now(UTC)):
+        conversation.status = "WAITING_FOR_CONFIRMATION"
+    elif conversation.missing_fields:
+        # 申请信息缺失时等待用户补充
+        conversation.status = "WAITING_FOR_INPUT"
+    else:
+        # 本轮已处理完且没有有效方案，恢复空闲
+        conversation.status = "IDLE"
     return answer

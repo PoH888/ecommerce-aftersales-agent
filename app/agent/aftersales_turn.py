@@ -1,4 +1,5 @@
 import re
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -7,7 +8,7 @@ from app.agent.clarification import apply_request_update, build_next_question
 from app.agent.conversation import AfterSalesIntent, ConversationState
 from app.agent.model_client import ModelResponseError
 from app.agent.order_selection import build_order_candidate_batch, resolve_order_selection
-from app.agent.tools import check_eligibility, find_orders, search_policy
+from app.agent.tools import find_orders, prepare_proposal
 from app.data.loader import DemoData
 
 
@@ -41,6 +42,42 @@ AFTERSALES_TOOL = {
     },
 }
 
+def handle_aftersales_follow_up(
+    conversation: ConversationState,
+    user_message: str,
+) -> str | None:
+    """处理售后会话的取消、查看和确认回复，或准备继续处理申请。
+
+    Args:
+        conversation: 已核对归属的真实会话，保存当前申请和方案。
+        user_message: 本轮用户原文，用于识别明确的操作。
+
+    Returns:
+        程序可直接展示的答复。返回 None 时继续收集本轮申请信息。
+    """
+    # 去掉首尾空白和句末标点，统一匹配简短操作
+    reply_text = user_message.strip().rstrip("。！？.!?").rstrip()
+
+    # 用户明确取消时先作废方案，再清空这笔申请的上下文
+    if reply_text in {"取消", "取消申请", "取消售后", "取消方案", "不申请了", "不退了"}:
+        conversation.invalidate_proposal()
+        conversation.intent = None
+        conversation.reason = None
+        conversation.order_selection = None
+        conversation.displayed_order_batch = None
+        conversation.missing_fields.clear()
+        return "已取消当前售后申请。"
+
+    # 用户查看或回复确认时，直接根据会话里的方案给出当前状态
+    if reply_text in {"查看方案", "确认", "确认申请", "确认方案"}:
+        proposal = conversation.proposal
+        if proposal is not None and proposal.is_active(now=datetime.now(UTC)):
+            return "当前方案正在等待确认。"
+        return "当前没有有效的待确认方案。"
+
+    # 继续收集申请信息前先作废原方案。即使模型失败，旧内容也已失效
+    conversation.invalidate_proposal()
+    return None
 
 def _quoted_text(value: str | None, user_message: str) -> str | None:
     """检查模型提取的文字能否在本轮用户原文中找到。
@@ -88,19 +125,19 @@ def handle_aftersales_input(
     user_message: str,
     demo_data: DemoData | None,
 ) -> dict[str, Any]:
-    """合并本轮售后信息，并按需要追问或核查资格。
+    """合并本轮售后信息，并按需要追问或生成方案。
 
     Args:
         arguments: 模型提交的待校验字段。
-        conversation: 本轮的临时会话，接收申请信息和已展示的候选批次。
+        conversation: 本轮的临时会话，接收申请信息、候选批次和新方案。
         user_message: 本轮用户原文，用来核对模型提取的信息。
-        demo_data: 当前演示订单资料。资料不可用时为 None。
+        demo_data: 当前演示售后资料。资料不可用时为 None。
 
     Returns:
         dict[str, Any]: ok 为 True 时，data.reply 保存本轮答复。
             完成资格核查时，data.eligibility 保存资格结论和依据。
             发起政策检索时，data.policy_search 保存检索结果或错误。
-            资料不可用或资格工具返回错误时，error 包含错误码和可展示的说明。
+            工具无法处理本轮请求时，error 包含错误码和可展示的说明。
 
     Raises:
         ModelResponseError: 模型提交的售后字段不符合约定。
@@ -193,60 +230,58 @@ def handle_aftersales_input(
             question = "未能确认这笔订单。" + question
         return {"ok": True, "data": {"reply": question}}
 
-    # 申请信息已齐全，使用会话中确认过的订单号和售后类型核查资格
+    # 有旧方案且本轮没有提供可用的申请信息时，继续请用户补充
+    # 避免用刚作废的内容再生成一份方案
+    if (
+        conversation.proposal is not None
+        and params.intent is None
+        and selection is None
+        and reason is None
+    ):
+        return {
+            "ok": True,
+            "data": {"reply": "请告诉我你要修改的订单、申请类型或原因。"},
+        }
+
+    # 申请信息齐全后，用可信资料重新核查并尝试生成方案
+    proposal, result = prepare_proposal(conversation, demo_data=demo_data)
+
+    # 核查无法执行时直接返回错误，例如当前用户无权查询所选订单
+    data = result.get("data")
+    if data is None:
+        return result
+
+    # 取资格理由和申请类型，供用户核对本次申请
+    eligibility = data["eligibility"]
     order_id = conversation.selected_order_id
-    eligibility_result = check_eligibility(
-        {"order_id": order_id, "business_type": conversation.intent},
-        current_user_id=conversation.user_id,
-        demo_data=demo_data,
-    )
-
-    # 核查工具拒绝请求时，把错误原样交给运行时展示
-    if not eligibility_result["ok"]:
-        return eligibility_result
-
-    # 取资格结论和规则理由，供本轮答复使用
-    eligibility = eligibility_result["data"]
-    status = eligibility["status"]
-    decision_reason = eligibility["reason"]
     intent_name = "退货" if conversation.intent == "RETURN" else "物流异常"
+    decision_reason = eligibility["reason"]
 
-    # 保留本轮资格结论，供展示和后续业务核查
-    data: dict[str, Any] = {"eligibility": eligibility}
+    if proposal is not None:
+        # 先把新方案存入临时会话。整轮成功后才会写回真实会话
+        conversation.proposal = proposal
 
-    # 订单符合资格时查询政策。用已确认的业务类型生成查询，避免把选单回复当成问题
-    if status == "ELIGIBLE":
-        reply = f"订单 {order_id} 符合{intent_name}资格。{decision_reason}"
-        policy_query = (
-            "退货申请条件"
-            if conversation.intent == "RETURN"
-            else "物流长时间未更新申请条件"
+        # 使用方案里保存的政策原文和出处生成答复
+        policy = proposal.policy
+        reply = (
+            f"订单 {order_id} 符合{intent_name}资格。{decision_reason}"
+            f"\n政策依据《{policy.source_title}》（版本 {policy.policy_version}）"
+            f" · {policy.title}（{policy.policy_clause_id}）"
+            f"\n{policy.content}"
+            f"\n原文位置 {policy.source_location}"
         )
-        policy_result = search_policy(
-            {"business_type": conversation.intent, "query": policy_query},
-            current_user_id=conversation.user_id,
-            demo_data=demo_data,
+    elif eligibility["status"] == "ELIGIBLE":
+        # 资格通过但缺少有效政策时，说明卡在哪一步
+        reply = (
+            f"订单 {order_id} 符合{intent_name}资格。{decision_reason}"
+            f"\n{result['error']['message']} 当前无法生成待确认方案。"
         )
-        data["policy_search"] = policy_result
-
-        # 命中时引用排序第一的条款。展示原文和出处，供用户核对
-        if policy_result["ok"]:
-            match = policy_result["data"]["matches"][0]
-            reply += (
-                f"\n政策依据《{match['source_title']}》（版本 {match['policy_version']}）"
-                f" · {match['title']}（{match['policy_clause_id']}）"
-                f"\n{match['content']}"
-                f"\n原文位置 {match['source_location']}"
-            )
-        else:
-            # 检索失败时保留资格结论，说明缺少政策依据，结束本轮
-            message = policy_result["error"]["message"]
-            reply += f"\n{message} 当前无法生成待确认方案。"
-    elif status == "INELIGIBLE":
+    elif eligibility["status"] == "INELIGIBLE":
+        # 规则明确拒绝时，展示订单不符合的具体条件
         reply = f"订单 {order_id} 不符合{intent_name}资格。{decision_reason}"
     else:
+        # 事实不足时，告诉用户暂时无法判断，并说明缺失的依据
         reply = f"暂时无法判断订单 {order_id} 的{intent_name}资格。{decision_reason}"
 
-    # 将用户看到的答复和程序使用的核查结果一起返回
-    data["reply"] = reply
-    return {"ok": True, "data": data}
+    # 答复和核查详情进入工具结果。方案对象留在会话中
+    return {"ok": True, "data": {**data, "reply": reply}}

@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 from uuid import uuid4
 from app.agent.order_selection import OrderCandidateBatch, OrderSelection
+from app.services.proposal import Proposal
 
 
 # 限定当前支持的售后类型，供会话状态和本轮更新共用
@@ -33,6 +34,7 @@ class ConversationState:
         candidate_orders: find_orders 查出的候选订单，保留顺序供展示和选择。
         missing_fields: 当前需要用户补充的字段名，供决定下一问。
         displayed_order_batch: 当前实际展示给用户的待选批次，供下一轮解析序号。
+        proposal: 本会话最近一次生成的方案。作废后保留记录，尚未生成时为 None。
     """
     conversation_id: str
     user_id: str
@@ -46,6 +48,14 @@ class ConversationState:
     candidate_orders: list[dict[str, Any]] = field(default_factory=list)
     missing_fields: list[str] = field(default_factory=list)
     displayed_order_batch: OrderCandidateBatch | None = None
+    proposal: Proposal | None = None
+
+    def invalidate_proposal(self) -> None:
+        """使本会话当前的待确认方案失效。"""
+        # 检查当前方案是否仍标记为待确认。存在时写回同编号的失效快照
+        proposal = self.proposal
+        if proposal is not None and proposal.status == "WAITING_FOR_CONFIRMATION":
+            self.proposal = proposal.invalidate()
 
     @property
     def selected_order_id(self) -> str | None:

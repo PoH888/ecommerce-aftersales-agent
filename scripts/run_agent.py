@@ -1,5 +1,6 @@
 import asyncio
 import sys
+from datetime import UTC, datetime, timedelta, timezone
 
 import httpx
 from pydantic import ValidationError
@@ -13,11 +14,52 @@ from app.agent.trace_store import save_turn_trace
 from app.agent.tracing import TurnTrace
 from argparse import ArgumentParser
 from app.agent.conversation_store import InMemoryConversationStore
+from app.services.proposal import Proposal
 
 
 # 固定终端演示账号，供订单工具核对订单归属
 DEMO_USER_ID = "user_a"
 
+
+# 终端统一按北京时间显示方案到期时间。
+BEIJING_TIME = timezone(timedelta(hours=8))
+
+
+def _format_proposal_summary(proposal: Proposal) -> str:
+    """将已核实的待确认方案格式化为终端摘要。
+
+    Args:
+        proposal: 当前有效的方案，提供用户需要核对的申请内容和依据。
+
+    Returns:
+        多行摘要，包含等待确认状态、申请内容、政策出处和到期时间。
+    """
+    # 将已确认的售后类型转换为对应的中文名称
+    business_name = "退货" if proposal.business_type == "RETURN" else "物流异常"
+
+    # 把 UTC 到期时间转为北京时间，按年月日和时分秒显示
+    expires_at = proposal.expires_at.astimezone(BEIJING_TIME)
+    expires_text = expires_at.strftime("%Y-%m-%d %H:%M:%S")
+
+    # 读取生成方案时保存的政策条款，供用户核对原文和出处
+    policy = proposal.policy
+
+    # 将方案状态和申请内容按行排列，供用户逐项核对
+    return "\n".join(
+        [
+            "【等待确认】",
+            f"方案编号：{proposal.proposal_id}",
+            f"订单编号：{proposal.order_id}",
+            f"申请类型：{business_name}",
+            f"申请原因：{proposal.reason}",
+            f"资格依据：{proposal.eligibility_reason}",
+            f"政策依据：《{policy.source_title}》 · {policy.title}"
+            f"（{policy.policy_clause_id}，版本 {policy.policy_version}）",
+            f"原文位置：{policy.source_location}",
+            f"政策原文：{policy.content}",
+            f"有效至：{expires_text}（北京时间）",
+        ]
+    )
 
 def _run_logged_turn(
     settings: Settings,
@@ -94,9 +136,23 @@ def _run_logged_turn(
         trace.finish(error)
         raise
     else:
-        # Agent 正常返回时结束记录，并展示本轮答复或追问
+        # 本轮执行成功后结束记录，再读取会话中的方案和状态
         trace.finish()
-        print(answer)
+        conversation = store.get(
+            conversation_id,
+            current_user_id=current_user_id,
+        )
+        proposal = conversation.proposal
+
+        # 检查会话是否有待确认方案。没有时展示本轮答复
+        if conversation.status != "WAITING_FOR_CONFIRMATION" or proposal is None:
+            print(answer)
+        elif proposal.is_active(now=datetime.now(UTC)):
+            # 方案仍有效时，使用保存的内容展示摘要
+            print(_format_proposal_summary(proposal))
+        else:
+            # 方案在输出前到期时，提示用户重新发起申请
+            print("当前方案已到期，请重新发起申请。")
     finally:
         # 本轮记录完成收尾后尝试保存，成功和失败的执行都走这条路径
         try:
