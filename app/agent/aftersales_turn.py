@@ -7,7 +7,7 @@ from app.agent.clarification import apply_request_update, build_next_question
 from app.agent.conversation import AfterSalesIntent, ConversationState
 from app.agent.model_client import ModelResponseError
 from app.agent.order_selection import build_order_candidate_batch, resolve_order_selection
-from app.agent.tools import check_eligibility, find_orders
+from app.agent.tools import check_eligibility, find_orders, search_policy
 from app.data.loader import DemoData
 
 
@@ -97,8 +97,9 @@ def handle_aftersales_input(
         demo_data: 当前演示订单资料。资料不可用时为 None。
 
     Returns:
-        dict[str, Any]: ok 为 True 时，data.reply 是追问或资格说明。
+        dict[str, Any]: ok 为 True 时，data.reply 保存本轮答复。
             完成资格核查时，data.eligibility 保存资格结论和依据。
+            发起政策检索时，data.policy_search 保存检索结果或错误。
             资料不可用或资格工具返回错误时，error 包含错误码和可展示的说明。
 
     Raises:
@@ -210,16 +211,42 @@ def handle_aftersales_input(
     decision_reason = eligibility["reason"]
     intent_name = "退货" if conversation.intent == "RETURN" else "物流异常"
 
-    # 符合资格时提示下一步核对政策。其余结论直接说明当前原因
+    # 保留本轮资格结论，供展示和后续业务核查
+    data: dict[str, Any] = {"eligibility": eligibility}
+
+    # 订单符合资格时查询政策。用已确认的业务类型生成查询，避免把选单回复当成问题
     if status == "ELIGIBLE":
-        reply = (
-            f"订单 {order_id} 符合{intent_name}资格。{decision_reason}"
-            "下一步是核对适用政策。"
+        reply = f"订单 {order_id} 符合{intent_name}资格。{decision_reason}"
+        policy_query = (
+            "退货申请条件"
+            if conversation.intent == "RETURN"
+            else "物流长时间未更新申请条件"
         )
+        policy_result = search_policy(
+            {"business_type": conversation.intent, "query": policy_query},
+            current_user_id=conversation.user_id,
+            demo_data=demo_data,
+        )
+        data["policy_search"] = policy_result
+
+        # 命中时引用排序第一的条款。展示原文和出处，供用户核对
+        if policy_result["ok"]:
+            match = policy_result["data"]["matches"][0]
+            reply += (
+                f"\n政策依据《{match['source_title']}》（版本 {match['policy_version']}）"
+                f" · {match['title']}（{match['policy_clause_id']}）"
+                f"\n{match['content']}"
+                f"\n原文位置 {match['source_location']}"
+            )
+        else:
+            # 检索失败时保留资格结论，说明缺少政策依据，结束本轮
+            message = policy_result["error"]["message"]
+            reply += f"\n{message} 当前无法生成待确认方案。"
     elif status == "INELIGIBLE":
         reply = f"订单 {order_id} 不符合{intent_name}资格。{decision_reason}"
     else:
         reply = f"暂时无法判断订单 {order_id} 的{intent_name}资格。{decision_reason}"
 
-    # reply 用于展示，eligibility 保留本轮核查的结论、事实和版本
-    return {"ok": True, "data": {"reply": reply, "eligibility": eligibility}}
+    # 将用户看到的答复和程序使用的核查结果一起返回
+    data["reply"] = reply
+    return {"ok": True, "data": data}

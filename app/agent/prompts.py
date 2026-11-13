@@ -11,4 +11,6 @@ ORDER_QUERY_SYSTEM_PROMPT = (
     "只说物流有问题时省略 reason，用户只回复序号时省略 order_id。"
     "明确要求更换订单时填 order_change_requested=true。"
     "申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。"
+    "用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。"
+    "政策检索没有返回有效条款时，只说明本次检索结果。"
 )

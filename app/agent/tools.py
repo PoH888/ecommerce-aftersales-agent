@@ -13,6 +13,7 @@ from app.services.eligibility import (
     evaluate_logistics_exception_eligibility,
     evaluate_return_eligibility,
 )
+from app.services.policy_search import rank_policy_candidates, select_policy_candidates
 
 
 class GetOrderArgs(BaseModel):
@@ -282,6 +283,76 @@ def check_eligibility(
         },
     }
 
+class SearchPolicyArgs(BaseModel):
+    """定义政策检索工具接收的参数。
+
+    Attributes:
+        business_type: 售后类型，用于限定条款的适用范围。
+        query: 要查询的政策问题，用于匹配条款的标题和正文。
+    """
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
+
+    business_type: Literal["RETURN", "LOGISTICS_EXCEPTION"] = Field(
+        description="售后类型。RETURN 为退货，LOGISTICS_EXCEPTION 为物流异常。"
+    )
+    query: str = Field(min_length=1, description="要查询的政策问题。")
+
+
+def search_policy(
+    arguments: dict[str, Any],
+    *,
+    current_user_id: str,
+    demo_data: DemoData | None,
+    expected_policy_version: int | None = None,
+) -> dict[str, Any]:
+    """检索当前商家政策，返回命中的条款及其出处。
+
+    Args:
+        arguments: 待校验的售后类型和查询文本。
+        current_user_id: 工具分派器传入的用户编号。统一政策无需按用户筛选。
+        demo_data: 程序加载的演示快照，提供当前政策原文。
+        expected_policy_version: Python 调用方要复核的版本。None 表示使用当前版本。
+
+    Returns:
+        dict[str, Any]: 命中时 ok 为 True，data.matches 是按相关度排列的片段。
+            参数无效、筛选失败或没有命中时，error 包含错误码和说明。
+    """
+    # 检查售后类型、查询文本和额外字段。参数无效时结束查询
+    try:
+        params = SearchPolicyArgs.model_validate(arguments)
+    except ValidationError:
+        return _tool_error("INVALID_ARGUMENTS", "请提供有效的售后类型和政策查询。")
+
+    # 从程序的快照取得政策。按业务类型和预期版本筛出可用条款
+    selection = select_policy_candidates(
+        demo_data.policies if demo_data is not None else None,
+        business_type=params.business_type,
+        expected_policy_version=expected_policy_version,
+    )
+
+    # 筛选失败时保留具体状态，让调用方知道本次缺少哪项依据
+    if selection.status != "READY":
+        messages = {
+            "POLICY_SOURCE_UNAVAILABLE": "政策资料暂不可用。",
+            "POLICY_VERSION_CONFLICT": "政策版本不一致，请重新核对当前政策。",
+            "NO_APPLICABLE_POLICY": "当前没有适用于该售后类型的政策条款。",
+        }
+        return _tool_error(selection.status, messages[selection.status])
+
+    # 对适用条款计算相关度。没有匹配到查询词时，返回无命中状态
+    matches = rank_policy_candidates(params.query, selection.candidates)
+    if not matches:
+        return _tool_error("NO_POLICY_MATCH", "没有找到与问题匹配的政策条款。")
+
+    # 将命中的片段转换为可编码成 JSON 的字典，保留原文、版本和出处
+    return {
+        "ok": True,
+        "data": {
+            "business_type": params.business_type,
+            "matches": [asdict(chunk) for chunk in matches],
+        },
+    }
+
 class FindOrdersArgs(BaseModel):
     """定义 find_orders 接收的模型参数。"""
     model_config = ConfigDict(
@@ -482,6 +553,11 @@ _TOOL_REGISTRY: dict[str, ToolSpec] = {
         ),
         args_model=CheckEligibilityArgs,
         handler=check_eligibility,
+    ),
+    "search_policy": ToolSpec(
+        description="按售后类型查询商家政策，返回条款原文、版本和出处。",
+        args_model=SearchPolicyArgs,
+        handler=search_policy,
     ),
 }
 

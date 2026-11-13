@@ -1,0 +1,117 @@
+{
+    "data_version": "demo-v1",
+    "policy_version": 1,
+    "cases": [
+        {
+            "id": "return_standard",
+            "business_type": "RETURN",
+            "query": "退货申请条件是什么？",
+            "expected": [
+                "return_001"
+            ],
+            "actual": [
+                "return_001"
+            ],
+            "source_locations": [
+                "fixtures/policies.json#clauses[0].content"
+            ],
+            "passed": true
+        },
+        {
+            "id": "return_rephrased",
+            "business_type": "RETURN",
+            "query": "签收一周内还能退货吗？",
+            "expected": [
+                "return_001"
+            ],
+            "actual": [
+                "return_001"
+            ],
+            "source_locations": [
+                "fixtures/policies.json#clauses[0].content"
+            ],
+            "passed": true
+        },
+        {
+            "id": "return_short",
+            "business_type": "RETURN",
+            "query": "签收一周内能退吗？",
+            "expected": [
+                "return_001"
+            ],
+            "actual": [
+                "return_001"
+            ],
+            "source_locations": [
+                "fixtures/policies.json#clauses[0].content"
+            ],
+            "passed": true
+        },
+        {
+            "id": "logistics_rephrased",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "query": "发货好几天了，运输记录一直没动静",
+            "expected": [
+                "logistics_001"
+            ],
+            "actual": [
+                "logistics_001"
+            ],
+            "source_locations": [
+                "fixtures/policies.json#clauses[1].content"
+            ],
+            "passed": true
+        },
+        {
+            "id": "logistics_colloquial",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "query": "包裹三天没动静",
+            "expected": [
+                "logistics_001"
+            ],
+            "actual": [
+                "logistics_001"
+            ],
+            "source_locations": [
+                "fixtures/policies.json#clauses[1].content"
+            ],
+            "passed": true
+        },
+        {
+            "id": "refund_progress",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "query": "退款三天没动静",
+            "expected": "NO_POLICY_MATCH",
+            "actual": "NO_POLICY_MATCH",
+            "source_locations": [],
+            "passed": true
+        },
+        {
+            "id": "logistics_under_return",
+            "business_type": "RETURN",
+            "query": "物流一直没有更新",
+            "expected": "NO_POLICY_MATCH",
+            "actual": "NO_POLICY_MATCH",
+            "source_locations": [],
+            "passed": true
+        },
+        {
+            "id": "return_under_logistics",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "query": "退货申请条件是什么？",
+            "expected": "NO_POLICY_MATCH",
+            "actual": "NO_POLICY_MATCH",
+            "source_locations": [],
+            "passed": true
+        },
+        {
+            "id": "unrelated",
+            "business_type": "RETURN",
+            "query": "天文学",
+            "expected": "NO_POLICY_MATCH",
+            "actual": "NO_POLICY_MATCH",
+            "source_locations": [],
+            "passed": true
+        }
+    ]
+}
