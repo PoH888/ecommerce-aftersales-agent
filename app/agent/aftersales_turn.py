@@ -7,7 +7,7 @@ from app.agent.clarification import apply_request_update, build_next_question
 from app.agent.conversation import AfterSalesIntent, ConversationState
 from app.agent.model_client import ModelResponseError
 from app.agent.order_selection import build_order_candidate_batch, resolve_order_selection
-from app.agent.tools import find_orders
+from app.agent.tools import check_eligibility, find_orders
 from app.data.loader import DemoData
 
 
@@ -88,7 +88,7 @@ def handle_aftersales_input(
     user_message: str,
     demo_data: DemoData | None,
 ) -> dict[str, Any]:
-    """处理本轮售后信息，在临时会话上生成追问或收集结果。
+    """合并本轮售后信息，并按需要追问或核查资格。
 
     Args:
         arguments: 模型提交的待校验字段。
@@ -97,8 +97,9 @@ def handle_aftersales_input(
         demo_data: 当前演示订单资料。资料不可用时为 None。
 
     Returns:
-        ok 表示本轮信息整理是否成功。成功时 data.reply 是答复。
-        资料不可用时 error 包含错误码和可展示的说明。
+        dict[str, Any]: ok 为 True 时，data.reply 是追问或资格说明。
+            完成资格核查时，data.eligibility 保存资格结论和依据。
+            资料不可用或资格工具返回错误时，error 包含错误码和可展示的说明。
 
     Raises:
         ModelResponseError: 模型提交的售后字段不符合约定。
@@ -191,10 +192,34 @@ def handle_aftersales_input(
             question = "未能确认这笔订单。" + question
         return {"ok": True, "data": {"reply": question}}
 
-    # 信息已收齐时说明进度。后续阶段会继续核对办理条件
-    intent_name = "退货" if conversation.intent == "RETURN" else "物流异常"
-    reply = (
-        f"已记下订单 {conversation.selected_order_id} 的{intent_name}申请信息。"
-        "下一步是核对办理条件。"
+    # 申请信息已齐全，使用会话中确认过的订单号和售后类型核查资格
+    order_id = conversation.selected_order_id
+    eligibility_result = check_eligibility(
+        {"order_id": order_id, "business_type": conversation.intent},
+        current_user_id=conversation.user_id,
+        demo_data=demo_data,
     )
-    return {"ok": True, "data": {"reply": reply}}
+
+    # 核查工具拒绝请求时，把错误原样交给运行时展示
+    if not eligibility_result["ok"]:
+        return eligibility_result
+
+    # 取资格结论和规则理由，供本轮答复使用
+    eligibility = eligibility_result["data"]
+    status = eligibility["status"]
+    decision_reason = eligibility["reason"]
+    intent_name = "退货" if conversation.intent == "RETURN" else "物流异常"
+
+    # 符合资格时提示下一步核对政策。其余结论直接说明当前原因
+    if status == "ELIGIBLE":
+        reply = (
+            f"订单 {order_id} 符合{intent_name}资格。{decision_reason}"
+            "下一步是核对适用政策。"
+        )
+    elif status == "INELIGIBLE":
+        reply = f"订单 {order_id} 不符合{intent_name}资格。{decision_reason}"
+    else:
+        reply = f"暂时无法判断订单 {order_id} 的{intent_name}资格。{decision_reason}"
+
+    # reply 用于展示，eligibility 保留本轮核查的结论、事实和版本
+    return {"ok": True, "data": {"reply": reply, "eligibility": eligibility}}

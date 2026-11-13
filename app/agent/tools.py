@@ -1,12 +1,18 @@
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
-from datetime import datetime
-from typing import Any
+from datetime import UTC, datetime
+from operator import attrgetter
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app.data.loader import DemoData
+from app.data.loader import DemoData, DemoLogisticsEvent, DemoOrder
+from app.services.eligibility import (
+    EligibilityResult,
+    evaluate_logistics_exception_eligibility,
+    evaluate_return_eligibility,
+)
 
 
 class GetOrderArgs(BaseModel):
@@ -31,6 +37,30 @@ def _tool_error(code: str, message: str) -> dict[str, Any]:
         dict[str, Any]: ok 为 False，error 包含错误码和失败说明。
     """
     return {"ok": False, "error": {"code": code, "message": message}}
+
+def _find_owned_order(
+    order_id: str,
+    *,
+    current_user_id: str,
+    demo_data: DemoData,
+) -> DemoOrder | None:
+    """按完整编号查找当前用户的一笔订单。
+
+    Args:
+        order_id: 要精确匹配的完整订单编号。
+        current_user_id: 执行环境提供的用户编号，用于核对订单归属。
+        demo_data: 已加载的演示资料快照，提供订单记录。
+
+    Returns:
+        DemoOrder | None: 编号和归属均匹配时返回订单，否则返回 None。
+    """
+    # 逐笔核对订单编号和所属用户，两项都匹配时返回该订单
+    for order in demo_data.orders:
+        if order.id == order_id and order.user_id == current_user_id:
+            return order
+
+    # 查不到当前用户的这笔订单时，由调用方返回统一错误
+    return None
 
 def get_order(
     arguments: dict[str, Any],
@@ -58,17 +88,11 @@ def get_order(
     if demo_data is None:
         return _tool_error("DATA_UNAVAILABLE", "订单资料暂不可用，请稍后再试。")
 
-    # 检查每笔订单的归属和完整编号，取同时满足条件的第一笔。
-    order = next(
-        (
-            candidate
-            for candidate in demo_data.orders           # 遍历时正在检查的一笔订单 
-            if (
-                candidate.user_id == current_user_id    # 是否属于当前用户
-                and candidate.id == params.order_id     # 编号是否与查询编号完全一致
-            )
-        ),
-        None,
+    # 使用完整订单号和可信用户编号，查找当前用户的订单
+    order = _find_owned_order(
+        params.order_id,
+        current_user_id=current_user_id,
+        demo_data=demo_data,
     )
 
     # 无归属匹配或编号不存在时，统一返回订单不可查询
@@ -95,6 +119,168 @@ def get_order(
 
     # 返回订单详情，用 order_id 标明结果对应哪笔订单
     return {"ok": True, "data": {"order_id": order.id, **details}}
+
+def _list_logistics_events(
+    order_id: str,
+    *,
+    demo_data: DemoData,
+) -> list[DemoLogisticsEvent]:
+    """读取已通过归属检查的订单的物流轨迹。
+
+    Args:
+        order_id: 已通过归属检查的完整订单编号。
+        demo_data: 已加载的演示资料快照，提供物流事件。
+
+    Returns:
+        list[DemoLogisticsEvent]: 按事件序号升序排列的记录。暂无事件时返回空列表。
+    """
+    # 核对每条事件的所属订单，只保留这笔订单的记录
+    matching_events = (
+        event for event in demo_data.logistics_events if event.order_id == order_id
+    )
+
+    # 按事件序号还原轨迹。最大序号对应最后一条事件，即使该事件缺少时间
+    return sorted(matching_events, key=attrgetter("sequence_no"))
+
+
+def get_logistics(
+    arguments: dict[str, Any],
+    *,
+    current_user_id: str,
+    demo_data: DemoData | None,
+) -> dict[str, Any]:
+    """查询当前用户一笔订单的物流轨迹。
+
+    Args:
+        arguments: 模型提交的待校验参数，只允许传入订单编号。
+        current_user_id: 执行环境提供的用户编号，用于核对订单归属。
+        demo_data: 已加载的演示资料快照。None 表示资料不可用。
+
+    Returns:
+        dict[str, Any]: 成功时 ok 为 True，data 包含订单编号和物流事件。
+            失败时 ok 为 False，error 包含错误码和可展示的说明。
+    """
+    # 检查模型参数是否只包含有效的非空订单号
+    try:
+        params = GetOrderArgs.model_validate(arguments)
+    except ValidationError:
+        # 参数无效时结束查询，提示调用方修正订单编号
+        return _tool_error("INVALID_ARGUMENTS", "请提供有效的订单编号。")
+
+    # 检查物流资料快照是否可用。快照缺失时返回资料错误
+    if demo_data is None:
+        return _tool_error("DATA_UNAVAILABLE", "物流资料暂不可用，请稍后再试。")
+
+    # 核对订单编号和归属，通过后才读取这笔订单的物流记录
+    order = _find_owned_order(
+        params.order_id,
+        current_user_id=current_user_id,
+        demo_data=demo_data,
+    )
+    if order is None:
+        # 订单不存在或归属不符时返回同一个错误，避免暴露他人订单是否存在
+        return _tool_error("ORDER_UNAVAILABLE", "订单不可查询，请核对订单编号。")
+
+    # 转成可序列化的事件字典。时间保留时区，缺失时保留 None
+    events = [
+        event.model_dump(
+            mode="json",
+            include={
+                # 订单内的事件顺序，供调用方定位最后一条事件
+                "sequence_no",
+                # 物流事件实际发生的时间
+                "occurred_at",
+                # 可向用户展示的物流节点描述
+                "description",
+            },
+        )
+        for event in _list_logistics_events(order.id, demo_data=demo_data)
+    ]
+
+    # 用 ok 标明读取成功。order_id 标明轨迹所属订单，events 为空表示暂无记录
+    return {"ok": True, "data": {"order_id": order.id, "events": events}}
+
+
+class CheckEligibilityArgs(GetOrderArgs):
+    """定义资格工具允许模型提交的参数。
+
+    Attributes:
+        order_id: 已明确的完整订单编号，用于查找订单。
+        business_type: 要核查的售后类型，用于选择对应的规则。
+    """
+    business_type: Literal["RETURN", "LOGISTICS_EXCEPTION"] = Field(
+        description="售后类型。RETURN 为退货，LOGISTICS_EXCEPTION 为物流异常。"
+    )
+
+
+def check_eligibility(
+    arguments: dict[str, Any],
+    *,
+    current_user_id: str,
+    demo_data: DemoData | None,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """使用可信资料核查指定订单的售后资格。
+
+    Args:
+        arguments: 模型提交的订单编号和售后类型。
+        current_user_id: 执行环境提供的用户编号，用于核对订单归属。
+        demo_data: 已加载的演示资料快照。None 表示资料不可用。
+        now: Python 调用方提供的带时区判断时间。默认使用当前 UTC 时间。
+
+    Returns:
+        dict[str, Any]: ok 为 True 时，data 包含资格结论、理由、事实和版本。
+            请求参数无效或订单不可查询时，ok 为 False，error 包含错误信息。
+
+    Raises:
+        ValueError: 执行规则时，调用方提供的判断时间缺少时区。
+    """
+    # 检查模型是否只提交了有效的订单编号和售后类型
+    try:
+        params = CheckEligibilityArgs.model_validate(arguments)
+    except ValidationError:
+        # 字段缺失、类型错误或带有额外字段时，结束本次请求
+        return _tool_error("INVALID_ARGUMENTS", "请提供有效的订单编号和售后类型。")
+
+    # 资料不可用时，返回无法判断。此时没有可供复核的订单事实
+    if demo_data is None:
+        result = EligibilityResult(
+            "UNDETERMINED", "售后资料暂不可用，请稍后再试。", {}
+        )
+    else:
+        # 按完整订单号和可信用户编号找订单。归属核对通过后才读取业务事实
+        order = _find_owned_order(
+            params.order_id,
+            current_user_id=current_user_id,
+            demo_data=demo_data,
+        )
+        if order is None:
+            # 查不到或不属于当前用户时统一返回错误，避免暴露他人订单
+            return _tool_error("ORDER_UNAVAILABLE", "订单不可查询，请核对订单编号。")
+
+        # 固定本次判断使用的时间。调用方未提供时取当前 UTC 时间
+        checked_at = datetime.now(UTC) if now is None else now
+
+        # 根据已校验的售后类型选择规则，规则使用程序读取的订单事实
+        if params.business_type == "RETURN":
+            result = evaluate_return_eligibility(order, now=checked_at)
+        else:
+            # 物流事件按序号升序排列。用最后一条判断，无事件时传入 None
+            events = _list_logistics_events(order.id, demo_data=demo_data)
+            latest_event = events[-1] if events else None
+            result = evaluate_logistics_exception_eligibility(
+                order, latest_event, now=checked_at
+            )
+
+    # 用 ok 表示工具已给出结果，具体资格结论由 data.status 表示
+    return {
+        "ok": True,
+        "data": {
+            "business_type": params.business_type, # 标明本次判断的售后类型和资料批次，供调用方定位依据
+            "data_version": demo_data.data_version if demo_data is not None else None,
+            **asdict(result), # 将结果对象转换为可编码成 JSON 的字典
+        },
+    }
 
 class FindOrdersArgs(BaseModel):
     """定义 find_orders 接收的模型参数。"""
@@ -279,6 +465,24 @@ _TOOL_REGISTRY: dict[str, ToolSpec] = {
         args_model=GetOrderArgs,
         handler=get_order,
     ),
+    "get_logistics": ToolSpec(
+        description=(
+            "查询当前用户一笔已明确订单的物流轨迹。"
+            "使用用户明确提供的完整订单号，或用户选中的候选订单号。"
+            "事件按订单内序号升序返回。"
+        ),
+        args_model=GetOrderArgs,
+        handler=get_logistics,
+    ),
+    "check_eligibility": ToolSpec(
+        description=(
+            "判断当前用户一笔已明确订单的退货或物流异常申请资格。"
+            "使用用户明确提供的完整订单号，或用户选中的候选订单号。"
+            "根据返回的资格结论和理由说明办理条件。"
+        ),
+        args_model=CheckEligibilityArgs,
+        handler=check_eligibility,
+    ),
 }
 
 def get_tool_definitions() -> list[dict[str, Any]]:
@@ -293,12 +497,9 @@ def get_tool_definitions() -> list[dict[str, Any]]:
             # 标明这是一个可调用的函数工具
             "type": "function",
             "function": {
-                # 模型用此名称请求调用，程序据此查找注册表
-                "name": tool_name,
-                # 告诉模型这个工具适合处理什么查询
-                "description": spec.description,
-                # 从参数模型生成字段类型、必填规则和额外字段限制
-                "parameters": spec.args_model.model_json_schema(),
+                "name": tool_name, # 模型用此名称请求调用，程序据此查找注册表
+                "description": spec.description, # 告诉模型这个工具适合处理什么查询
+                "parameters": spec.args_model.model_json_schema(), # 从参数模型生成字段类型、必填规则和额外字段限制
             },
         }
         for tool_name, spec in _TOOL_REGISTRY.items()

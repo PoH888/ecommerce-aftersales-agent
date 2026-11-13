@@ -17,115 +17,143 @@ POLICIES_FILE = PROJECT_ROOT / "fixtures" / "policies.json"
 
 
 class DemoUser(BaseModel):
-    """定义一名演示用户的资料。"""
+    """定义一名演示用户的资料。
+
+    Attributes:
+        id: 订单需要明确的归属编号
+        display_name: 展示用户时需要可读名称
+    """
     # 检查字段的原始类型，并去掉字符串首尾空白，避免空白内容通过检查
     model_config = ConfigDict(strict=True, str_strip_whitespace=True)
 
-    # 订单需要明确的归属编号
     id: str = Field(min_length=1)
-    # 展示用户时需要可读名称
     display_name: str = Field(min_length=1)
 
 class UserFixture(BaseModel):
-    """定义一份完整的用户演示资料。"""
+    """定义一份完整的用户演示资料。
+    
+    Attributes:
+        data_version: 资料版本
+        users: 演示至少需要两个用户；此处检查数量，加载时再检查编号重复
+    """
     model_config = ConfigDict(strict=True, str_strip_whitespace=True)
 
-    # 资料版本
     data_version: str = Field(min_length=1)
-    # 演示至少需要两个用户；此处检查数量，加载时再检查编号重复
     users: list[DemoUser] = Field(min_length=2)
 
 class DemoOrder(BaseModel):
-    """定义一笔演示订单的业务资料。"""
+    """定义一笔演示订单的业务资料。
+    
+    Attributes:
+        id: 订单编号
+        user_id: 订单所属用户编号
+        product_name: 商品名称
+        status: 订单状态：待发货、已发货、已送达、已取消
+        purchased_at: 购买时间（带时区）
+        delivered_at: 送达时间（带时区）
+        returnable: 可退标记
+        version: 订单事实版本
+    """
     model_config = ConfigDict(strict=True, str_strip_whitespace=True)
 
-    # 订单编号
     id: str = Field(min_length=1)
-    # 订单所属用户编号
     user_id: str = Field(min_length=1)
-    # 商品名称
     product_name: str = Field(min_length=1)
-    # 订单状态：           待发货           已发货      已送达       已取消
     status: Literal["PENDING_SHIPMENT", "SHIPPED", "DELIVERED", "CANCELLED"]
-    # 购买时间（带时区）
     purchased_at: AwareDatetime
-    # 送达时间（带时区）
     delivered_at: AwareDatetime | None
-    # 可退标记
     returnable: bool
-    # 订单事实版本
     version: int = Field(ge=1)
 
 class OrderFixture(BaseModel):
-    """定义一份完整的订单演示资料。"""
+    """定义一份完整的订单演示资料。
+    
+    Attributes:
+        data_version: 版本
+        orders: 当前演示需要可查询的订单
+    """
     model_config = ConfigDict(strict=True, str_strip_whitespace=True)
 
-    # 版本
     data_version: str = Field(min_length=1)
-    # 当前演示需要可查询的订单
     orders: list[DemoOrder] = Field(min_length=1)
 
 class DemoLogisticsEvent(BaseModel):
-    """定义一条演示物流事件。"""
+    """定义一条演示物流事件。
+    
+    Attributes:
+        order_id: 所属订单编号
+        sequence_no: 订单内的事件序号，最大序号为最后一条物流事件
+        occurred_at: 事件发生时间
+        description: 物流事件描述
+    """
     model_config = ConfigDict(strict=True, str_strip_whitespace=True)
 
-    # 所属订单编号
     order_id: str = Field(min_length=1)
-    # 订单内的事件序号，最大序号为最后一条物流事件
     sequence_no: int = Field(ge=1)
-    # 事件发生时间
     occurred_at: AwareDatetime | None
-    # 物流事件描述
     description: str = Field(min_length=1)
 
 class LogisticsFixture(BaseModel):
-    """定义一份完整的物流演示资料。"""
+    """定义一份完整的物流演示资料。
+    
+    Attributes:
+        data_version: 资料版本
+        events: 物流事件（允许空列表）
+    """
     model_config = ConfigDict(strict=True, str_strip_whitespace=True)
 
-    # 资料版本
     data_version: str = Field(min_length=1)
-    # 物流事件（允许空列表）
     events: list[DemoLogisticsEvent]
 
 class DemoPolicyClause(BaseModel):
-    """定义一条可检索和引用的演示政策条款。"""
+    """定义一条可检索和引用的演示政策条款。
+    
+    Attributes:
+        id: 条款编号
+        title: 条款标题
+        business_type: 适用业务类型
+        content: 条款原文
+    """
     model_config = ConfigDict(strict=True, str_strip_whitespace=True)
 
-    # 条款编号
     id: str = Field(min_length=1)
-    # 条款标题
     title: str = Field(min_length=1)
-    # 适用业务类型
     business_type: Literal["RETURN", "LOGISTICS_EXCEPTION"]
-    # 条款原文
     content: str = Field(min_length=1)
 
 class PolicyFixture(BaseModel):
-    """定义一份当前政策及其条款。"""
+    """定义一份当前政策及其条款。
+    
+    Attributes:
+        data_version: 资料版本
+        policy_version: 政策版本
+        source_title: 来源标题
+        clauses: 条款（允许没有条款）
+    """
     model_config = ConfigDict(strict=True, str_strip_whitespace=True)
 
-    # 资料版本
     data_version: str = Field(min_length=1)
-    # 政策版本
     policy_version: int = Field(ge=1)
-    # 来源标题
     source_title: str = Field(min_length=1)
-    # 条款（允许没有条款）
     clauses: list[DemoPolicyClause]
 
 class DemoData(BaseModel):
-    """汇总一次加载得到的完整演示资料。"""
+    """汇总一次加载得到的完整演示资料。
+    
+    Attributes:
+        data_version: 资料版本
+        users: 用户列表
+        orders: 订单列表
+        logistics_events: 物流事件列表
+        policies: 完整政策资料
+    
+    """
     model_config = ConfigDict(strict=True)
 
-    # 资料版本
     data_version: str = Field(min_length=1)
-    # 用户列表
     users: list[DemoUser]
-    # 订单列表
     orders: list[DemoOrder]
-    # 物流事件列表
     logistics_events: list[DemoLogisticsEvent]
-    # 完整政策资料
     policies: PolicyFixture
 
 
