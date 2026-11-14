@@ -6,6 +6,8 @@ from dataclasses import asdict
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
+from hashlib import sha256
+from datetime import UTC, datetime
 
 import httpx
 from pydantic import ValidationError
@@ -16,11 +18,55 @@ from app.data.loader import PROJECT_ROOT, DemoData, load_demo_data
 from scripts.dev_cases import DevCase, DevCaseSet, load_dev_cases
 from scripts.dev_grade import CaseGrade, judge_dev_case
 from scripts.dev_replay import CaseReplay, run_dev_case
+from app.agent.aftersales_turn import AFTERSALES_TOOL
+from app.agent.prompts import ORDER_QUERY_SYSTEM_PROMPT
+from app.agent.tools import get_tool_definitions
 
 
-# 固定报告位置，供终端用户查找本次完整评测结果
-REPORT_PATH = PROJECT_ROOT / "evaluation" / "m3_t14_dev_report.json"
+# 开发基线报告的保存目录。每次运行使用带 UTC 开始时间的文件名。
+REPORT_DIR = PROJECT_ROOT / "evaluation"
 
+def _build_run_config(settings: Settings) -> dict[str, Any]:
+    """记录本次开发评测使用的提示词、工具定义和每轮预算。
+
+    Args:
+        settings: 本次评测的配置，用于读取每轮调用次数和时长上限。
+
+    Returns:
+        可写入报告的配置字典，包含提示词、工具定义、版本指纹和预算。
+    """
+    # 收集模型可能看到的工具定义。注册工具之后加入售后信息提取工具
+    tool_definitions = [*get_tool_definitions(), AFTERSALES_TOOL]
+
+    # 工具 JSON 按字典键名排序并去掉分隔符旁的空格
+    # 这样键的排列和排版变化不会影响指纹，工具列表仍按原顺序参与计算
+    tools_json = json.dumps(
+        tool_definitions,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+    # 提示词按 UTF-8 字节计算指纹，与逐轮记录的算法一致
+    prompt_version = sha256(ORDER_QUERY_SYSTEM_PROMPT.encode("utf-8")).hexdigest()
+
+    # 工具定义按整理后的 JSON 计算指纹，供复测时检查工具配置是否变化
+    tools_version = sha256(tools_json.encode("utf-8")).hexdigest()
+
+    return {
+        # 保存提示词原文和指纹，便于查看规则和核对版本
+        "system_prompt": ORDER_QUERY_SYSTEM_PROMPT,
+        "prompt_version": prompt_version,
+        # 保存工具名称、说明、参数规则及其整体版本
+        "tool_definitions": tool_definitions,
+        "tools_version": tools_version,
+        # 保存每轮预算，供复盘超时和调用次数用尽的案例
+        "limits": {
+            "max_model_calls": settings.max_model_calls,
+            "max_tool_calls": settings.max_tool_calls,
+            "max_turn_seconds": settings.max_turn_seconds,
+        },
+    }
 
 def _sum_usage(model_calls: list[ModelCallTrace]) -> dict[str, int | None]:
     """汇总案例中所有模型调用的 Token 用量。
@@ -115,8 +161,11 @@ async def evaluate_dev_cases(
         demo_data: 所有案例共用的演示资料快照。
 
     Returns:
-        包含资料版本、总体统计和全部案例记录的报告。
+        包含运行配置、资料版本、总体统计和全部案例记录的报告。
     """
+    # 在发出第一条模型请求前记录本次配置，供后续复测核对。
+    run_config = _build_run_config(settings)
+
     # 各案例共用一个 HTTP 客户端。会话由回放函数按案例新建
     records = []
     async with httpx.AsyncClient() as client:
@@ -136,11 +185,26 @@ async def evaluate_dev_cases(
         correct_proposal_count / len(proposal_cases) if proposal_cases else None
     )
 
+    # 读取已记录的案例耗时。0 毫秒是有效值，只有 None 表示缺失
+    case_durations = [
+        record["duration_ms"]
+        for record in records
+        if record["duration_ms"] is not None
+    ]
+
+    # 检查是否每个案例都有耗时。缺少任一项时，总耗时保留为未知
+    total_case_duration_ms = (
+        round(sum(case_durations), 3)
+        if len(case_durations) == len(records)
+        else None
+    )
+
     # 模型和资料版本帮助追溯报告。案例记录用于查看每一项差异
     return {
         "requested_model": settings.model_name,
         "data_version": case_set.data_version,
         "policy_version": demo_data.policies.policy_version,
+        "run_config": run_config,
         "summary": {
             "case_count": len(records),
             "passed_count": passed_count,
@@ -148,6 +212,7 @@ async def evaluate_dev_cases(
             "proposal_case_count": len(proposal_cases),
             "correct_proposal_count": correct_proposal_count,
             "proposal_accuracy": proposal_accuracy,
+            "total_case_duration_ms": total_case_duration_ms,
         },
         "cases": records,
     }
@@ -213,6 +278,10 @@ def main() -> int:
         print(str(error), file=sys.stderr)
         return 1
 
+    # 把评测开始时间写入文件名，便于保留和区分各次运行
+    started_at = datetime.now(UTC)
+    report_path = REPORT_DIR / f"m3_t15_baseline_{started_at:%Y%m%dT%H%M%S%fZ}.json"
+
     # 运行开发集。用户中断时结束本次运行
     try:
         report = asyncio.run(evaluate_dev_cases(settings, case_set, demo_data=demo_data))
@@ -222,9 +291,9 @@ def main() -> int:
 
     # 先写入全部结果，再根据通过数返回退出码，让失败案例也可以查阅
     try:
-        _write_report(report, path=REPORT_PATH)
+        _write_report(report, path=report_path)
     except OSError as error:
-        print(f"保存评测报告失败（{REPORT_PATH}）：{error}", file=sys.stderr)
+        print(f"保存评测报告失败（{report_path}）：{error}", file=sys.stderr)
         return 1
 
     # 展示自动核对结果和报告位置。方案正确率缺少分母时显示不可用
@@ -235,7 +304,7 @@ def main() -> int:
         print("方案正确率不可用（无预期生成方案的案例）。")
     else:
         print(f"方案正确率 {accuracy:.1%}。")
-    print(f"报告位置 {REPORT_PATH}")
+    print(f"报告位置 {report_path}")
     return 1 if summary["failed_count"] else 0
 
 
