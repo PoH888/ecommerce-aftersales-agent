@@ -101,19 +101,37 @@ def summarize_tool_arguments(
     }
 
 class TurnTrace(BaseModel):
-    """保存一轮 Agent 执行的标识、版本和总体结果。"""
+    """保存一轮 Agent 执行的标识、版本和总体结果。
+
+    Attributes:
+        turn_id: 本轮唯一编号，用于关联终端结果与执行记录
+        requested_model: 配置中指定的模型名，用于核对本轮请求目标
+        prompt_version: 系统提示词的内容指纹，用于定位本轮使用的规则
+        started_at: 创建本轮记录的 UTC 时间，用于按时间查找记录
+        finished_at: 本轮结束的 UTC 时间，运行中为 None
+        status: 本轮执行状态，区分运行中、正常返回和异常结束
+        duration_ms: 从创建记录到结束的毫秒数，运行中为 None
+        error_type: 导致本轮失败的异常类名，正常结束时为 None
+        model_calls: 按请求顺序保存本轮的模型调用事件，包含失败的尝试，default_factory=list 为每轮创建自己的列表
+        tool_calls: 按实际执行顺序保存工具事件，每轮使用独立列表
+        aftersales_status: 本轮实际得到的订单查验结果或售后资格结论。
+            只追问信息时为 None。
+    """
     model_config = ConfigDict(strict=True, extra="forbid")
 
-    turn_id: str = Field(min_length=1)            # 本轮唯一编号，用于关联终端结果与执行记录
-    requested_model: str = Field(min_length=1)    # 配置中指定的模型名，用于核对本轮请求目标
-    prompt_version: str = Field(min_length=1)     # 系统提示词的内容指纹，用于定位本轮使用的规则
-    started_at: datetime                          # 创建本轮记录的 UTC 时间，用于按时间查找记录
-    finished_at: datetime | None = None           # 本轮结束的 UTC 时间，运行中为 None
-    status: Literal["RUNNING", "SUCCEEDED", "FAILED"] = "RUNNING" # 本轮执行状态，区分运行中、正常返回和异常结束
-    duration_ms: float | None = Field(default=None, ge=0)         # 从创建记录到结束的毫秒数，运行中为 None
-    error_type: str | None = None                 # 导致本轮失败的异常类名，正常结束时为 None
-    model_calls: list[ModelCallTrace] = Field(default_factory=list) # 按请求顺序保存本轮的模型调用事件，包含失败的尝试，default_factory=list 为每轮创建自己的列表
-    tool_calls: list[ToolCallTrace] = Field(default_factory=list)  # 按实际执行顺序保存工具事件，每轮使用独立列表
+    turn_id: str = Field(min_length=1)
+    requested_model: str = Field(min_length=1)
+    prompt_version: str = Field(min_length=1)
+    started_at: datetime
+    finished_at: datetime | None = None
+    status: Literal["RUNNING", "SUCCEEDED", "FAILED"] = "RUNNING"
+    duration_ms: float | None = Field(default=None, ge=0)
+    error_type: str | None = None
+    model_calls: list[ModelCallTrace] = Field(default_factory=list)
+    tool_calls: list[ToolCallTrace] = Field(default_factory=list)
+    aftersales_status: Literal[
+        "ORDER_UNAVAILABLE", "ELIGIBLE", "INELIGIBLE", "UNDETERMINED"
+    ] | None = None
 
     # 保存进程内的计时起点，供结束时计算耗时
     _started_clock: float = PrivateAttr(default_factory=perf_counter)

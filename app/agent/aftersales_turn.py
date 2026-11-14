@@ -45,20 +45,26 @@ AFTERSALES_TOOL = {
 def handle_aftersales_follow_up(
     conversation: ConversationState,
     user_message: str,
+    *,
+    now: datetime | None = None,
 ) -> str | None:
     """处理售后会话的取消、查看和确认回复，或准备继续处理申请。
 
     Args:
         conversation: 已核对归属的真实会话，保存当前申请和方案。
         user_message: 本轮用户原文，用于识别明确的操作。
+        now: 检查方案有效期的带时区业务时间。None 表示使用当前 UTC 时间。
 
     Returns:
         程序可直接展示的答复。返回 None 时继续收集本轮申请信息。
+
+    Raises:
+        ValueError: 检查已有方案时，调用方提供的业务时间缺少时区。
     """
-    # 去掉首尾空白和句末标点，统一匹配简短操作
+    # 去掉首尾空白和句末标点，让带标点的简短操作也能匹配
     reply_text = user_message.strip().rstrip("。！？.!?").rstrip()
 
-    # 用户明确取消时先作废方案，再清空这笔申请的上下文
+    # 检查用户是否明确取消。取消时作废方案并清空本次申请的上下文
     if reply_text in {"取消", "取消申请", "取消售后", "取消方案", "不申请了", "不退了"}:
         conversation.invalidate_proposal()
         conversation.intent = None
@@ -68,14 +74,16 @@ def handle_aftersales_follow_up(
         conversation.missing_fields.clear()
         return "已取消当前售后申请。"
 
-    # 用户查看或回复确认时，直接根据会话里的方案给出当前状态
+    # 用户查看或确认时，检查会话中的方案在本次业务时间是否有效
     if reply_text in {"查看方案", "确认", "确认申请", "确认方案"}:
+        # 调用方未指定业务时间时，取当前 UTC 时间作为检查时刻
+        checked_at = datetime.now(UTC) if now is None else now
         proposal = conversation.proposal
-        if proposal is not None and proposal.is_active(now=datetime.now(UTC)):
+        if proposal is not None and proposal.is_active(now=checked_at):
             return "当前方案正在等待确认。"
         return "当前没有有效的待确认方案。"
 
-    # 继续收集申请信息前先作废原方案。即使模型失败，旧内容也已失效
+    # 继续收集申请信息前作废旧方案，避免模型处理失败后旧申请仍可确认
     conversation.invalidate_proposal()
     return None
 
@@ -124,6 +132,7 @@ def handle_aftersales_input(
     conversation: ConversationState,
     user_message: str,
     demo_data: DemoData | None,
+    now: datetime | None = None,
 ) -> dict[str, Any]:
     """合并本轮售后信息，并按需要追问或生成方案。
 
@@ -132,16 +141,19 @@ def handle_aftersales_input(
         conversation: 本轮的临时会话，接收申请信息、候选批次和新方案。
         user_message: 本轮用户原文，用来核对模型提取的信息。
         demo_data: 当前演示售后资料。资料不可用时为 None。
+        now: 核查资格与创建方案使用的带时区业务时间。None 表示使用当前 UTC 时间。
 
     Returns:
-        dict[str, Any]: ok 为 True 时，data.reply 保存本轮答复。
-            完成资格核查时，data.eligibility 保存资格结论和依据。
-            发起政策检索时，data.policy_search 保存检索结果或错误。
-            工具无法处理本轮请求时，error 包含错误码和可展示的说明。
+        ok 为 True 时，data.reply 保存本轮答复。
+        订单查验被拒绝时，data.order_lookup_error 保存统一错误码。
+        完成资格核查时，data.eligibility 保存资格结论和依据。
+        发起政策检索时，data.policy_search 保存检索结果或错误。
+        工具无法处理本轮请求时，error 包含错误码和可展示的说明。
 
     Raises:
         ModelResponseError: 模型提交的售后字段不符合约定。
         KeyError: 订单工具返回的候选缺少必需的展示字段。
+        ValueError: 执行资格核查时，调用方提供的业务时间缺少时区。
     """
     # 检查模型参数的字段和类型。不合约定时由运行时结束本轮
     try:
@@ -178,8 +190,8 @@ def handle_aftersales_input(
     ):
         displayed_batch = conversation.order_selection.source_batch
 
-    # 用用户原文核对订单，并记录原文稍后写入历史的位置
-    selection = resolve_order_selection(
+    # 查验用户指明的订单，同时保留查验错误码，供执行记录使用
+    selection, order_lookup_error = resolve_order_selection(
         _selection_text(user_message, reason),
         user_message_index=len(conversation.messages),
         displayed_batch=displayed_batch,
@@ -224,11 +236,17 @@ def handle_aftersales_input(
     asking_for_order = conversation.missing_fields == ["selected_order_id"]
     conversation.displayed_order_batch = candidate_batch if asking_for_order else None
 
-    # 用户给了编号但没能确认订单时，先说明结果，再请用户补充订单线索
+    # 用户仍需补充信息时返回问题。明确给过编号但查不到时，先提示核对订单
     if question is not None:
         if asking_for_order and candidate_batch is None and proposed_order_id is not None:
             question = "未能确认这笔订单。" + question
-        return {"ok": True, "data": {"reply": question}}
+
+        # 订单不可查询时带回统一错误码，让评测能确认这轮执行过查验
+        question_data = {"reply": question}
+        if order_lookup_error == "ORDER_UNAVAILABLE":
+            question_data["order_lookup_error"] = order_lookup_error
+
+        return {"ok": True, "data": question_data}
 
     # 有旧方案且本轮没有提供可用的申请信息时，继续请用户补充
     # 避免用刚作废的内容再生成一份方案
@@ -243,8 +261,12 @@ def handle_aftersales_input(
             "data": {"reply": "请告诉我你要修改的订单、申请类型或原因。"},
         }
 
-    # 申请信息齐全后，用可信资料重新核查并尝试生成方案
-    proposal, result = prepare_proposal(conversation, demo_data=demo_data)
+    # 申请信息齐全后，用可信资料核查资格。通过后按同一业务时间创建方案。
+    proposal, result = prepare_proposal(
+        conversation,
+        demo_data=demo_data,
+        now=now,
+    )
 
     # 核查无法执行时直接返回错误，例如当前用户无权查询所选订单
     data = result.get("data")

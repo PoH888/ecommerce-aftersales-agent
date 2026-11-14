@@ -157,60 +157,60 @@ def resolve_order_selection(
     current_user_id: str,
     demo_data: DemoData,
     proposed_order_id: str | None = None,
-) -> OrderSelection | None:
-    """核对用户指定的订单，并记录选择来自哪里。
+) -> tuple[OrderSelection | None, str | None]:
+    """核对用户指定的订单，并返回选单结果和查验错误码。
 
     Args:
-        user_message: 本轮用户输入的原文，用于核对序号或完整订单号。
+        user_message: 本轮用户原文，用于核对序号或完整订单号。
         user_message_index: 本轮用户消息写入会话历史时使用的下标。
-        displayed_batch: 当前等待用户选择的已展示批次。无需选单时为 None。
+        displayed_batch: 已展示给用户的候选批次。没有候选时为 None。
         current_user_id: 程序确认的用户编号，用于核对订单归属。
-        demo_data: 已加载的订单资料快照。
-        proposed_order_id: 调用方从长句中提取的用户明确指定的订单号。
-            未提取时为 None。
+        demo_data: 已加载的演示资料快照。
+        proposed_order_id: 从长句中提取的订单号。未提取时为 None。
 
     Returns:
-        通过核对的订单选择。输入未指明订单或订单不可查询时返回 None。
+        二元组 (selection, error_code)。选单成功时返回选择和 None。
+        订单查验失败时返回 None 和工具错误码。未确定订单时两项均为 None。
     """
-    # 去掉首尾空白和句末的句号、感叹号，让简短回复可以统一匹配
+    # 去掉首尾空白和句末标点，让简短回复可以统一匹配
     reply = user_message.strip().rstrip("。！.!").rstrip()
 
-    # 优先解释用户回复的序号，直接使用已展示批次中对应的编号
+    # 优先按候选批次解释序号。无法解释时，再检查用户是否写了完整编号
     order_id = _order_id_from_number(reply, displayed_batch)
     if order_id is None:
-        # 检查回复是否直接指定了一笔订单。匹配时取用户写出的完整编号
         match = _ORDER_ID_REPLY.fullmatch(reply)
         if match is not None:
             order_id = match.group(1)
         elif displayed_batch is None and proposed_order_id is not None:
-            # 核对长句里出现的完整编号。只有唯一编号与提取值一致时才采用
+            # 检查长句是否只出现一个订单号，且与提取值一致。匹配才采用
             mentioned_ids = set(_ORDER_ID_TOKEN.findall(reply))
             if mentioned_ids == {proposed_order_id}:
                 order_id = proposed_order_id
 
-    # 没有足够依据确定订单时返回 None，交给会话层继续追问
+    # 没有足够线索时继续追问。第二项留空，表示尚未执行订单查验
     if order_id is None:
-        return None
+        return None, None
 
-    # 检查指定订单是否属于当前用户。查询失败时不生成选择记录
+    # 用当前用户身份查验订单。失败时保留统一错误码，供运行时记录
     result = get_order(
         {"order_id": order_id},
         current_user_id=current_user_id,
         demo_data=demo_data,
     )
     if not result["ok"]:
-        return None
+        return None, result["error"]["code"]
 
-    # 检查确认的订单是否出现在已展示批次中。命中时保留当时的批次
+    # 检查订单是否来自已展示候选。命中时保存原批次，方便追溯用户的选择
     source_batch = None
     if displayed_batch is not None and any(
         order.order_id == order_id for order in displayed_batch.orders
     ):
         source_batch = displayed_batch
 
-    # 保存确认的编号、候选批次和消息下标，供后续更新会话和回查来源
-    return OrderSelection(
+    # 保存已核实的订单、来源批次和用户消息位置。查验成功时错误码为空
+    selection = OrderSelection(
         order_id=order_id,
         source_batch=source_batch,
         user_message_index=user_message_index,
     )
+    return selection, None

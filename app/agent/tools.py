@@ -699,24 +699,38 @@ def execute_tool(
     *,
     current_user_id: str,
     demo_data: DemoData | None,
+    now: datetime | None = None,
 ) -> dict[str, Any]:
     """按注册表执行一次工具调用。
-    
+
     Args:
         tool_name: 模型请求调用的工具名，用于查找注册项。
         arguments: 模型提交的参数字典，由查询函数校验。
         current_user_id: 执行环境注入的用户编号，用于核对订单归属。
-        demo_data: 已加载的演示数据快照。None 表示资料不可用。
+        demo_data: 已加载的演示资料快照。None 表示资料不可用。
+        now: 调用方提供的带时区业务时间。None 表示由资格工具读取当前时间。
 
     Returns:
-        dict[str, Any]: 已注册工具的查询结果，或未知工具的统一错误结果。
+        已注册工具的查询结果，或未知工具的统一错误结果。
+
+    Raises:
+        ValueError: 执行资格规则时，调用方提供的业务时间缺少时区。
     """
-    # 检查模型请求的名称是否已登记，找不到时结束分派
+    # 检查工具名是否已登记。找不到时返回错误，由运行时回填给模型
     spec = _TOOL_REGISTRY.get(tool_name)
     if spec is None:
         return _tool_error("UNKNOWN_TOOL", "该工具不可用。")
 
-    # 将模型参数作为独立字典传入，用户身份和快照由执行环境单独注入
+    # 检查本次是否调用资格工具且提供了固定时间。满足时按该时间计算业务时限
+    if tool_name == "check_eligibility" and now is not None:
+        return spec.handler(
+            arguments,
+            current_user_id=current_user_id,
+            demo_data=demo_data,
+            now=now,
+        )
+
+    # 把模型参数、程序确认的用户身份和资料快照交给已登记的工具
     return spec.handler(
         arguments,
         current_user_id=current_user_id,

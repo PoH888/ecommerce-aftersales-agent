@@ -122,6 +122,7 @@ def _execute_tool_batch(
     trace: TurnTrace | None = None,
     aftersales_draft: ConversationState | None = None,
     user_message: str = "",
+    now: datetime | None = None,
 ) -> str | None:
     """顺序执行本批工具、回填结果，并按需采集工具事件。
 
@@ -133,9 +134,11 @@ def _execute_tool_batch(
         state: 本轮共享的对话消息和剩余工具次数。
         current_user_id: 程序提供的用户编号，用于核对订单归属。
         demo_data: 本轮使用的演示资料快照。None 表示资料不可用。
+        model_call_number: 提出本批工具调用的模型请求序号，用于关联执行记录。
         trace: 本轮执行记录，传入时追加工具处理事件。
         aftersales_draft: 本轮使用的临时售后会话，普通查单时为 None。
         user_message: 本轮用户原文，供售后工具核对订单和描述。
+        now: 调用方指定的带时区业务时间。None 表示由业务函数读取当前时间。
 
     Returns:
         售后工具生成的最终答复。普通查单时返回 None。
@@ -144,7 +147,8 @@ def _execute_tool_batch(
         TurnLimitError: 本批请求数超过剩余工具次数，或本轮截止时间已到。
         ModelResponseError: 本批含有空白或重复的调用标识。
         TypeError: 工具参数或结果包含无法序列化的值。
-        ValueError: 回复没有工具调用，或工具参数或结果无法编码为合法 JSON。
+        ValueError: 回复没有工具调用、工具参数或结果无法编码为合法 JSON，
+            或执行资格规则时收到缺少时区的业务时间。
     """
     # 检查本批请求数是否超过本轮余量
     if len(response.tool_calls) > state.remaining_tool_calls:
@@ -196,23 +200,37 @@ def _execute_tool_batch(
         # 保存当前处理阶段，供异常事件指出失败位置
         stage: Literal["EXECUTE", "RESULT_MESSAGE"] = "EXECUTE"
         try:
-            # 售后工具使用临时会话整理信息，普通查询按原注册表执行
             if aftersales_draft is not None and call.name == AFTERSALES_TOOL_NAME:
                 result = handle_aftersales_input(
                     call.arguments,
                     conversation=aftersales_draft,
                     user_message=user_message,
                     demo_data=demo_data,
+                    now=now,
                 )
+
+                # 取用户可见的答复。工具返回失败时改用可展示的错误说明
                 aftersales_reply = (
                     result["data"]["reply"] if result["ok"] else result["error"]["message"]
                 )
+
+                # 有执行记录时，从工具结果读取核查状态，供评测区分追问、拒绝和资格结论
+                if trace is not None:
+                    data = result.get("data", {})
+                    order_error = data.get("order_lookup_error") or result.get("error", {}).get("code")
+                    if order_error == "ORDER_UNAVAILABLE":
+                        trace.aftersales_status = "ORDER_UNAVAILABLE"
+                    else:
+                        eligibility = data.get("eligibility", {})
+                        trace.aftersales_status = eligibility.get("status")
             else:
+                # 普通工具交给注册表执行。资格工具可使用同一个业务时间
                 result = execute_tool(
                     call.name,
                     call.arguments,
                     current_user_id=current_user_id,
                     demo_data=demo_data,
+                    now=now,
                 )
 
             # 转换并回填工具结果，转换失败时将失败位置标为结果消息阶段
@@ -265,6 +283,7 @@ async def run_agent_turn(
     history: list[dict[str, Any]] | None = None,
     candidate_orders: list[dict[str, Any]] | None = None,
     conversation: ConversationState | None = None,
+    now: datetime | None = None,
 ) -> str:
     """处理一次用户输入，并按需采集模型请求事件。
     
@@ -278,6 +297,7 @@ async def run_agent_turn(
         history: 会话消息列表，正常完成后追加本轮消息。None 表示独立单轮。
         candidate_orders: 会话候选列表，正常完成时接收本轮最后一次候选查询的结果。
         conversation: 当前会话，提供历史和候选，并接收售后申请及方案更新。
+        now: 调用方指定的带时区业务时间。None 表示由业务函数读取当前时间。
 
     Returns:
         本轮给用户的答复或追问。
@@ -287,8 +307,13 @@ async def run_agent_turn(
         ModelRequestError: 模型请求超时、认证失败或发生其他请求错误。
         ModelResponseError: 模型回复格式或工具调用标识不合法。
         TypeError: 工具参数或结果包含无法序列化的值。
-        ValueError: 用户问题为空白，或工具参数或结果无法编码为合法 JSON。
+        ValueError: 用户问题为空白、会话归属与当前用户不同、
+            业务时间缺少时区，或工具参数或结果无法编码为合法 JSON。
     """
+    # 检查调用方提供的业务时间是否带时区。缺少时区时，在更新申请或请求模型前结束本轮
+    if now is not None and now.utcoffset() is None:
+        raise ValueError("业务时间必须带时区。")
+
     # 从本轮开始计算唯一截止点
     deadline = get_running_loop().time() + settings.max_turn_seconds
 
@@ -305,8 +330,12 @@ async def run_agent_turn(
     messages, tools = _prepare_model_input(user_message, history=history)
     if conversation is not None:
         if active_aftersales or conversation.proposal is not None:
-            # 修改前直接作废真实会话里的旧方案，随后才请求模型
-            reply = handle_aftersales_follow_up(conversation, user_message)
+            # 先处理现有申请的直接操作。查看或确认方案时使用本轮业务时间。
+            reply = handle_aftersales_follow_up(
+                conversation,
+                user_message,
+                now=now,
+            )
             if reply is not None:
                 # 直接操作已处理，记录用户原文和程序答复后结束本轮
                 conversation.messages.extend(
@@ -409,6 +438,7 @@ async def run_agent_turn(
                 trace=trace,
                 aftersales_draft=draft,
                 user_message=user_message,
+                now=now,
             )
             state.check_deadline()
             if answer is None:
@@ -463,6 +493,7 @@ async def run_agent_turn(
             demo_data=demo_data,
             model_call_number=model_call_number,
             trace=trace,
+            now=now,
         )
 
     # 最后一次模型请求仍要求调用工具时，向调用方报告模型次数耗尽
@@ -478,6 +509,7 @@ async def run_conversation_turn(
     current_user_id: str,
     demo_data: DemoData | None,
     trace: TurnTrace | None = None,
+    now: datetime | None = None,
 ) -> str:
     """核对会话归属，并独占该会话执行一轮 Agent。
 
@@ -490,6 +522,8 @@ async def run_conversation_turn(
         current_user_id: 程序确认的用户编号，用于核对会话归属。
         demo_data: 订单工具使用的演示资料快照。None 表示资料不可用。
         trace: 可选的本轮执行记录，用于收集模型和工具事件。
+        now: 调用方指定的带时区业务时间，供资格判断和轮末方案检查使用。
+            None 表示在各业务判断处读取当前 UTC 时间。
 
     Returns:
         本轮生成的答复或追问正文。
@@ -501,7 +535,8 @@ async def run_conversation_turn(
         ModelRequestError: 模型请求失败。
         ModelResponseError: 模型回复格式或工具调用标识不合法。
         TypeError: 工具参数或结果包含无法序列化的值。
-        ValueError: 用户问题为空白，或工具参数或结果无法编码为合法 JSON。
+        ValueError: 用户问题为空白、业务时间缺少时区，
+            或工具参数或结果无法编码为合法 JSON。
         CancelledError: 本轮任务被取消。
     """
     # 检查目标会话是否属于当前用户
@@ -526,15 +561,17 @@ async def run_conversation_turn(
             demo_data=demo_data,
             trace=trace,
             conversation=conversation,
+            now=now,
         )
     except BaseException:
         # 执行异常或任务取消时标记失败，再把原异常交给调用方
         conversation.status = "FAILED"
         raise
 
-    # 优先检查当前方案是否仍有效。有效方案进入等待确认
+    # 轮末再次检查方案有效期。有指定时间时沿用它，否则读取此刻的 UTC 时间。
+    checked_at = datetime.now(UTC) if now is None else now
     proposal = conversation.proposal
-    if proposal is not None and proposal.is_active(now=datetime.now(UTC)):
+    if proposal is not None and proposal.is_active(now=checked_at):
         conversation.status = "WAITING_FOR_CONFIRMATION"
     elif conversation.missing_fields:
         # 申请信息缺失时等待用户补充
