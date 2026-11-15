@@ -1,6 +1,7 @@
+import json
 from asyncio import get_running_loop
 from datetime import UTC, datetime
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 from time import perf_counter
 
@@ -9,6 +10,7 @@ import httpx
 from app.agent.model_client import (
     ModelResponse,
     ModelResponseError,
+    ModelRetryableError,
     build_assistant_tool_message,
     build_tool_result_message,
     request_model_async,
@@ -82,25 +84,35 @@ def _prepare_model_input(
     return messages, tools
 
 class TurnLimitError(RuntimeError):
-    """表示本轮剩余的次数或时间不足以继续执行。"""
+    """表示本轮达到执行上限，或触发重复调用的停止条件。"""
+
+class RepeatedInvalidToolCallError(TurnLimitError):
+    """表示模型再次提交本轮已失败的同一普通工具调用。"""
 
 class ConversationBusyError(RuntimeError):
     """表示同一会话已有一轮正在执行。"""
 
+
 @dataclass
 class _TurnState:
     """保存一轮 Agent 执行期间的消息、候选结果和执行预算。
+
     Attributes:
         messages: 本轮发送给模型的消息列表，工具结果追加到这里。
         remaining_tool_calls: 本轮剩余的工具调用次数。
         deadline: 用事件循环时钟表示的本轮截止点。
-        latest_candidate_orders: 本轮最后一次候选查询的结果。None 表示未查候选，
-            空列表表示查过但没有可用候选。
+        latest_candidate_orders: 本轮最近一次完成筛选的候选结果。
+            None 表示本轮还没有候选结果可写回，空列表表示查询后没有匹配。
+        has_query_result: 本轮是否已有普通工具成功返回结果，用于选择轮末答复。
+        failed_query_calls: 本轮已失败的普通工具调用。键由工具名和按键排序的
+            JSON 参数组成，值是工具返回的错误说明。
     """
     messages: list[dict[str, Any]]
     remaining_tool_calls: int  
     deadline: float
     latest_candidate_orders: list[dict[str, Any]] | None = None
+    has_query_result: bool = False
+    failed_query_calls: dict[tuple[str, str], str] = field(default_factory=dict)
 
     def check_deadline(self) -> None:
         """检查本轮是否已经到达截止时间。
@@ -141,10 +153,13 @@ def _execute_tool_batch(
         now: 调用方指定的带时区业务时间。None 表示由业务函数读取当前时间。
 
     Returns:
-        售后工具生成的最终答复。普通查单时返回 None。
+        售后工具生成的本轮答复。
+        普通工具全部失败时，返回本批的错误说明，供本轮结束时展示。
+        本轮已有普通工具成功返回结果时，返回 None。
 
     Raises:
         TurnLimitError: 本批请求数超过剩余工具次数，或本轮截止时间已到。
+        RepeatedInvalidToolCallError: 再次收到本轮已失败的同一普通工具调用。
         ModelResponseError: 本批含有空白或重复的调用标识。
         TypeError: 工具参数或结果包含无法序列化的值。
         ValueError: 回复没有工具调用、工具参数或结果无法编码为合法 JSON，
@@ -169,11 +184,30 @@ def _execute_tool_batch(
     # 保存售后工具生成的答复，供运行时结束本轮
     aftersales_reply: str | None = None
 
+    # 保存本批普通工具的错误说明，供轮末回答使用
+    query_error_messages: list[str] = []
+
     for call in response.tool_calls:
-        # 每次工具尝试前检查时间。到点时停止，保留此前已写入的结果
+        # 检查本轮是否还有时间处理下一条请求。时间用尽时结束本轮
         state.check_deadline()
 
-        # 保存当前工具对应的事件对象，供执行后更新状态和耗时
+        # 用工具名和排序后的 JSON 参数识别请求。字段顺序变化时仍能匹配
+        arguments_key = json.dumps(
+            call.arguments,
+            sort_keys=True,
+            ensure_ascii=False,
+            allow_nan=False,
+        )
+        call_key = (call.name, arguments_key)
+
+        # 检查同一请求在本轮是否已经失败。再次提交时带上原错误并结束本轮
+        previous_error_message = state.failed_query_calls.get(call_key)
+        if previous_error_message is not None:
+            raise RepeatedInvalidToolCallError(
+                f"本轮因重复的无效工具调用而停止。{previous_error_message}"
+            )
+
+        # 准备本次工具的执行事件，供执行后填写状态和耗时
         tool_event: ToolCallTrace | None = None
         if trace is not None:
             tool_event = ToolCallTrace(
@@ -187,8 +221,9 @@ def _execute_tool_batch(
                 ),
             )
 
-            # 摘要准备也占用总时限，确认仍有时间后记录本次执行尝试
-            state.check_deadline()
+        # 参数比较和摘要也占用时间。确认还能执行时，记录本次尝试
+        state.check_deadline()
+        if trace is not None and tool_event is not None:
             trace.tool_calls.append(tool_event)
 
         # 每次尝试前先扣一次，工具拒绝请求或抛出异常也计入其中
@@ -201,7 +236,8 @@ def _execute_tool_batch(
         stage: Literal["EXECUTE", "RESULT_MESSAGE"] = "EXECUTE"
         try:
             if aftersales_draft is not None and call.name == AFTERSALES_TOOL_NAME:
-                result = handle_aftersales_input(
+                # 调用售后处理函数，取得本轮的新方案和工具结果。
+                proposal, result = handle_aftersales_input(
                     call.arguments,
                     conversation=aftersales_draft,
                     user_message=user_message,
@@ -209,10 +245,14 @@ def _execute_tool_batch(
                     now=now,
                 )
 
-                # 取用户可见的答复。工具返回失败时改用可展示的错误说明
+                # 根据工具处理状态，取出给用户的答复或失败说明。
                 aftersales_reply = (
                     result["data"]["reply"] if result["ok"] else result["error"]["message"]
                 )
+
+                # 检查工具处理是否成功、是否生成新方案。两项都满足时暂存方案。
+                if result["ok"] and proposal is not None:
+                    aftersales_draft.proposal = proposal
 
                 # 有执行记录时，从工具结果读取核查状态，供评测区分追问、拒绝和资格结论
                 if trace is not None:
@@ -233,17 +273,27 @@ def _execute_tool_batch(
                     now=now,
                 )
 
+                # 检查普通工具的返回状态。成功时标记本轮已有查询结果
+                if result["ok"]:
+                    state.has_query_result = True
+                else:
+                    # 保存给用户的错误说明，同时记下这组失败的参数。
+                    error_message = result["error"]["message"]
+                    query_error_messages.append(error_message)
+                    state.failed_query_calls[call_key] = error_message
+
             # 转换并回填工具结果，转换失败时将失败位置标为结果消息阶段
             stage = "RESULT_MESSAGE"
             state.messages.append(
                 build_tool_result_message(call.call_id, result)
             )
 
-            # 检查当前工具是否负责查候选。成功时保留原顺序，业务错误时暂存空列表
+            # 只在候选筛选完成时更新列表。参数或资料有问题时，沿用此前的候选结果
             if call.name == "find_orders":
-                state.latest_candidate_orders = (
-                    result["data"]["orders"] if result["ok"] else []
-                )
+                if result["ok"]:
+                    state.latest_candidate_orders = result["data"]["orders"]
+                elif result["error"]["code"] == "NO_MATCH":
+                    state.latest_candidate_orders = []
 
         except BaseException as error:
             # 检查本次是否有事件对象，有时保存失败状态、阶段和异常类型
@@ -269,6 +319,13 @@ def _execute_tool_batch(
                     (perf_counter() - started_clock) * 1000,
                     3,
                 )
+
+        # 本次工具的状态和耗时记录完成后，检查是否还有时间继续
+        state.check_deadline()
+
+    # 本轮只有普通工具错误时，按执行顺序合并本批提示，相同说明只保留一次
+    if query_error_messages and not state.has_query_result:
+        return "\n".join(dict.fromkeys(query_error_messages))
 
     return aftersales_reply
 
@@ -303,7 +360,7 @@ async def run_agent_turn(
         本轮给用户的答复或追问。
 
     Raises:
-        TurnLimitError: 剩余次数或时间不足以继续执行。
+        TurnLimitError: 本轮次数或时间用尽，或模型重复提交了已失败的工具调用。
         ModelRequestError: 模型请求超时、认证失败或发生其他请求错误。
         ModelResponseError: 模型回复格式或工具调用标识不合法。
         TypeError: 工具参数或结果包含无法序列化的值。
@@ -356,7 +413,14 @@ async def run_agent_turn(
         deadline=deadline,
     )
 
-    # 每次迭代最多发出一次模型请求，请求抛出异常时结束本轮
+    # 保存最近一批查询的错误说明。模型结束时用它回答只有失败结果的查询。
+    query_error_reply: str | None = None
+
+    # 标记本轮是否已用过唯一一次重试机会。
+    model_retry_used = False
+
+    # 每次迭代发起一次模型请求。重试也使用下一个调用序号。
+
     for model_call_number in range(1, settings.max_model_calls + 1):
         # 检查本轮是否还有时间，到点时停止发出新请求
         state.check_deadline()
@@ -387,8 +451,20 @@ async def run_agent_turn(
                     )
                 )
 
-            # 记录完成后原样抛出异常，由调用方决定如何结束和展示本轮结果
-            raise
+            # 检查本次故障类型。认证失败、响应格式错误和取消都交给调用方
+            if not isinstance(error, ModelRetryableError):
+                raise
+
+            # 检查整轮剩余时间。总时限已到时，由截止检查结束本轮
+            state.check_deadline()
+
+            # 检查重试机会和模型总次数。任一用尽时，抛出本次请求的错误
+            if model_retry_used or model_call_number == settings.max_model_calls:
+                raise
+
+            # 消耗重试机会，用同一份消息进入下一次模型请求
+            model_retry_used = True
+            continue
 
         # 检查调用方是否提供记录对象，有记录对象时追加成功响应摘要
         if trace is not None:
@@ -448,8 +524,9 @@ async def run_agent_turn(
             conversation.intent = draft.intent
             conversation.reason = draft.reason
             conversation.order_selection = draft.order_selection
-            # 本轮已完整结束，把临时会话中的方案同步到真实会话。
-            conversation.proposal = draft.proposal
+            # 检查临时会话是否取得新方案。取得时才写入真实会话。
+            if draft.proposal is not None and draft.proposal is not conversation.proposal:
+                conversation.proposal = draft.proposal
             conversation.displayed_order_batch = draft.displayed_order_batch
             conversation.missing_fields[:] = draft.missing_fields
             conversation.messages.extend(
@@ -460,33 +537,37 @@ async def run_agent_turn(
             )
             return answer
 
-        # 检查模型是否还要调用工具。没有工具调用时，本轮答复已生成
+        # 模型结束调用时，选择用户实际看到的答复。
         if not response.tool_calls:
-            # 传入会话列表时，补上最终答复，再写回本轮完整消息
+            # 本轮只有查询错误时，用工具的真实说明回答。
+            answer = query_error_reply if query_error_reply is not None else response.text
+
+            # 写入实际展示的答复，供下轮读取。
             if history is not None:
                 state.messages.append(
                     {
                         "role": "assistant",
-                        "content": response.text
+                        "content": answer,
                     }
                 )
                 history.extend(state.messages[turn_start_index:])
 
-            # 本轮查过候选且入口提供了会话列表时，替换原列表内容
+            # 检查本轮是否有候选结果可写回。空列表也要写回，用于清除旧候选。
             if (
                 candidate_orders is not None
                 and state.latest_candidate_orders is not None
             ):
                 candidate_orders[:] = state.latest_candidate_orders
 
-            return response.text
+            return answer
 
-        # 检查是否还有下一次模型请求机会,没有余量时停止这一批工具调用
+        # 检查是否还有一次模型请求机会。预算耗尽时结束循环。
         if model_call_number == settings.max_model_calls:
             break
 
-        # 执行本批工具并回填结果，同时关联提出调用的模型请求序号
-        _execute_tool_batch(
+        # 执行本批工具，同时保存最后一批错误说明。
+        # 后续查询修正成功时，返回的 None 会清除该说明。
+        query_error_reply = _execute_tool_batch(
             response,
             state,
             current_user_id=current_user_id,
@@ -531,7 +612,7 @@ async def run_conversation_turn(
     Raises:
         ConversationNotFoundError: 会话编号未知或归属与当前用户不符。
         ConversationBusyError: 同一会话已有一轮正在执行。
-        TurnLimitError: 本轮次数或时间预算已用尽。
+        TurnLimitError: 本轮次数或时间用尽，或模型重复提交了已失败的工具调用。
         ModelRequestError: 模型请求失败。
         ModelResponseError: 模型回复格式或工具调用标识不合法。
         TypeError: 工具参数或结果包含无法序列化的值。

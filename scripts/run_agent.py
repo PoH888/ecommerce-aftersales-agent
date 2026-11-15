@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta, timezone
 import httpx
 from pydantic import ValidationError
 
-from app.agent.model_client import ModelRequestError
+from app.agent.model_client import ModelRequestError, ModelResponseError
 from app.agent.runtime import TurnLimitError, run_conversation_turn
 from app.config import Settings
 from app.data.loader import DemoData, load_demo_data
@@ -111,8 +111,8 @@ def _run_logged_turn(
                 trace=trace,
             )
         )
-    except (TurnLimitError, ModelRequestError) as error:
-        # 预算或模型请求失败时结束记录，并展示项目生成的错误提示
+    except (TurnLimitError, ModelRequestError, ModelResponseError) as error:
+        # 记录失败类型，并展示项目生成的具体错误说明
         trace.finish(error)
         print(str(error), file=sys.stderr)
         exit_code = 1

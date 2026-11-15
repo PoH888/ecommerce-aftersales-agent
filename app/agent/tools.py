@@ -24,6 +24,11 @@ from app.services.proposal import Proposal, create_proposal
 if TYPE_CHECKING:
     from app.agent.conversation import ConversationState
 
+# 订单号或归属核对失败时，统一提示用户补充查单线索。
+_ORDER_UNAVAILABLE_MESSAGE = (
+    "订单不可查询。请核对完整订单号，或补充商品名称和大致购买时间。"
+)
+
 
 class GetOrderArgs(BaseModel):
     """定义 get_order 接收的模型参数。"""
@@ -107,7 +112,7 @@ def get_order(
 
     # 无归属匹配或编号不存在时，统一返回订单不可查询
     if order is None:
-        return _tool_error("ORDER_UNAVAILABLE", "订单不可查询，请核对订单编号。")
+        return _tool_error("ORDER_UNAVAILABLE", _ORDER_UNAVAILABLE_MESSAGE)
 
     # 将允许返回的字段转换为 JSON 兼容值
     # 时间转为带时区的字符串，缺失的送达时间保留为 None
@@ -189,7 +194,7 @@ def get_logistics(
     )
     if order is None:
         # 订单不存在或归属不符时返回同一个错误，避免暴露他人订单是否存在
-        return _tool_error("ORDER_UNAVAILABLE", "订单不可查询，请核对订单编号。")
+        return _tool_error("ORDER_UNAVAILABLE", _ORDER_UNAVAILABLE_MESSAGE)
 
     # 转成可序列化的事件字典。时间保留时区，缺失时保留 None
     events = [
@@ -266,7 +271,7 @@ def check_eligibility(
         )
         if order is None:
             # 查不到或不属于当前用户时统一返回错误，避免暴露他人订单
-            return _tool_error("ORDER_UNAVAILABLE", "订单不可查询，请核对订单编号。")
+            return _tool_error("ORDER_UNAVAILABLE", _ORDER_UNAVAILABLE_MESSAGE)
 
         # 固定本次判断使用的时间。调用方未提供时取当前 UTC 时间
         checked_at = datetime.now(UTC) if now is None else now
@@ -544,7 +549,10 @@ def find_orders(
     try:
         params = FindOrdersArgs.model_validate(arguments)
     except ValidationError:
-        return _tool_error("INVALID_ARGUMENTS", "查询参数无效，请检查字段及类型。")
+        return _tool_error(
+            "INVALID_ARGUMENTS",
+            "查询条件格式有误。请核对订单号、商品名称和购买时间，填写的查询条件应为文本。",
+        )
 
     # 将两侧时间条件转换为带时区的时间对象，便于比较购买时间
     try:
@@ -616,7 +624,10 @@ def find_orders(
 
     # 检查是否找到候选
     if not candidates:
-        return _tool_error("NO_MATCH", "没有找到符合线索的订单。")
+        return _tool_error(
+            "NO_MATCH",
+            "没有找到符合线索的订单。请提供完整订单号、商品名称或大致购买时间。",
+        )
     
     # 返回完整候选列表，ok 表示成功，data.orders 承载候选
     return {"ok": True, "data": {"orders": candidates}} 

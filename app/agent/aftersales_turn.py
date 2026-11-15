@@ -10,6 +10,7 @@ from app.agent.model_client import ModelResponseError
 from app.agent.order_selection import build_order_candidate_batch, resolve_order_selection
 from app.agent.tools import find_orders, prepare_proposal
 from app.data.loader import DemoData
+from app.services.proposal import Proposal
 
 
 class AftersalesInputArgs(BaseModel):
@@ -102,6 +103,59 @@ def _quoted_text(value: str | None, user_message: str) -> str | None:
         return value
     return None
 
+# 定位原文中的物流未更新描述。时长词和单位用于辨认这段原话
+_LOGISTICS_DELAY_PATTERN = re.compile(
+    r"(?:物流|快递)(?:信息|状态|轨迹)?(?:已经|已)?"
+    r"(?:很久|好久|长时间|一直|[0-9一二两三四五六七八九十]+个?(?:小时|天))"
+    r"(?:都|还)?(?:没有|没|未)更新(?:了)?$"
+)
+
+
+def _resolve_logistics_reason(
+    reason: str | None,
+    user_message: str,
+) -> str | None:
+    """选择可保存为申请原因的物流描述。
+
+    Args:
+        reason: 模型提取且已通过原文校验的片段。缺失时为 None。
+        user_message: 用户本轮原文，用于补取模型漏掉的物流描述。
+
+    Returns:
+        可用于申请的原文片段。仍需用户补充时返回 None。
+    """
+    # 检查模型提供的片段。已有具体描述时，直接沿用这段原话
+    if reason is not None and reason.rstrip("。！？.!?").rstrip() not in {
+        "物流",
+        "快递",
+        "物流有问题",
+        "快递有问题",
+        "物流异常",
+        "快递异常",
+        "有问题",
+    }:
+        return reason
+
+    # 检查原文是否带有引用或假设标记。含义不明确时，交给追问流程
+    if any(
+        marker in user_message
+        for marker in ("如果", "假如", "要是", '"', "'", "“", "”", "「", "」", "『", "』")
+    ):
+        return None
+
+    # 按标点和换行拆分原文，让具体描述可以与后面的申请请求分开
+    for clause in re.split(r"[，,。！!；;\r\n]", user_message):
+        # 检查本句是否在提问或明确否定。遇到这类分句时继续查下一句
+        if any(marker in clause for marker in ("？", "?", "不是", "并非")):
+            continue
+
+        # 查找位于分句末尾的未更新描述。命中时截取原话，供申请使用。
+        match = _LOGISTICS_DELAY_PATTERN.search(clause.rstrip())
+        if match is not None:
+            return match.group()
+
+    # 原文中也没有可识别的描述时，由后续流程追问。
+    return None
 
 def _selection_text(user_message: str, reason: str | None) -> str:
     """从带有原因的回复中取出用户的选单文字。
@@ -133,26 +187,27 @@ def handle_aftersales_input(
     user_message: str,
     demo_data: DemoData | None,
     now: datetime | None = None,
-) -> dict[str, Any]:
-    """合并本轮售后信息，并按需要追问或生成方案。
+) -> tuple[Proposal | None, dict[str, Any]]:
+    """合并本轮售后信息，返回新方案和工具处理结果。
 
     Args:
         arguments: 模型提交的待校验字段。
-        conversation: 本轮的临时会话，接收申请信息、候选批次和新方案。
-        user_message: 本轮用户原文，用来核对模型提取的信息。
+        conversation: 本轮临时会话，接收申请信息和候选批次。
+        user_message: 本轮用户原文，用于核对模型提取的信息。
         demo_data: 当前演示售后资料。资料不可用时为 None。
-        now: 核查资格与创建方案使用的带时区业务时间。None 表示使用当前 UTC 时间。
+        now: 核查资格和创建方案使用的带时区业务时间。None 表示使用当前 UTC 时间。
 
     Returns:
-        ok 为 True 时，data.reply 保存本轮答复。
-        订单查验被拒绝时，data.order_lookup_error 保存统一错误码。
-        完成资格核查时，data.eligibility 保存资格结论和依据。
-        发起政策检索时，data.policy_search 保存检索结果或错误。
-        工具无法处理本轮请求时，error 包含错误码和可展示的说明。
+        二元组 (proposal, result)。proposal 是本轮生成的待确认方案，
+        需要追问或无法生成时为 None。
+        result 的 ok 为 True 时，data.reply 保存本轮答复。data 可包含
+        order_lookup_error、eligibility 和 policy_search，供日志和评测核对。
+        ok 为 False 时，error 保存错误码和可展示的说明。
 
     Raises:
         ModelResponseError: 模型提交的售后字段不符合约定。
         KeyError: 订单工具返回的候选缺少必需的展示字段。
+        RuntimeError: 方案服务的生成状态与返回的方案对象不一致。
         ValueError: 执行资格核查时，调用方提供的业务时间缺少时区。
     """
     # 检查模型参数的字段和类型。不合约定时由运行时结束本轮
@@ -161,9 +216,9 @@ def handle_aftersales_input(
     except ValidationError:
         raise ModelResponseError("售后信息字段不符合约定。") from None
 
-    # 检查订单资料是否可用。资料缺失时保留本轮开始前的申请信息
+    # 检查本轮能否读取订单资料。资料缺失时，返回空方案和错误说明
     if demo_data is None:
-        return {
+        return None, {
             "ok": False,
             "error": {
                 "code": "DATA_UNAVAILABLE",
@@ -176,10 +231,9 @@ def handle_aftersales_input(
     product_name = _quoted_text(params.product_name, user_message)
     proposed_order_id = _quoted_text(params.order_id, user_message)
 
-    # 检查物流描述是否只有笼统的故障说法。缺少具体现象时继续追问。
-    if (params.intent or conversation.intent) == "LOGISTICS_EXCEPTION" and reason:
-        if reason.rstrip("。！.!") in {"物流有问题", "物流异常", "有问题"}:
-            reason = None
+    # 检查本轮或会话里的申请类型。办理物流异常时，补取缺失的具体描述。
+    if (params.intent or conversation.intent) == "LOGISTICS_EXCEPTION":
+        reason = _resolve_logistics_reason(reason, user_message)
 
     # 优先使用用户正在看的批次。已选单后明确改选时，可沿用原选择的批次
     displayed_batch = conversation.displayed_order_batch
@@ -246,7 +300,8 @@ def handle_aftersales_input(
         if order_lookup_error == "ORDER_UNAVAILABLE":
             question_data["order_lookup_error"] = order_lookup_error
 
-        return {"ok": True, "data": question_data}
+        # 申请字段尚未齐全时，返回空方案和需要用户回答的问题
+        return None, {"ok": True, "data": question_data}
 
     # 有旧方案且本轮没有提供可用的申请信息时，继续请用户补充
     # 避免用刚作废的内容再生成一份方案
@@ -256,35 +311,38 @@ def handle_aftersales_input(
         and selection is None
         and reason is None
     ):
-        return {
+        # 用户还没说明要改什么。请用户补充后再生成新方案
+        return None, {
             "ok": True,
             "data": {"reply": "请告诉我你要修改的订单、申请类型或原因。"},
         }
 
-    # 申请信息齐全后，用可信资料核查资格。通过后按同一业务时间创建方案。
+    # 申请信息齐全后，按同一业务时间核查资格、政策并尝试生成方案
     proposal, result = prepare_proposal(
         conversation,
         demo_data=demo_data,
         now=now,
     )
 
-    # 核查无法执行时直接返回错误，例如当前用户无权查询所选订单
+    # 核对生成状态和方案对象。两者矛盾时抛出异常，由运行时记录失败
+    if result["ok"] != (proposal is not None):
+        raise RuntimeError("方案生成结果与方案对象不一致。")
+
+    # 读取资格和政策详情。核查无法执行时，返回空方案和原始错误
     data = result.get("data")
     if data is None:
-        return result
+        return None, result
 
-    # 取资格理由和申请类型，供用户核对本次申请
+    # 取得订单、申请类型和资格理由，用于说明本次处理结果
     eligibility = data["eligibility"]
     order_id = conversation.selected_order_id
     intent_name = "退货" if conversation.intent == "RETURN" else "物流异常"
     decision_reason = eligibility["reason"]
 
     if proposal is not None:
-        # 先把新方案存入临时会话。整轮成功后才会写回真实会话
-        conversation.proposal = proposal
-
-        # 使用方案里保存的政策原文和出处生成答复
+        # 方案已经生成时，用方案里保存的政策原文和出处组织答复
         policy = proposal.policy
+
         reply = (
             f"订单 {order_id} 符合{intent_name}资格。{decision_reason}"
             f"\n政策依据《{policy.source_title}》（版本 {policy.policy_version}）"
@@ -305,5 +363,5 @@ def handle_aftersales_input(
         # 事实不足时，告诉用户暂时无法判断，并说明缺失的依据
         reply = f"暂时无法判断订单 {order_id} 的{intent_name}资格。{decision_reason}"
 
-    # 答复和核查详情进入工具结果。方案对象留在会话中
-    return {"ok": True, "data": {**data, "reply": reply}}
+    # 分别返回方案对象和可编码的工具结果。工具结果包含答复和核查依据。
+    return proposal, {"ok": True, "data": {**data, "reply": reply}}

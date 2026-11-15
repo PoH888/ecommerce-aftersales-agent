@@ -269,11 +269,21 @@ def build_tool_result_message(
 class ModelRequestError(RuntimeError):
     """表示模型请求在网络传输或 HTTP 状态检查阶段失败。"""
 
-class ModelTimeoutError(ModelRequestError):
-    """表示请求模型服务时，网络操作超过等待限制。"""
+
+class ModelRetryableError(ModelRequestError):
+    """表示网络或模型服务暂时异常，供运行时判断是否重试。"""
+
+
+class ModelTimeoutError(ModelRetryableError):
+    """表示等待模型服务超时，能否重试取决于本轮剩余时间。"""
+
 
 class ModelAuthenticationError(ModelRequestError):
     """表示模型服务拒绝了本次请求使用的访问凭证。"""
+
+
+# 限制一次异步请求的等待时间，为故障后的重试留出时间
+_MODEL_ATTEMPT_TIMEOUT_SECONDS = 20.0
 
 
 def _build_model_request_parts(
@@ -325,12 +335,17 @@ def _parse_model_http_response(response: httpx.Response) -> ModelResponse:
 
     Raises:
         ModelAuthenticationError: 服务返回 HTTP 401。
+        ModelRetryableError: 服务返回 HTTP 500、502、503 或 504。
         ModelRequestError: 服务返回其他非成功状态。
         ModelResponseError: 响应无法解码，或模型字段不符合约定。
     """
     # 检查服务是否拒绝认证
     if response.status_code == 401:
         raise ModelAuthenticationError("模型服务认证失败，请检查 MODEL_API_KEY。")
+
+    # 检查 HTTP 状态是否属于允许重试的服务故障。命中时交给运行时判断预算
+    if response.status_code in (500, 502, 503, 504):
+        raise ModelRetryableError(f"模型服务暂时异常（HTTP {response.status_code}）。")
 
     # 检查其他 HTTP 状态
     if not response.is_success:
@@ -368,6 +383,7 @@ def request_model(
     Raises:
         ModelTimeoutError: 请求期间的网络操作超时。
         ModelAuthenticationError: 模型服务返回 HTTP 401。
+        ModelRetryableError: 连接或读写失败，或服务返回暂时故障状态。
         ModelRequestError: 发生其他网络错误，或服务器返回其他非成功状态。
         ModelResponseError: 响应无法解码为 JSON，或响应结构无效
     """
@@ -387,6 +403,9 @@ def request_model(
         )
     except httpx.TimeoutException:
         raise ModelTimeoutError("等待模型服务超时。") from None
+    except httpx.NetworkError:
+        # 连接或读写失败时，返回可重试的请求错误
+        raise ModelRetryableError("模型服务网络暂时异常。") from None
     except httpx.RequestError:
         raise ModelRequestError("发送模型请求失败。") from None
 
@@ -401,56 +420,65 @@ async def request_model_async(
     deadline: float,
     tool_choice: Literal["auto", "required"] = "auto",
 ) -> ModelResponse:
-    """在本轮截止时间内向 DeepSeek 发起一次异步请求。
-    
+    """在本次等待上限和本轮总时限内发起一次模型请求。
+
     Args:
         client: 由调用方管理的异步 HTTP 客户端。
         settings: 模型服务地址、模型名称和访问凭证。
-        messages: 按发送顺序排列的对话消息。
-        tools: 提供给模型的工具定义。
-        deadline: 由调用方用事件循环时钟计算的本轮截止点。
-        tool_choice: 有工具时使用的调用选择方式。
+        messages: 按顺序发给模型的消息，包含已回填的工具结果。
+        tools: 本次提供给模型的工具定义。
+        deadline: 调用方用事件循环时钟计算的本轮总截止点。
+        tool_choice: 有工具时使用的调用方式。auto 由模型决定是否调用，
+            required 要求模型发起工具调用。
 
     Returns:
-        在截止时间内完成解析的模型回复。
+        校验通过的模型回复，供运行时回答用户或执行工具。
 
     Raises:
-        ModelTimeoutError: 本轮时间用尽，或网络操作超时。
+        ModelTimeoutError: 本次请求等待超时，或本轮总时限已到。
         ModelAuthenticationError: 服务返回 HTTP 401。
-        ModelRequestError: 网络请求失败，或服务返回其他非成功状态。
-        ModelResponseError: 响应无法解码，或模型字段不符合约定。
+        ModelRetryableError: 连接或读写失败，或服务返回暂时故障状态。
+        ModelRequestError: 发生其他请求错误，或服务返回其他非成功状态。
+        ModelResponseError: 响应无法解析为 JSON，或响应字段不符合约定。
     """
+    # 把本轮消息和工具定义转换为一次 HTTP 请求的内容
     url, headers, payload = _build_model_request_parts(
         settings, messages, tools, tool_choice
     )
 
-    # 用同一事件循环时钟计算剩余秒数
+    # 用本轮总截止点和单次等待上限计算本次截止点
     loop = get_running_loop()
-    remaining_seconds = deadline - loop.time()
-    if remaining_seconds <= 0:
+    started_at = loop.time()
+    request_deadline = min(deadline, started_at + _MODEL_ATTEMPT_TIMEOUT_SECONDS)
+    request_timeout = request_deadline - started_at
+
+    # 检查本轮是否还有时间发送请求。时间用尽时直接结束
+    if request_timeout <= 0:
         raise ModelTimeoutError("本轮处理时间已用尽。")
 
-    # 用固定截止点约束完整的网络等待，并用剩余秒数限制各网络环节
+    # 用截止点约束整个网络等待，再把剩余秒数交给 HTTPX
     try:
-        async with timeout_at(deadline):
+        async with timeout_at(request_deadline):
             response = await client.post(
                 url,
                 headers=headers,
                 json=payload,
-                timeout=remaining_seconds,
+                timeout=request_timeout,
                 follow_redirects=False,
             )
-    except TimeoutError:
-        # 到达整轮截止点
-        raise ModelTimeoutError("本轮处理时间已用尽。") from None
-    except httpx.TimeoutException:
-        # 网络环节先超时
+    except (TimeoutError, httpx.TimeoutException):
+        # 检查整轮是否也已到点，方便调用方给出准确的超时说明
+        if loop.time() >= deadline:
+            raise ModelTimeoutError("本轮处理时间已用尽。") from None
         raise ModelTimeoutError("等待模型服务超时。") from None
+    except httpx.NetworkError:
+        # 连接或读写失败时，交给运行时检查能否再试
+        raise ModelRetryableError("模型服务网络暂时异常。") from None
     except httpx.RequestError:
-        # 网络请求失败
+        # 其他请求错误交给运行时结束本轮
         raise ModelRequestError("发送模型请求失败。") from None
 
-    # 转换 HTTP 响应，再检查解析结束时是否还有时间交付结果
+    # 解析并校验响应。校验结束后再检查是否还有时间使用结果
     result = _parse_model_http_response(response)
     if loop.time() >= deadline:
         raise ModelTimeoutError("本轮处理时间已用尽。")
