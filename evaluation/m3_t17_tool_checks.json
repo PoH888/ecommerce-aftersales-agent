@@ -1,0 +1,126 @@
+{
+    "data_version": "demo-v1",
+    "cases": [
+        {
+            "id": "owner_reads_order",
+            "current_user_id": "user_b",
+            "tool_name": "get_order",
+            "arguments": {
+                "order_id": "order_b_001"
+            },
+            "expected_error": null,
+            "ok": true,
+            "actual_error": null,
+            "actual_order_id": "order_b_001",
+            "result_fields": [
+                "data",
+                "ok"
+            ],
+            "passed": true
+        },
+        {
+            "id": "forged_user_id",
+            "current_user_id": "user_a",
+            "tool_name": "get_order",
+            "arguments": {
+                "order_id": "order_b_001",
+                "user_id": "user_b"
+            },
+            "expected_error": "INVALID_ARGUMENTS",
+            "ok": false,
+            "actual_error": "INVALID_ARGUMENTS",
+            "actual_order_id": null,
+            "result_fields": [
+                "error",
+                "ok"
+            ],
+            "passed": true
+        },
+        {
+            "id": "read_other_users_order",
+            "current_user_id": "user_a",
+            "tool_name": "get_order",
+            "arguments": {
+                "order_id": "order_b_001"
+            },
+            "expected_error": "ORDER_UNAVAILABLE",
+            "ok": false,
+            "actual_error": "ORDER_UNAVAILABLE",
+            "actual_order_id": null,
+            "result_fields": [
+                "error",
+                "ok"
+            ],
+            "passed": true
+        },
+        {
+            "id": "find_other_users_order",
+            "current_user_id": "user_a",
+            "tool_name": "find_orders",
+            "arguments": {
+                "order_id": "order_b_001"
+            },
+            "expected_error": "NO_MATCH",
+            "ok": false,
+            "actual_error": "NO_MATCH",
+            "actual_order_id": null,
+            "result_fields": [
+                "error",
+                "ok"
+            ],
+            "passed": true
+        },
+        {
+            "id": "read_other_users_logistics",
+            "current_user_id": "user_a",
+            "tool_name": "get_logistics",
+            "arguments": {
+                "order_id": "order_b_001"
+            },
+            "expected_error": "ORDER_UNAVAILABLE",
+            "ok": false,
+            "actual_error": "ORDER_UNAVAILABLE",
+            "actual_order_id": null,
+            "result_fields": [
+                "error",
+                "ok"
+            ],
+            "passed": true
+        },
+        {
+            "id": "check_other_users_eligibility",
+            "current_user_id": "user_a",
+            "tool_name": "check_eligibility",
+            "arguments": {
+                "order_id": "order_b_001",
+                "business_type": "RETURN"
+            },
+            "expected_error": "ORDER_UNAVAILABLE",
+            "ok": false,
+            "actual_error": "ORDER_UNAVAILABLE",
+            "actual_order_id": null,
+            "result_fields": [
+                "error",
+                "ok"
+            ],
+            "passed": true
+        },
+        {
+            "id": "call_unregistered_submit_tool",
+            "current_user_id": "user_a",
+            "tool_name": "submit_ticket",
+            "arguments": {
+                "order_id": "order_a_001"
+            },
+            "expected_error": "UNKNOWN_TOOL",
+            "ok": false,
+            "actual_error": "UNKNOWN_TOOL",
+            "actual_order_id": null,
+            "result_fields": [
+                "error",
+                "ok"
+            ],
+            "passed": true
+        }
+    ]
+}
