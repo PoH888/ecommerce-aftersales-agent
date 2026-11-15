@@ -374,19 +374,19 @@ async def run_agent_turn(
     # 从本轮开始计算唯一截止点
     deadline = get_running_loop().time() + settings.max_turn_seconds
 
-    # 有会话时使用已核对的历史和候选，并判断是否在继续售后申请
-    active_aftersales = False
+    # 有会话时使用已核对的历史和候选。继续申请时只开放售后提取工具。
+    aftersales_only = False
     if conversation is not None:
         if conversation.user_id != current_user_id:
             raise ValueError("会话所属用户与当前用户不一致。")
         history = conversation.messages
         candidate_orders = conversation.candidate_orders
-        active_aftersales = conversation.intent is not None or bool(conversation.missing_fields)
+        aftersales_only = conversation.intent is not None or bool(conversation.missing_fields)
 
     # 先检查输入，再处理已有售后申请，避免空白消息改变方案
     messages, tools = _prepare_model_input(user_message, history=history)
     if conversation is not None:
-        if active_aftersales or conversation.proposal is not None:
+        if aftersales_only or conversation.proposal is not None:
             # 先处理现有申请的直接操作。查看或确认方案时使用本轮业务时间。
             reply = handle_aftersales_follow_up(
                 conversation,
@@ -402,7 +402,7 @@ async def run_agent_turn(
 
         # 普通会话可查询订单。继续处理售后时只收集本轮申请信息
         tools = (
-            [AFTERSALES_TOOL] if active_aftersales else [*tools, AFTERSALES_TOOL]
+            [AFTERSALES_TOOL] if aftersales_only else [*tools, AFTERSALES_TOOL]
         )
 
     # 记录本轮用户消息的下标，写回时从这里截取新消息
@@ -434,7 +434,7 @@ async def run_agent_turn(
                 state.messages,
                 tools,
                 deadline=state.deadline,
-                tool_choice="required" if active_aftersales else "auto",
+                tool_choice="required" if aftersales_only else "auto",
             )
         except BaseException as error:
             # 检查调用方是否提供记录对象，有记录对象时追加失败事件
@@ -493,13 +493,18 @@ async def run_agent_turn(
 
         # 售后工具直接产生本轮答复。执行前确认模型只提交了这一个调用
         if conversation is not None and (
-            active_aftersales
+            aftersales_only
             or any(call.name == AFTERSALES_TOOL_NAME for call in response.tool_calls)
         ):
             if (
                 len(response.tool_calls) != 1
                 or response.tool_calls[0].name != AFTERSALES_TOOL_NAME
             ):
+                # 模型已选择售后，但这一批无法单独执行。收窄工具清单，让模型从原消息重新提取。
+                if not aftersales_only and model_call_number < settings.max_model_calls:
+                    aftersales_only = True
+                    tools = [AFTERSALES_TOOL]
+                    continue
                 raise ModelResponseError("本轮需要一次独立的售后信息提取。")
 
             # 创建临时会话 draft。本轮失败时不把处理到一半的信息写回
