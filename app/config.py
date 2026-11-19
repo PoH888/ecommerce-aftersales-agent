@@ -50,3 +50,28 @@ class Settings(BaseSettings):
             return value.strip()
 
         return value
+
+
+class DatabaseSettings(BaseSettings):
+    """读取本地 PostgreSQL 的连接配置。
+
+    Attributes:
+        postgres_port: 演示库和测试库所在 PostgreSQL 服务的端口。
+        demo_database_password: 演示库角色的登录密码。
+        test_database_password: 测试库角色的登录密码。
+    """
+    # 从项目根目录读取数据库配置。字段名写错时拒绝加载，错误消息隐藏输入值
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_ROOT / ".env.database",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="forbid",
+        hide_input_in_errors=True,
+    )
+
+    # 两个库共用一个 PostgreSQL 服务。端口默认是 5432，校验范围是 1 到 65535
+    postgres_port: int = Field(default=5432, ge=1, le=65535)
+
+    # 两个角色都需要非空密码。显示配置对象时隐藏这两个字段
+    demo_database_password: SecretStr = Field(min_length=1, repr=False)
+    test_database_password: SecretStr = Field(min_length=1, repr=False)
