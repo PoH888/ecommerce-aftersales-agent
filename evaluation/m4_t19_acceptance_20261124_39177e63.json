@@ -1,0 +1,108 @@
+{
+  "milestone": "M4-T19",
+  "result": "PASSED",
+  "review": {
+    "result": "PASSED",
+    "method": "用户完成后先按示例核对可执行代码；注释与文档文字核对错别字和字段名，再运行验证。"
+  },
+  "completed_business_units": [
+    {
+      "unit": 1,
+      "name": "方案快照转换与数据库往返",
+      "result": "PASSED"
+    },
+    {
+      "unit": 2,
+      "name": "事务内创建、替换方案和会话锁",
+      "result": "PASSED",
+      "check_groups": 7
+    },
+    {
+      "unit": 3,
+      "name": "有效方案查询、有效期、事实和政策变化失效",
+      "result": "PASSED",
+      "check_groups": 10
+    },
+    {
+      "unit": 4,
+      "name": "取消、继续修改和旧轮次保护",
+      "result": "PASSED",
+      "check_groups": 7
+    },
+    {
+      "unit": "5.1",
+      "name": "会话登记与轮末状态收尾",
+      "result": "PASSED",
+      "check_groups": 9
+    },
+    {
+      "unit": "5.2",
+      "name": "持久化 Agent 入口",
+      "result": "PASSED",
+      "check_groups": 12
+    },
+    {
+      "unit": "5.3",
+      "name": "终端接入与 T19 总验收",
+      "result": "PASSED",
+      "cli_check_groups": 6,
+      "live_model_rounds": 8
+    }
+  ],
+  "cli_mock_validation": {
+    "stage": "5.3_mock_cli",
+    "passed": true,
+    "checks": 6,
+    "successful_rounds": 9,
+    "injected_failure_rounds": 3,
+    "http_model_calls": 5,
+    "engines_created_and_disposed": 11,
+    "separate_process_reread": true,
+    "test_batch_cleanup": true,
+    "trace_directory": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_cli_checks_7b94cb0c3b1448e49f7dc7cf4abdd527"
+  },
+  "cli_live_validation": {
+    "passed": true,
+    "report_path": "D:\\Project\\Agents\\电商售后工单 Agent\\evaluation\\m4_t19_live_20261124_39177e63.json",
+    "console_path": "D:\\Project\\Agents\\电商售后工单 Agent\\evaluation\\m4_t19_live_20261124_39177e63.txt",
+    "model_name": "deepseek-flash",
+    "rounds": 8,
+    "model_calls": 4,
+    "first_proposal_id": "4919c59c728440c7bd7ac2b4a51c3199",
+    "modified_proposal_id": "7d5a97bdb09542ccb6b45ad71b8823fb",
+    "clarification_rounds": 0,
+    "failure": null
+  },
+  "verified_behaviors": [
+    "方案内容、事实、政策原文和来源可以保存并重新读取。",
+    "有效期为十五分钟，到期边界与依据变化会使待确认方案失效。",
+    "新方案替代旧方案，同一会话只有一条待确认方案。",
+    "取消或继续修改先提交旧方案作废，再执行后续处理。",
+    "归属、轮次、数据库锁和失败回滚保护已验证。",
+    "模型等待期间不持有会话行锁。",
+    "终端按轮创建并释放引擎，成功、失败和取消均检查资源释放。",
+    "新进程能从独立测试库读回已经提交的同一方案。",
+    "聊天确认只查看方案，不创建正式工单。",
+    "真实模型完成物流申请、查看、修改、取消及超期退货拦截。"
+  ],
+  "verification_scope": {
+    "t18": "按用户要求未复查 T18；验收仅复用其存储入口和独立测试库。",
+    "return_happy_path": "使用模拟模型、有效独立测试资料和真实 PostgreSQL 验证；未声称当前过期演示资料完成真实模型退货成功路径。",
+    "live_fixture_state": "按 2026-11-24 当前演示资料，user_a 已送达订单超过退货期限；order_a_004 的物流长期未更新。",
+    "later_milestones": [
+      "正式提交工单属于 T20，当前没有实现或宣称完成。",
+      "完整会话历史与程序重启恢复属于 T23。"
+    ]
+  },
+  "test_housekeeping": {
+    "test_database_batches_cleaned": true,
+    "interrupted_cli_test_batches_cleaned": [
+      "e399e53855e14251a684dcbc04b3bb8b",
+      "7b94cb0c3b1448e49f7dc7cf4abdd527"
+    ],
+    "test_log_location": "系统临时目录创建日志临时文件时遭遇 PermissionError 重试；将验收日志移到项目 logs/agent 目录后，实际日志保存验证通过。",
+    "demo_records": "仅操作本次真实验证创建的会话；物流会话 d45da67988064b78a163f99921781d65 的两份方案均保留为 INVALIDATED；未删除演示库记录。",
+    "production_code_edited_by_assistant": false,
+    "committed_or_pushed": false
+  }
+}

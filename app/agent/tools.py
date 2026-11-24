@@ -1,3 +1,8 @@
+"""
+find_orders、get_order、get_logistics、check_eligibility、search_policy
+"""
+
+
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 
@@ -157,7 +162,6 @@ def _list_logistics_events(
     # 按事件序号还原轨迹。最大序号对应最后一条事件，即使该事件缺少时间
     return sorted(matching_events, key=attrgetter("sequence_no"))
 
-
 def get_logistics(
     arguments: dict[str, Any],
     *,
@@ -296,6 +300,7 @@ def check_eligibility(
             **asdict(result), # 将结果对象转换为可编码成 JSON 的字典
         },
     }
+
 
 class SearchPolicyArgs(BaseModel):
     """定义政策检索工具接收的参数。

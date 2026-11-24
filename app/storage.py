@@ -1,4 +1,4 @@
-from sqlalchemy import inspect, select
+from sqlalchemy import inspect, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db_models import ConversationRecord, ExecutionRecord, ProposalRecord, TicketRecord
@@ -74,6 +74,65 @@ class AfterSalesStore:
         )
         return await self._session.scalar(statement) # 执行查询并直接获取单个结果，直接返回第一行第一列的值
 
+    async def lock_conversation(
+        self,
+        conversation_id: str,
+    ) -> ConversationRecord | None:
+        """读取并锁住当前用户的会话，保护后续方案变更。
+
+        调用方须在事务中调用。行锁由外层事务提交或回滚时释放。
+
+        Args:
+            conversation_id: 本次需要创建、替换或作废方案的会话编号。
+
+        Returns:
+            已锁定且字段已刷新的会话记录。
+            会话不存在或不属于当前用户时返回 None。
+        """
+        # 为让同一会话的变更按顺序执行，只选择当前用户的目标会话并请求行锁
+        # 等到锁后刷新已加载字段，避免使用缓存中的旧状态或旧轮次
+        statement = (
+            select(ConversationRecord)      # 构建一条 SQL 查询语句，查询 ConversationRecord 模型对应的数据库表
+            .where(
+                ConversationRecord.conversation_id == conversation_id, # 查询指定会话
+                ConversationRecord.user_id == self._current_user_id,   # 确保该会话属于当前用户，防止越权访问
+            )
+            .with_for_update()                         # 尝试给查询到的数据库记录加上行级排他锁，防止其他事务同时修改同一条数据库记录
+            .execution_options(populate_existing=True) # 强制使用本次数据库查询结果刷新 ORM 对象，即使这个对象之前已经加载到当前 Session 中，防止继续使用 Session 中已经加载的旧数据
+        )
+
+        # 其他事务持有该行的冲突锁时会等待
+        # 查询失败时把异常传给外层事务，由外层统一回滚
+        return await self._session.scalar(statement)
+
+    async def invalidate_waiting_proposals(
+        self,
+        conversation_id: str,
+    ) -> None:
+        """作废当前用户在指定会话中的待确认方案。
+
+        调用方须先在同一事务中锁住对应会话。
+        本方法执行更新，由外层事务统一决定提交或回滚。
+
+        Args:
+            conversation_id: 需要清除旧待确认方案的会话编号。
+        """
+        # 为给新方案腾出待确认位置，检查用户、会话和方案状态
+        # 只将匹配的待确认方案改为已作废，保留原申请内容作为历史
+        statement = (
+            update(ProposalRecord)      # 创建一条 SQL UPDATE 语句，准备修改 ProposalRecord 对应的数据库表
+            .where(
+                ProposalRecord.conversation_id == conversation_id,
+                ProposalRecord.user_id == self._current_user_id,
+                ProposalRecord.status == "WAITING_FOR_CONFIRMATION",
+            )
+            .values(status="INVALIDATED") # 将符合条件的记录的 status 字段修改为 "INVALIDATED"
+        )
+
+        # 先让数据库执行旧方案更新，随后才能插入新的待确认方案
+        # 更新失败时继续抛出异常，由外层事务撤销本次操作
+        await self._session.execute(statement)
+
     async def get_proposal(self, proposal_id: str) -> ProposalRecord | None:
         """按编号读取当前用户的方案。
 
@@ -88,6 +147,39 @@ class AfterSalesStore:
             ProposalRecord.proposal_id == proposal_id,
             ProposalRecord.user_id == self._current_user_id,
         )
+        return await self._session.scalar(statement)
+
+    async def lock_proposal(
+        self,
+        proposal_id: str,
+        *,
+        conversation_id: str,
+    ) -> ProposalRecord | None:
+        """读取并锁住当前用户在指定会话中的方案。
+
+        调用方须先在同一事务中锁住对应会话，统一按会话、方案的顺序加锁。
+
+        Args:
+            proposal_id: 本次需要检查或修改的方案编号。
+            conversation_id: 调用方已经锁定的会话编号。
+
+        Returns:
+            归属和会话均匹配、且字段已刷新的方案记录。
+            查不到匹配记录时返回 None。
+        """
+        # 为在正确的会话保护范围内检查方案，同时核对方案编号、会话和用户。等到方案锁后刷新字段，避免继续使用第一次查询缓存的旧状态
+        statement = (
+            select(ProposalRecord)
+            .where(
+                ProposalRecord.proposal_id == proposal_id,
+                ProposalRecord.conversation_id == conversation_id,
+                ProposalRecord.user_id == self._current_user_id,
+            )
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+
+        # 锁一直保留到外层事务结束，查询失败时由外层统一回滚
         return await self._session.scalar(statement)
 
     async def get_ticket(self, ticket_id: str) -> TicketRecord | None:

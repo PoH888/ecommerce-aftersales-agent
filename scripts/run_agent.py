@@ -5,9 +5,12 @@ from datetime import UTC, datetime, timedelta, timezone
 import httpx
 from pydantic import ValidationError
 
+from sqlalchemy.exc import SQLAlchemyError
+
 from app.agent.model_client import ModelRequestError, ModelResponseError
-from app.agent.runtime import TurnLimitError, run_conversation_turn
-from app.config import Settings
+from app.agent.runtime import TurnLimitError
+from app.agent.persistent_turn import run_persistent_conversation_turn
+from app.config import DatabaseSettings, Settings
 from app.data.loader import DemoData, load_demo_data
 from app.agent.prompts import ORDER_QUERY_SYSTEM_PROMPT
 from app.agent.trace_store import save_turn_trace
@@ -15,6 +18,7 @@ from app.agent.tracing import TurnTrace
 from argparse import ArgumentParser
 from app.agent.conversation_store import InMemoryConversationStore
 from app.services.proposal import Proposal
+from app.db import create_db_engine, create_session_factory
 
 
 # 固定终端演示账号，供订单工具核对订单归属
@@ -116,6 +120,18 @@ def _run_logged_turn(
         trace.finish(error)
         print(str(error), file=sys.stderr)
         exit_code = 1
+    except ValidationError as error:
+        # 数据库配置校验失败时，记录异常类型并提示配置位置。
+        # 使用固定提示，避免把配置中的原始值输出到终端。
+        trace.finish(error)
+        print("数据库配置校验失败，请检查 .env.database。", file=sys.stderr)
+        exit_code = 1
+    except SQLAlchemyError as error:
+        # 数据库执行失败时记录失败，不把内存中的临时方案展示为成功。
+        # 提示检查服务和配置，具体异常类型保留在本轮执行记录中。
+        trace.finish(error)
+        print("数据库操作失败，请检查 PostgreSQL 服务和数据库配置。", file=sys.stderr)
+        exit_code = 1
     except (TypeError, ValueError) as error:
         # 回复解析或工具消息转换失败时结束记录，并给出固定提示
         trace.finish(error)
@@ -197,31 +213,47 @@ async def _run_once(
         trace: 本轮执行记录，传入时采集模型与工具事件。
 
     Returns:
-        可展示给用户的答复或追问。
+        可展示的答复。新方案已经保存并从数据库重新读取，
+        其快照保存在当前会话的 proposal 字段中。
 
     Raises:
-        ConversationNotFoundError: 会话编号未知或归属与当前用户不符。
-        ConversationBusyError: 同一会话已有一轮正在执行。
-        TurnLimitError: 本轮次数或时间预算已用尽。
+        ValidationError: 数据库配置不符合要求。
+        SQLAlchemyError: 数据库连接或业务操作失败。
+        ConversationNotFoundError: 找不到当前用户的内存会话。
+        ConversationBusyError: 当前会话已有一轮正在处理。
+        LookupError: 找不到当前用户可访问的数据库会话。
         ModelRequestError: 模型请求失败。
-        ModelResponseError: 模型回复格式或工具调用标识不合法。
-        TypeError: 工具参数或结果包含无法序列化的值。
-        ValueError: 问题为空白，或工具参数或结果无法编码为合法 JSON。
+        ModelResponseError: 模型响应不符合约定。
+        TurnLimitError: 本轮次数或时间预算用尽。
+        TypeError: 工具消息或方案快照无法正确转换。
+        ValueError: 输入、业务时间或轮次状态不符合要求。
         CancelledError: 本轮任务被取消。
     """
-    # 本轮的模型请求共用一个客户端，离开上下文时关闭连接
-    async with httpx.AsyncClient() as client:
-        # 问题交给模型理解，演示账号和资料交给工具核对归属
-        return await run_conversation_turn(
-            client,
-            settings,
-            user_message,
-            store=store,
-            conversation_id=conversation_id,
-            current_user_id=current_user_id,
-            demo_data=demo_data,
-            trace=trace,
-        )
+    # 为终端业务明确选择演示库，连接信息由已有数据库配置提供
+    # 每轮创建自己的引擎，避免连接池跨 asyncio.run 的事件循环复用
+    engine = create_db_engine(DatabaseSettings(), target="demo")
+    try:
+        # 工厂为各次存储操作创建独立会话，事务由持久化业务服务管理
+        session_factory = create_session_factory(engine)
+
+        # 本轮的模型请求共用一个 HTTP 客户端，离开上下文时关闭连接
+        async with httpx.AsyncClient() as client:
+            # 将可信用户、会话和数据库工厂交给持久化入口
+            # 保存或核查失败时异常继续向外传播，终端不会展示保存成功
+            return await run_persistent_conversation_turn(
+                client,
+                settings,
+                user_message,
+                session_factory=session_factory,
+                store=store,
+                conversation_id=conversation_id,
+                current_user_id=current_user_id,
+                demo_data=demo_data,
+                trace=trace,
+            )
+    finally:
+        # 本轮成功、失败或取消后都释放连接池，结束本轮数据库资源使用
+        await engine.dispose()
 
 def _run_chat(
     settings: Settings,

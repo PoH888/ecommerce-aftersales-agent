@@ -1,6 +1,6 @@
 import re
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
@@ -43,6 +43,33 @@ AFTERSALES_TOOL = {
     },
 }
 
+def classify_aftersales_follow_up(
+    user_message: str,
+) -> Literal["CANCEL", "VIEW", "CHANGE"]:
+    """识别已有售后申请收到的后续操作。
+
+    Args:
+        user_message: 用户本轮原文，用于识别明确的取消或查看操作。
+
+    Returns:
+        CANCEL 表示取消当前申请。
+        VIEW 表示查看方案，聊天中的确认也只执行查看。
+        CHANGE 表示交给现有模型与工具继续收集或修改申请。
+    """
+    # 为识别带空格或句末标点的简短操作，清理首尾空白和末尾标点
+    reply_text = user_message.strip().rstrip("。！？.!?").rstrip()
+
+    # 检查用户是否明确表达取消，命中时由取消入口处理
+    if reply_text in {"取消", "取消申请", "取消售后", "取消方案", "不申请了", "不退了"}:
+        return "CANCEL"
+
+    # 检查用户是否查看或在聊天中确认，命中时只读取当前方案
+    if reply_text in {"查看方案", "确认", "确认申请", "确认方案"}:
+        return "VIEW"
+
+    # 其他消息继续交给现有流程处理，由程序校验提取的信息
+    return "CHANGE"
+
 def handle_aftersales_follow_up(
     conversation: ConversationState,
     user_message: str,
@@ -63,10 +90,10 @@ def handle_aftersales_follow_up(
         ValueError: 检查已有方案时，调用方提供的业务时间缺少时区。
     """
     # 去掉首尾空白和句末标点，让带标点的简短操作也能匹配
-    reply_text = user_message.strip().rstrip("。！？.!?").rstrip()
+    operation = classify_aftersales_follow_up(user_message)
 
     # 检查用户是否明确取消。取消时作废方案并清空本次申请的上下文
-    if reply_text in {"取消", "取消申请", "取消售后", "取消方案", "不申请了", "不退了"}:
+    if operation == "CANCEL":
         conversation.invalidate_proposal()
         conversation.intent = None
         conversation.reason = None
@@ -76,7 +103,7 @@ def handle_aftersales_follow_up(
         return "已取消当前售后申请。"
 
     # 用户查看或确认时，检查会话中的方案在本次业务时间是否有效
-    if reply_text in {"查看方案", "确认", "确认申请", "确认方案"}:
+    if operation == "VIEW":
         # 调用方未指定业务时间时，取当前 UTC 时间作为检查时刻
         checked_at = datetime.now(UTC) if now is None else now
         proposal = conversation.proposal
@@ -102,6 +129,7 @@ def _quoted_text(value: str | None, user_message: str) -> str | None:
     if value and value in user_message:
         return value
     return None
+
 
 # 定位原文中的物流未更新描述。时长词和单位用于辨认这段原话
 _LOGISTICS_DELAY_PATTERN = re.compile(
@@ -178,7 +206,6 @@ def _selection_text(user_message: str, reason: str | None) -> str:
         if len(parts) == 2 and parts[1].rstrip(ending) == reason.rstrip(ending):
             return parts[0]
     return user_message
-
 
 def handle_aftersales_input(
     arguments: dict[str, Any],

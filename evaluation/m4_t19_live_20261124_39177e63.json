@@ -1,0 +1,404 @@
+{
+  "stage": "M4-T19 live CLI",
+  "passed": true,
+  "timestamp_beijing": "2026-11-24T21:26:31.178481+08:00",
+  "model_name": "deepseek-flash",
+  "baseline_ticket_count": 0,
+  "rounds": [
+    {
+      "step": "create_logistics",
+      "input": "订单 order_a_004 的物流一直没更新，我要申请物流异常。",
+      "exit_code": 0,
+      "duration_seconds": 3.403,
+      "memory_status": "WAITING_FOR_CONFIRMATION",
+      "proposal_id": "4919c59c728440c7bd7ac2b4a51c3199",
+      "trace": {
+        "turn_id": "a106a800de7946f29481fad09ffd3ce4",
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "aftersales_status": "ELIGIBLE",
+        "model_calls": 2,
+        "tool_calls": 2,
+        "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\a106a800de7946f29481fad09ffd3ce4.json"
+      },
+      "database": {
+        "conversation_id": "d45da67988064b78a163f99921781d65",
+        "status": "WAITING_FOR_CONFIRMATION",
+        "current_turn_id": "a106a800de7946f29481fad09ffd3ce4",
+        "proposals": {
+          "4919c59c728440c7bd7ac2b4a51c3199": {
+            "proposal_id": "4919c59c728440c7bd7ac2b4a51c3199",
+            "order_id": "order_a_004",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "reason": "物流一直没更新",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "data_version": "demo-v1",
+            "rule_version": 1,
+            "policy_version": 1,
+            "policy_source": "商家售后政策",
+            "ttl_seconds": 900.0
+          }
+        },
+        "ticket_count": 0
+      }
+    },
+    {
+      "step": "view_logistics",
+      "input": "查看方案",
+      "exit_code": 0,
+      "duration_seconds": 1.096,
+      "memory_status": "WAITING_FOR_CONFIRMATION",
+      "proposal_id": "4919c59c728440c7bd7ac2b4a51c3199",
+      "trace": {
+        "turn_id": "51e2a401a1e7407eb7a531384dbaeb8f",
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "aftersales_status": null,
+        "model_calls": 0,
+        "tool_calls": 0,
+        "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\51e2a401a1e7407eb7a531384dbaeb8f.json"
+      },
+      "database": {
+        "conversation_id": "d45da67988064b78a163f99921781d65",
+        "status": "WAITING_FOR_CONFIRMATION",
+        "current_turn_id": "a106a800de7946f29481fad09ffd3ce4",
+        "proposals": {
+          "4919c59c728440c7bd7ac2b4a51c3199": {
+            "proposal_id": "4919c59c728440c7bd7ac2b4a51c3199",
+            "order_id": "order_a_004",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "reason": "物流一直没更新",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "data_version": "demo-v1",
+            "rule_version": 1,
+            "policy_version": 1,
+            "policy_source": "商家售后政策",
+            "ttl_seconds": 900.0
+          }
+        },
+        "ticket_count": 0
+      }
+    },
+    {
+      "step": "chat_confirmation",
+      "input": "确认",
+      "exit_code": 0,
+      "duration_seconds": 1.096,
+      "memory_status": "WAITING_FOR_CONFIRMATION",
+      "proposal_id": "4919c59c728440c7bd7ac2b4a51c3199",
+      "trace": {
+        "turn_id": "2c5cb41455724372b71e9d0414e7174a",
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "aftersales_status": null,
+        "model_calls": 0,
+        "tool_calls": 0,
+        "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\2c5cb41455724372b71e9d0414e7174a.json"
+      },
+      "database": {
+        "conversation_id": "d45da67988064b78a163f99921781d65",
+        "status": "WAITING_FOR_CONFIRMATION",
+        "current_turn_id": "a106a800de7946f29481fad09ffd3ce4",
+        "proposals": {
+          "4919c59c728440c7bd7ac2b4a51c3199": {
+            "proposal_id": "4919c59c728440c7bd7ac2b4a51c3199",
+            "order_id": "order_a_004",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "reason": "物流一直没更新",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "data_version": "demo-v1",
+            "rule_version": 1,
+            "policy_version": 1,
+            "policy_source": "商家售后政策",
+            "ttl_seconds": 900.0
+          }
+        },
+        "ticket_count": 0
+      }
+    },
+    {
+      "step": "modify_logistics",
+      "input": "问题描述改为：物流连续五天未更新。",
+      "exit_code": 0,
+      "duration_seconds": 2.311,
+      "memory_status": "WAITING_FOR_CONFIRMATION",
+      "proposal_id": "7d5a97bdb09542ccb6b45ad71b8823fb",
+      "trace": {
+        "turn_id": "75e062af57f644408cf2248bb5c96967",
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "aftersales_status": "ELIGIBLE",
+        "model_calls": 1,
+        "tool_calls": 1,
+        "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\75e062af57f644408cf2248bb5c96967.json"
+      },
+      "database": {
+        "conversation_id": "d45da67988064b78a163f99921781d65",
+        "status": "WAITING_FOR_CONFIRMATION",
+        "current_turn_id": "75e062af57f644408cf2248bb5c96967",
+        "proposals": {
+          "4919c59c728440c7bd7ac2b4a51c3199": {
+            "proposal_id": "4919c59c728440c7bd7ac2b4a51c3199",
+            "order_id": "order_a_004",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "reason": "物流一直没更新",
+            "status": "INVALIDATED",
+            "data_version": "demo-v1",
+            "rule_version": 1,
+            "policy_version": 1,
+            "policy_source": "商家售后政策",
+            "ttl_seconds": 900.0
+          },
+          "7d5a97bdb09542ccb6b45ad71b8823fb": {
+            "proposal_id": "7d5a97bdb09542ccb6b45ad71b8823fb",
+            "order_id": "order_a_004",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "reason": "物流连续五天未更新",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "data_version": "demo-v1",
+            "rule_version": 1,
+            "policy_version": 1,
+            "policy_source": "商家售后政策",
+            "ttl_seconds": 900.0
+          }
+        },
+        "ticket_count": 0
+      }
+    },
+    {
+      "step": "view_modified",
+      "input": "查看方案",
+      "exit_code": 0,
+      "duration_seconds": 1.129,
+      "memory_status": "WAITING_FOR_CONFIRMATION",
+      "proposal_id": "7d5a97bdb09542ccb6b45ad71b8823fb",
+      "trace": {
+        "turn_id": "fa41f8b6a5a0408baff6c4bd95adee81",
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "aftersales_status": null,
+        "model_calls": 0,
+        "tool_calls": 0,
+        "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\fa41f8b6a5a0408baff6c4bd95adee81.json"
+      },
+      "database": {
+        "conversation_id": "d45da67988064b78a163f99921781d65",
+        "status": "WAITING_FOR_CONFIRMATION",
+        "current_turn_id": "75e062af57f644408cf2248bb5c96967",
+        "proposals": {
+          "4919c59c728440c7bd7ac2b4a51c3199": {
+            "proposal_id": "4919c59c728440c7bd7ac2b4a51c3199",
+            "order_id": "order_a_004",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "reason": "物流一直没更新",
+            "status": "INVALIDATED",
+            "data_version": "demo-v1",
+            "rule_version": 1,
+            "policy_version": 1,
+            "policy_source": "商家售后政策",
+            "ttl_seconds": 900.0
+          },
+          "7d5a97bdb09542ccb6b45ad71b8823fb": {
+            "proposal_id": "7d5a97bdb09542ccb6b45ad71b8823fb",
+            "order_id": "order_a_004",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "reason": "物流连续五天未更新",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "data_version": "demo-v1",
+            "rule_version": 1,
+            "policy_version": 1,
+            "policy_source": "商家售后政策",
+            "ttl_seconds": 900.0
+          }
+        },
+        "ticket_count": 0
+      }
+    },
+    {
+      "step": "cancel_logistics",
+      "input": "取消申请",
+      "exit_code": 0,
+      "duration_seconds": 1.066,
+      "memory_status": "IDLE",
+      "proposal_id": "7d5a97bdb09542ccb6b45ad71b8823fb",
+      "trace": {
+        "turn_id": "1fd1e7c8d4f44d1f89021c02a734fb69",
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "aftersales_status": null,
+        "model_calls": 0,
+        "tool_calls": 0,
+        "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\1fd1e7c8d4f44d1f89021c02a734fb69.json"
+      },
+      "database": {
+        "conversation_id": "d45da67988064b78a163f99921781d65",
+        "status": "IDLE",
+        "current_turn_id": null,
+        "proposals": {
+          "4919c59c728440c7bd7ac2b4a51c3199": {
+            "proposal_id": "4919c59c728440c7bd7ac2b4a51c3199",
+            "order_id": "order_a_004",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "reason": "物流一直没更新",
+            "status": "INVALIDATED",
+            "data_version": "demo-v1",
+            "rule_version": 1,
+            "policy_version": 1,
+            "policy_source": "商家售后政策",
+            "ttl_seconds": 900.0
+          },
+          "7d5a97bdb09542ccb6b45ad71b8823fb": {
+            "proposal_id": "7d5a97bdb09542ccb6b45ad71b8823fb",
+            "order_id": "order_a_004",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "reason": "物流连续五天未更新",
+            "status": "INVALIDATED",
+            "data_version": "demo-v1",
+            "rule_version": 1,
+            "policy_version": 1,
+            "policy_source": "商家售后政策",
+            "ttl_seconds": 900.0
+          }
+        },
+        "ticket_count": 0
+      }
+    },
+    {
+      "step": "expired_return",
+      "input": "我要退货，订单 order_a_001，原因是尺寸不合适。",
+      "exit_code": 0,
+      "duration_seconds": 1.856,
+      "memory_status": "IDLE",
+      "proposal_id": null,
+      "trace": {
+        "turn_id": "6ed46b8cda4740bfbabe68302c3f263c",
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "aftersales_status": "INELIGIBLE",
+        "model_calls": 1,
+        "tool_calls": 1,
+        "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\6ed46b8cda4740bfbabe68302c3f263c.json"
+      },
+      "database": {
+        "conversation_id": "1c0bb10b29b94873af72ae1bd91e094b",
+        "status": "IDLE",
+        "current_turn_id": "6ed46b8cda4740bfbabe68302c3f263c",
+        "proposals": {},
+        "ticket_count": 0
+      }
+    },
+    {
+      "step": "view_rejected",
+      "input": "查看方案",
+      "exit_code": 0,
+      "duration_seconds": 1.147,
+      "memory_status": "IDLE",
+      "proposal_id": null,
+      "trace": {
+        "turn_id": "7b3f1cb68ef1407da91fc106cc3eb66f",
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "aftersales_status": null,
+        "model_calls": 0,
+        "tool_calls": 0,
+        "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\7b3f1cb68ef1407da91fc106cc3eb66f.json"
+      },
+      "database": {
+        "conversation_id": "1c0bb10b29b94873af72ae1bd91e094b",
+        "status": "IDLE",
+        "current_turn_id": "6ed46b8cda4740bfbabe68302c3f263c",
+        "proposals": {},
+        "ticket_count": 0
+      }
+    }
+  ],
+  "traces": [
+    {
+      "turn_id": "a106a800de7946f29481fad09ffd3ce4",
+      "status": "SUCCEEDED",
+      "error_type": null,
+      "aftersales_status": "ELIGIBLE",
+      "model_calls": 2,
+      "tool_calls": 2,
+      "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\a106a800de7946f29481fad09ffd3ce4.json"
+    },
+    {
+      "turn_id": "51e2a401a1e7407eb7a531384dbaeb8f",
+      "status": "SUCCEEDED",
+      "error_type": null,
+      "aftersales_status": null,
+      "model_calls": 0,
+      "tool_calls": 0,
+      "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\51e2a401a1e7407eb7a531384dbaeb8f.json"
+    },
+    {
+      "turn_id": "2c5cb41455724372b71e9d0414e7174a",
+      "status": "SUCCEEDED",
+      "error_type": null,
+      "aftersales_status": null,
+      "model_calls": 0,
+      "tool_calls": 0,
+      "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\2c5cb41455724372b71e9d0414e7174a.json"
+    },
+    {
+      "turn_id": "75e062af57f644408cf2248bb5c96967",
+      "status": "SUCCEEDED",
+      "error_type": null,
+      "aftersales_status": "ELIGIBLE",
+      "model_calls": 1,
+      "tool_calls": 1,
+      "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\75e062af57f644408cf2248bb5c96967.json"
+    },
+    {
+      "turn_id": "fa41f8b6a5a0408baff6c4bd95adee81",
+      "status": "SUCCEEDED",
+      "error_type": null,
+      "aftersales_status": null,
+      "model_calls": 0,
+      "tool_calls": 0,
+      "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\fa41f8b6a5a0408baff6c4bd95adee81.json"
+    },
+    {
+      "turn_id": "1fd1e7c8d4f44d1f89021c02a734fb69",
+      "status": "SUCCEEDED",
+      "error_type": null,
+      "aftersales_status": null,
+      "model_calls": 0,
+      "tool_calls": 0,
+      "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\1fd1e7c8d4f44d1f89021c02a734fb69.json"
+    },
+    {
+      "turn_id": "6ed46b8cda4740bfbabe68302c3f263c",
+      "status": "SUCCEEDED",
+      "error_type": null,
+      "aftersales_status": "INELIGIBLE",
+      "model_calls": 1,
+      "tool_calls": 1,
+      "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\6ed46b8cda4740bfbabe68302c3f263c.json"
+    },
+    {
+      "turn_id": "7b3f1cb68ef1407da91fc106cc3eb66f",
+      "status": "SUCCEEDED",
+      "error_type": null,
+      "aftersales_status": null,
+      "model_calls": 0,
+      "tool_calls": 0,
+      "path": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa\\7b3f1cb68ef1407da91fc106cc3eb66f.json"
+    }
+  ],
+  "owned_conversation_ids": [
+    "1c0bb10b29b94873af72ae1bd91e094b",
+    "d45da67988064b78a163f99921781d65"
+  ],
+  "first_proposal_id": "4919c59c728440c7bd7ac2b4a51c3199",
+  "modified_proposal_id": "7d5a97bdb09542ccb6b45ad71b8823fb",
+  "clarification_rounds": 0,
+  "failure": null,
+  "console_path": "D:\\Project\\Agents\\电商售后工单 Agent\\evaluation\\m4_t19_live_20261124_39177e63.txt",
+  "log_directory": "D:\\Project\\Agents\\电商售后工单 Agent\\logs\\agent\\m4_t19_live_39177e63ac004da99231a479da0a88aa",
+  "notes": [
+    "Uses existing demo fixtures and actual configured model.",
+    "RETURN happy path validated with synthetic fixtures and mocked model; current real RETURN fixture is expired.",
+    "Live proposals are retained as INVALIDATED after cancellation; no demo records are deleted."
+  ]
+}

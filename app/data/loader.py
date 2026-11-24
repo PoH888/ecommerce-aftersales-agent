@@ -261,6 +261,8 @@ def load_orders(users_fixture: UserFixture) -> OrderFixture:
 
 def load_logistics(orders_fixture: OrderFixture) -> LogisticsFixture:
     """
+    读取物流资料，并检查版本、订单引用和事件序号。
+    
     Args: 
         orders_fixture: 已加载的订单资料，用于核对资料版本和事件所属订单。
 
