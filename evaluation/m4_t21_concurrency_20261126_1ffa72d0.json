@@ -1,0 +1,95 @@
+{
+  "stage": "M4-T21",
+  "scope": "unit 3 concurrency and related submission behaviors",
+  "all_passed": true,
+  "database": "aftersales_test",
+  "role": "aftersales_test",
+  "business_data": "synthetic eligible orders with current project policies",
+  "model_calls": false,
+  "t20_full_suite_rerun": false,
+  "source_sha256": {
+    "app/services/submit_service.py": "eb2db5e511d49599924d5830c460767b147cdd0182eec366a7db3af00aa8e557",
+    "app/storage.py": "59edfe0de1ab1551ac12f85d5945d1ed04d1de8ef680226a3165e780397da365"
+  },
+  "checks": [
+    {
+      "name": "syntax_and_entrypoints",
+      "passed": true
+    },
+    {
+      "name": "test_database_identity",
+      "passed": true
+    },
+    {
+      "name": "same_proposal_concurrency",
+      "passed": true,
+      "requests": 2,
+      "independent_connections": 2,
+      "tickets": 1,
+      "success_records": 1,
+      "retry_count": 0
+    },
+    {
+      "name": "cross_proposal_concurrency_return",
+      "passed": true,
+      "requests": 2,
+      "initial_missing_lookups": 2,
+      "independent_connections": 2,
+      "unique_conflicts": 1,
+      "attempts": 3,
+      "rollback_before_recovery": true,
+      "recovery_uses_new_session": true,
+      "tickets": 1,
+      "success_records": 2,
+      "original_contents_preserved": true
+    },
+    {
+      "name": "cross_proposal_concurrency_logistics_exception",
+      "passed": true,
+      "requests": 2,
+      "initial_missing_lookups": 2,
+      "independent_connections": 2,
+      "unique_conflicts": 1,
+      "attempts": 3,
+      "rollback_before_recovery": true,
+      "recovery_uses_new_session": true,
+      "tickets": 1,
+      "success_records": 2,
+      "original_contents_preserved": true
+    },
+    {
+      "name": "other_unique_constraint_propagates",
+      "passed": true,
+      "sqlstate": "23505",
+      "constraint": "execution_records_pkey",
+      "attempts": 1,
+      "rollback_verified": true
+    },
+    {
+      "name": "foreign_key_error_propagates",
+      "passed": true,
+      "sqlstate": "23503",
+      "attempts": 1,
+      "rollback_verified": true
+    },
+    {
+      "name": "other_database_error_propagates",
+      "passed": true,
+      "sqlstate": "22012",
+      "attempts": 1,
+      "rollback_of_flushed_writes_verified": true
+    },
+    {
+      "name": "second_failure_stops_retrying",
+      "passed": true,
+      "verification": "mocked attempts using a captured real unique-conflict exception",
+      "attempts": 2,
+      "second_error_propagated": true
+    },
+    {
+      "name": "temporary_records_cleaned",
+      "passed": true,
+      "tables": 4
+    }
+  ]
+}

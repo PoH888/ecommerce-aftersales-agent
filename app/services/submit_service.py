@@ -4,6 +4,7 @@ from typing import Literal
 from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.exc import IntegrityError
 
 from app.data.loader import load_demo_data
 from app.db_models import (
@@ -270,73 +271,80 @@ async def _write_submission(
     *,
     checked_at: datetime,
     finished_at: datetime | None = None,
+    existing_ticket: TicketRecord | None = None,
 ) -> TicketRecord:
-    """在调用方的事务中写入工单、方案结果和成功执行记录。
+    """创建或复用工单，并保存当前方案的成功结果。
 
-    调用前必须完成前三个单元的检查，并继续持有会话锁和方案锁。
-    本函数执行必要的写入和约束检查，不自行提交事务。
+    调用方须先锁住会话和方案，并检查方案状态、有效期和当前申请。
+    创建新工单前还须复核当前依据。
+    传入已有工单时，调用方须已核对用户、订单和工单类型一致。
+    本函数不自行提交事务。
 
     Args:
-        store: 已绑定可信当前用户、使用本次事务的存储对象。
-        conversation: 已锁定的聊天会话，提交后恢复为空闲。
-        record: 已锁定的方案记录，提交后关联正式工单。
-        proposal: 已通过当前依据复核的方案快照，提供正式申请内容。
-        checked_at: 本次核查时间，作为工单创建和提交执行开始时间。
+        store: 绑定可信当前用户和本次事务的存储对象。
+        conversation: 已锁定的聊天会话，成功后恢复为空闲。
+        record: 已锁定的方案记录，用于保存工单关联。
+        proposal: 已通过方案检查的业务快照，提供申请内容。
+        checked_at: 本次检查时间，用于工单创建和执行开始时间。
         finished_at: 测试指定的执行结束时间。
-            None 表示写入过程中读取当前 UTC 时间。
+            None 表示写入时读取当前 UTC 时间。
+        existing_ticket: 已查到的同用户、同订单、同类型工单。
+            None 表示需要创建新工单。
 
     Returns:
-        已执行写入并通过数据库约束检查的工单记录。
-        此时事务尚未提交，由外层服务完成最终提交。
+        本次创建或复用的工单。
+        方案关联和成功记录已执行写入，事务仍由外层提交。
 
     Raises:
-        SQLAlchemyError: 数据库写入或约束检查失败，
-            异常交给外层事务统一回滚。
+        SQLAlchemyError: 写入或约束检查失败，由外层事务统一回滚。
     """
-    # 为保留本次正式申请的依据，复制已经复核一致的事实和政策
-    # evidence 供后续查询和排查使用，不覆盖原方案中的历史快照
-    evidence = {
-        # 记录工单来自哪份已保存方案
-        "proposal_id": proposal.proposal_id,
-        # 保留原资格解释，以及本次已确认仍然一致的业务事实
-        "eligibility_reason": proposal.eligibility_reason,
-        "facts": dict(proposal.facts),
-        # 保留已经核对一致的资料批次、规则版本和政策条款
-        "data_version": proposal.data_version,
-        "rule_version": proposal.rule_version,
-        "policy": asdict(proposal.policy),
-        # 单独记录本次复核时间，原 facts 中的检查时间继续保留
-        "rechecked_at": checked_at.isoformat(),
-    }
+    # 为复用已成功的申请，优先使用调用方查到的原工单
+    # ticket 表示本次最终要返回并关联到方案的工单
+    ticket = existing_ticket
 
-    # 从已保存且通过复核的方案构造正式工单
-    # ticket 使用独立编号，原因和申请类型均取自原方案
-    ticket = TicketRecord(
-        ticket_id=uuid4().hex,
-        user_id=proposal.user_id,
-        order_id=proposal.order_id,
-        business_type=proposal.business_type,
-        reason=proposal.reason,
-        evidence=evidence,
-        created_at=checked_at,
-    )
+    # 只有没有原工单时才创建，防止重复申请产生第二张工单。已有工单直接跳过此段，保留原原因、依据和创建时间
+    if ticket is None:
+        # 为保存正式申请依据，将方案内容整理成工单依据快照
+        # evidence 保留原方案来源，并单独记录本次复核时间
+        evidence = {
+            # 标明工单最初由哪份方案创建
+            "proposal_id": proposal.proposal_id,
+            # 保存创建工单时使用的资格解释和业务事实
+            "eligibility_reason": proposal.eligibility_reason,
+            "facts": dict(proposal.facts),
+            # 保存资料批次、规则版本和政策快照
+            "data_version": proposal.data_version,
+            "rule_version": proposal.rule_version,
+            "policy": asdict(proposal.policy),
+            # 将带时区时间转换为可保存在 JSON 中的字符串
+            "rechecked_at": checked_at.isoformat(),
+        }
 
-    # 先写入工单并检查约束，随后才能让方案引用该工单
-    await store.insert(ticket)
+        # 为形成正式申请，从已保存且通过复核的方案创建工单。原因和类型均取自方案，工单编号单独生成
+        ticket = TicketRecord(
+            ticket_id=uuid4().hex,
+            user_id=proposal.user_id,
+            order_id=proposal.order_id,
+            business_type=proposal.business_type,
+            reason=proposal.reason,
+            evidence=evidence,
+            created_at=checked_at,
+        )
 
-    # 为保存方案的成功结果，同时设置已提交状态和工单编号
+        # 先写工单并检查约束，成功后才允许方案引用它
+        await store.insert(ticket)
+
+    # 为让当前方案可以查回结果，同时保存成功状态和工单编号
     record.status = "SUBMITTED"
     record.ticket_id = ticket.ticket_id
 
-    # 当前申请已经完成正式提交，将聊天会话恢复为空闲
-    # 原申请内容和历史消息继续保留，供后续查看
+    # 当前方案已经取得成功结果，将所属会话恢复为空闲
     conversation.status = "IDLE"
 
-    # 确定本次提交执行的结束时间
+    # 为记录本次确认何时结束，优先使用测试指定时间
     completed_at = datetime.now(UTC) if finished_at is None else finished_at
 
-    # 为记录本次成功提交，保存执行编号、所属会话和原方案
-    # summary 保存工单定位信息，便于从执行记录查回业务结果
+    # 为追踪当前方案的确认结果，记录所属会话和实际工单编号
     execution = ExecutionRecord(
         execution_id=uuid4().hex,
         conversation_id=proposal.conversation_id,
@@ -347,19 +355,49 @@ async def _write_submission(
         started_at=checked_at,
         finished_at=completed_at,
         summary={
+            # 通过这些字段定位本次确认得到的实际工单
             "ticket_id": ticket.ticket_id,
             "order_id": ticket.order_id,
             "business_type": ticket.business_type,
         },
     )
 
-    # 写入成功记录，并同步前面修改过的方案和会话
+    # 一并同步成功记录、方案关联和会话状态
     await store.insert(execution)
 
-    # 返回事务内已经写入的工单，供外层在提交成功后生成对外结果
+    # 返回实际工单，由外层提交事务后再向调用方返回成功
     return ticket
 
-async def submit_proposal(
+def _is_ticket_unique_conflict(error: IntegrityError) -> bool:
+    """判断错误是否来自同类工单的唯一约束。
+
+    Args:
+        error: SQLAlchemy 抛出的数据库完整性异常。
+
+    Returns:
+        错误码为唯一冲突，且约束名属于同类工单去重时返回 True。
+        其他错误或缺少必要错误信息时返回 False。
+    """
+    # 为识别数据库实际错误，取出 SQLAlchemy 保存的适配层异常
+    # adapter_error 提供数据库错误码，不能只根据异常文字判断
+    adapter_error = error.orig
+
+    # 为确定具体违反了哪个约束，继续读取 asyncpg 的原始异常
+    driver_error = getattr(adapter_error, "__cause__", None)
+
+    # 为区分唯一冲突和外键等错误，读取 PostgreSQL 错误码
+    sqlstate = getattr(adapter_error, "sqlstate", None)
+
+    # 为区分工单去重和其他唯一约束，读取实际冲突的约束名
+    constraint_name = getattr(driver_error, "constraint_name", None)
+
+    # 只有错误类型和具体约束同时匹配，才允许进入结果恢复
+    return (
+        sqlstate == "23505"
+        and constraint_name == "uq_tickets_user_order_type"
+    )
+
+async def _submit_proposal_once(
     session_factory: async_sessionmaker[AsyncSession],
     *,
     current_user_id: str,
@@ -408,33 +446,49 @@ async def submit_proposal(
         # ticket 为 None 时，才继续首次提交的检查
         ticket = await _get_submitted_ticket(store, record)
 
+        # 为向调用方说明结果来源，标记是否正在返回已有工单
+        # 同方案已经成功时为 True，后面也会检查跨方案的已有结果
+        reused_ticket = ticket is not None
+
         if ticket is None:
-            # 取得全部锁后再确定检查时间，避免忽略等待锁的耗时
+            # 为计入等待锁的耗时，取得锁后再确定检查时间。
             checked_at = datetime.now(UTC) if now is None else now
 
-            # 检查方案状态、有效期，以及会话中的当前申请内容
-            # 返回 None 时停止创建工单，由事务保存必要的作废状态
+            # 为防止提交已失效或已修改的方案，检查方案和当前申请。
+            # 返回 None 时停止处理，由外层保存必要的作废状态。
             proposal = _check_waiting_proposal(
                 conversation,
                 record,
                 now=checked_at,
             )
 
-            # 先确认方案可以继续检查，再读取当前资料复核资格和依据
-            if proposal is not None and _recheck_submission_basis(
-                conversation,
-                record,
-                proposal,
-                now=checked_at,
-            ):
-                ticket = await _write_submission(
-                    store,
+            # 只有当前有效的待确认方案，才能继续关联或创建工单
+            if proposal is not None:
+                # 为识别跨方案的重复申请，查询同用户、同订单和同类型工单
+                ticket = await store.get_ticket_by_order_type(
+                    order_id=proposal.order_id,
+                    business_type=proposal.business_type,
+                )
+
+                # 查到原工单时标记为复用，供最终返回消息使用
+                reused_ticket = ticket is not None
+
+                # 已有工单直接复用；没有工单时才复核创建资格
+                if ticket is not None or _recheck_submission_basis(
                     conversation,
                     record,
                     proposal,
-                    checked_at=checked_at,
-                    finished_at=now,
-                )
+                    now=checked_at,
+                ):
+                    ticket = await _write_submission(
+                        store,
+                        conversation,
+                        record,
+                        proposal,
+                        checked_at=checked_at,
+                        finished_at=now,
+                        existing_ticket=ticket,
+                    )
 
         # 根据事务内取得的实际工单构造结果，尚不向调用方返回
         # 没有工单时表示本次未提交，不能据此宣称数据库中没有其他工单
@@ -450,8 +504,67 @@ async def submit_proposal(
                 status="SUBMITTED",
                 proposal_id=record.proposal_id,
                 ticket_id=ticket.ticket_id,
-                message="申请已提交。",
+                # 已有结果说明返回的是原工单，避免用户误以为新建了申请
+                message=(
+                    "该订单已有同类工单，已返回原工单。"
+                    if reused_ticket
+                    else "申请已提交。"
+                ),
             )
 
     # 执行到这里表示事务已经提交成功，现在才返回已确认的结果
     return result
+
+async def submit_proposal(
+    session_factory: async_sessionmaker[AsyncSession],
+    *,
+    current_user_id: str,
+    proposal_id: str,
+    now: datetime | None = None,
+) -> SubmissionResult:
+    """提交当前用户的方案，并在同类工单冲突后最多重试一次。
+
+    每次尝试使用独立的数据库会话和事务。
+    首次尝试失败时，须先完成回滚，再重新核查并查询已有结果。
+
+    Args:
+        session_factory: 为每次尝试创建独立会话和事务的工厂。
+        current_user_id: 后端确认的当前用户编号，用于限制记录归属。
+        proposal_id: 用户明确确认的已保存方案编号。
+        now: 程序内部用于验证的带时区固定时间。
+            None 表示每次尝试取得锁后读取当前 UTC 时间。
+
+    Returns:
+        数据库事务已经成功结束的处理结果。
+        新建或复用工单时返回 SUBMITTED。
+        方案不允许继续提交时返回 REJECTED。
+
+    Raises:
+        LookupError: 找不到当前用户有权访问的方案或所属会话。
+        ValueError: 编号为空白、检查时间缺少时区，
+            或当前业务资料加载及校验失败。
+        TypeError: 已保存的政策快照字段不符合要求。
+        RuntimeError: 已提交方案缺少可访问的原工单结果。
+        SQLAlchemyError: 发生其他数据库错误，或第二次尝试仍失败。
+    """
+    # 为保留正常提交行为，先使用一个独立事务执行原提交流程
+    try:
+        return await _submit_proposal_once(
+            session_factory,
+            current_user_id=current_user_id,
+            proposal_id=proposal_id,
+            now=now,
+        )
+    except IntegrityError as error:
+        # 执行到这里时，首次尝试的事务已经退出并完成回滚
+        # 只有同类工单唯一冲突才恢复，其他完整性错误继续上抛
+        if not _is_ticket_unique_conflict(error):
+            raise
+
+        # 为查回竞争请求已经保存的结果，使用新会话重新执行提交流程。重新取得会话和方案锁，并查询原工单，不复用回滚前的对象
+        return await _submit_proposal_once(
+            session_factory,
+            current_user_id=current_user_id,
+            proposal_id=proposal_id,
+            now=now,
+        )

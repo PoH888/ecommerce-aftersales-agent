@@ -198,6 +198,45 @@ class AfterSalesStore:
         )
         return await self._session.scalar(statement)
 
+    async def get_ticket_by_order_type(
+        self,
+        *,
+        order_id: str,
+        business_type: str,
+    ) -> TicketRecord | None:
+        """按订单和工单类型查询当前用户的原工单。
+
+        本方法只查询，不修改工单，也不提交或回滚事务。
+
+        Args:
+            order_id: 已保存方案中的订单编号，用于定位申请对象。
+            business_type: 已保存方案中的工单类型。
+                RETURN 表示退货，LOGISTICS_EXCEPTION 表示物流异常。
+
+        Returns:
+            三项条件全部匹配时，返回原工单及其原始内容。
+            没有匹配工单时返回 None，供提交服务继续判断。
+
+        Raises:
+            MultipleResultsFound: 同一用户、订单和类型出现多条工单。
+            SQLAlchemyError: 数据库查询失败，交给外层事务处理。
+        """
+        # 为识别同一笔申请，同时检查当前用户、订单和工单类型。三项必须全部匹配；会话编号、方案编号和原因不参与去重
+        # statement 保存查询条件。
+        statement = select(TicketRecord).where(
+            TicketRecord.user_id == self._current_user_id,
+            TicketRecord.order_id == order_id,
+            TicketRecord.business_type == business_type,
+        )
+
+        # 为取得原工单，在当前数据库会话中执行上述查询
+        # result 保存查询结果，供下一步提取工单记录
+        result = await self._session.execute(statement)
+
+        # 匹配一条时返回原工单，匹配零条时返回 None
+        # 如果出现多条则报错，避免随意选一条并掩盖重复数据
+        return result.scalar_one_or_none()
+
     async def get_execution(self, execution_id: str) -> ExecutionRecord | None:
         """按编号读取当前用户的执行摘要。
 
