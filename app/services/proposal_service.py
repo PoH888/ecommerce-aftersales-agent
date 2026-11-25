@@ -91,7 +91,7 @@ async def save_proposal(
     # 执行到这里表示事务已提交成功，调用方可以展示这份已保存方案
     return saved_proposal
 
-def _matches_current_basis(
+def matches_current_basis(
     proposal: Proposal,
     *,
     demo_data: DemoData,
@@ -246,7 +246,7 @@ async def get_active_proposal(
         if (
             proposal.is_active(now=checked_at)
             and context_matches
-            and _matches_current_basis(
+            and matches_current_basis(
                 proposal,
                 demo_data=demo_data,
                 now=checked_at,

@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-11-25T20:34:36.423418+00:00",
+  "database": "aftersales_test",
+  "status": "PASS",
+  "checks": [
+    "RETURN",
+    "LOGISTICS_EXCEPTION",
+    "FORBIDDEN",
+    "EXPIRED",
+    "STALE",
+    "WRITE_FAILURE"
+  ]
+}
