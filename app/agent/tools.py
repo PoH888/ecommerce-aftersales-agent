@@ -309,18 +309,20 @@ def check_eligibility(
 
 
 class SearchPolicyArgs(BaseModel):
-    """定义政策检索工具接收的参数。
-
-    Attributes:
-        business_type: 售后类型，用于限定条款的适用范围。
-        query: 要查询的政策问题，用于匹配条款的标题和正文。
-    """
+    """定义政策检索参数，query 由 Agent 根据用户问题整理。"""
     model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
 
     business_type: Literal["RETURN", "LOGISTICS_EXCEPTION"] = Field(
         description="售后类型。RETURN 为退货，LOGISTICS_EXCEPTION 为物流异常。"
     )
-    query: str = Field(min_length=1, description="要查询的政策问题。")
+    query: str = Field(
+        min_length=1,
+        description=(
+            "根据用户问题和已确认上下文整理的政策检索查询。"
+            "使用明确的业务主题和常用业务术语表达关键诉求，适合关键词检索。"
+            "保留原意、否定关系、时间和数量，不添加事实，不猜测政策门槛或办理结论。"
+        ),
+    )
 
 
 def search_policy(
@@ -816,7 +818,11 @@ _TOOL_REGISTRY: dict[str, ToolSpec] = {
         handler=check_eligibility,
     ),
     "search_policy": ToolSpec(
-        description="按售后类型查询商家政策，返回条款原文、版本和出处。",
+        description=(
+            "按售后类型查询商家政策，返回候选条款原文、版本和出处。"
+            "调用前将用户问题整理为适合关键词检索的 query，业务类型必须与用户问题一致。"
+            "返回条款后需核对其是否能够回答用户原始问题；检索命中不代表符合办理条件。"
+        ),
         args_model=SearchPolicyArgs,
         handler=search_policy,
     ),
