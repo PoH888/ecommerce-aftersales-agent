@@ -1,4 +1,5 @@
 import json
+import asyncio
 
 from app.agent.tools import execute_tool
 from app.data.loader import POLICIES_FILE, PROJECT_ROOT, load_demo_data
@@ -29,7 +30,7 @@ POLICY_CASES = (
 )
 
 
-def main() -> int:
+async def main() -> int:
     """运行政策检索用例并保存核对记录。
 
     Returns:
@@ -50,7 +51,7 @@ def main() -> int:
 
     for case_id, business_type, query, expected in POLICY_CASES:
         # 通过工具注册表查询政策，取得 Agent 实际能收到的结果
-        result = execute_tool(
+        result = await execute_tool(
             "search_policy",
             {"business_type": business_type, "query": query},
             current_user_id="user_a",
@@ -105,4 +106,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(asyncio.run(main()))

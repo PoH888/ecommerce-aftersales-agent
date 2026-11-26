@@ -224,6 +224,7 @@ async def run_persistent_conversation_turn(
             user_message,
             current_user_id=current_user_id,
             demo_data=demo_data,
+            session_factory=session_factory,
             trace=trace,
             conversation=draft,
             now=now,

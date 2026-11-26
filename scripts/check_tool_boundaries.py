@@ -1,4 +1,5 @@
 import json
+import asyncio
 
 from app.agent.tools import execute_tool
 from app.data.loader import PROJECT_ROOT, load_demo_data
@@ -62,7 +63,7 @@ TOOL_CASES = (
 )
 
 
-def main() -> int:
+async def main() -> int:
     """执行工具权限用例并保存每条用例的核对结果。
 
     Returns:
@@ -78,7 +79,7 @@ def main() -> int:
 
     for case_id, current_user_id, tool_name, arguments, expected_error in TOOL_CASES:
         # 把模拟的模型参数和程序确认的用户分别传给真实工具入口
-        result = execute_tool(
+        result = await execute_tool(
             tool_name,
             arguments,
             current_user_id=current_user_id,
@@ -134,4 +135,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(asyncio.run(main()))

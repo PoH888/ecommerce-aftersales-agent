@@ -3,14 +3,18 @@ find_orders、get_order、get_logistics、check_eligibility、search_policy
 """
 
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
+from inspect import isawaitable
 
 from datetime import UTC, datetime
 from operator import attrgetter
 from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.data.loader import DemoData, DemoLogisticsEvent, DemoOrder
 from app.services.eligibility import (
@@ -24,6 +28,7 @@ from app.services.policy_search import (
     select_policy_candidates,
 )
 from app.services.proposal import Proposal, create_proposal
+from app.services.ticket_query_service import get_existing_ticket
 
 # 只为类型检查导入会话，避免会话、选单和工具在运行时互相导入
 if TYPE_CHECKING:
@@ -45,6 +50,7 @@ class GetOrderArgs(BaseModel):
 
     # 去掉订单编号首尾的空白后，检查编号仍有内容
     order_id: str = Field(min_length=1, description="已明确的完整订单编号")
+
 
 def _tool_error(code: str, message: str) -> dict[str, Any]:
     """构造统一的工具失败结果。
@@ -372,10 +378,11 @@ def search_policy(
         },
     }
 
-def prepare_proposal(
+async def prepare_proposal(
     conversation: "ConversationState",
     *,
     demo_data: DemoData | None,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
     now: datetime | None = None,
 ) -> tuple[Proposal | None, dict[str, Any]]:
     """复核会话中的一笔售后申请，生成待确认方案。
@@ -383,12 +390,17 @@ def prepare_proposal(
     Args:
         conversation: 已核对归属的会话，提供申请人、选定订单、类型和原因。
         demo_data: 程序加载的订单、物流和政策快照。None 表示资料不可用。
+        session_factory: 持久化流程使用的数据库会话工厂。
+            None 表示沿用早期纯内存演示，不执行数据库查重。
         now: 带时区的判断时间。省略时使用当前 UTC 时间。
 
     Returns:
-        方案与核查结果组成的二元组。失败时方案为 None。
-        结果中 ok 表示是否生成方案，error 说明失败原因，
-        data 保留已取得的资格和政策核查详情。
+        二元组 (proposal, result)。
+        新方案生成成功时，proposal 保存待确认方案。
+        查到已有工单时，proposal 为 None，data.existing_ticket 保存原工单。
+        上述两种正常结果的 ok 均为 True。
+        核查失败时，proposal 为 None，ok 为 False，error 保存失败说明。
+        data 还可包含资格和政策核查详情。
 
     Raises:
         ValueError: 资格核查时提供的判断时间缺少时区。
@@ -403,6 +415,33 @@ def prepare_proposal(
         return None, _tool_error(
             "INCOMPLETE_APPLICATION", "请先确认申请类型、订单和申请原因。"
         )
+
+    # 为优先返回已经成功的申请，持久化流程先查询同订单、同类型工单
+    if session_factory is not None:
+        # 为复用统一的参数校验和故障处理，调用已有工单工具函数
+        # existing_result 保存本次查询是否成功，以及是否查到原工单
+        existing_result = await find_existing_ticket(
+            {
+                "order_id": order_id,
+                "business_type": business_type,
+            },
+            current_user_id=conversation.user_id,
+            session_factory=session_factory,
+        )
+
+        # 检查查询是否成功。失败时停止生成，不能假定没有工单
+        if not existing_result["ok"]:
+            return None, existing_result
+
+        # 检查是否已经存在同类工单。存在时返回原内容，不生成新方案
+        if existing_result["data"]["found"]:
+            return None, {
+                "ok": True,
+                "data": {
+                    # 保存原工单信息，供上层展示编号和提交状态
+                    "existing_ticket": existing_result["data"]["ticket"],
+                },
+            }
 
     # 检查程序是否取得售后资料。资料缺失时返回错误，供用户稍后重试
     if demo_data is None:
@@ -474,6 +513,7 @@ def prepare_proposal(
 
     # 方案对象供会话保存，核查结果供工具通道和答复使用
     return proposal, {"ok": True, "data": data}
+
 
 class FindOrdersArgs(BaseModel):
     """定义 find_orders 接收的模型参数。"""
@@ -638,12 +678,105 @@ def find_orders(
     return {"ok": True, "data": {"orders": candidates}} 
 
 
+class FindExistingTicketArgs(GetOrderArgs):
+    """定义查询已有工单时允许模型提交的参数。
+
+    Attributes:
+        order_id: 已明确的完整订单编号，继承非空和去除首尾空白规则。
+        business_type: 要查询的售后类型，用于查找同类工单。
+    """
+
+    business_type: Literal["RETURN", "LOGISTICS_EXCEPTION"] = Field(
+        description="要查询的售后类型。RETURN 为退货，LOGISTICS_EXCEPTION 为物流异常。"
+    )
+
+async def find_existing_ticket(
+    arguments: dict[str, Any],
+    *,
+    current_user_id: str,
+    session_factory: async_sessionmaker[AsyncSession] | None,
+) -> dict[str, Any]:
+    """查询当前用户在指定订单下是否已有同类工单。
+
+    Args:
+        arguments: 模型提供的订单编号和售后类型，不允许包含用户身份。
+        current_user_id: 执行环境注入的可信用户编号。
+        session_factory: 执行环境提供的数据库会话工厂。
+            None 表示本次没有接入数据库。
+
+    Returns:
+        查询正常完成时，ok 为 True。
+        data.order_id 和 data.business_type 标明本次查询对象。
+        data.found 表示是否查到原工单。
+        data.ticket 保存原工单信息，未找到时为 None。
+        参数错误或查询失败时，ok 为 False，error 保存错误码和说明。
+
+    Raises:
+        ValueError: 执行环境提供的当前用户编号为空白。
+    """
+    # 为限制模型只能指定查询对象，检查订单编号、类型和额外字段
+    try:
+        params = FindExistingTicketArgs.model_validate(arguments)
+    except ValidationError:
+        return _tool_error(
+            "INVALID_ARGUMENTS",
+            "请提供有效的订单编号和售后类型。",
+        )
+
+    # 为确认本次具备查询条件，检查程序是否提供数据库会话工厂
+    if session_factory is None:
+        return _tool_error(
+            "QUERY_FAILED",
+            "工单查询暂不可用，请稍后重试查询。",
+        )
+
+    try:
+        # 为查询当前用户的历史申请，调用统一的工单查询服务
+        # ticket 保存原工单信息，未匹配时为 None
+        ticket = await get_existing_ticket(
+            session_factory,
+            current_user_id=current_user_id,
+            order_id=params.order_id,
+            business_type=params.business_type,
+        )
+    except (SQLAlchemyError, TimeoutError):
+        # 为区分查询故障和未找到，数据库错误或查询超时返回 QUERY_FAILED
+        # 不向模型返回数据库异常原文，用户可以稍后继续查询
+        return _tool_error(
+            "QUERY_FAILED",
+            "工单查询暂不可用，请稍后重试查询。",
+        )
+
+    # 为让工具结果能够编码成 JSON，将工单对象转换为字典
+    # ticket_data 保存可回填给模型的工单内容
+    if ticket is None:
+        ticket_data = None
+    else:
+        ticket_data = asdict(ticket)
+        # 为保留创建时间和时区，将 datetime 转换为 ISO 格式字符串
+        ticket_data["created_at"] = ticket.created_at.isoformat()
+
+    # 查询完成时返回成功状态，是否找到工单由 found 单独说明
+    return {
+        "ok": True,
+        "data": {
+            # 标明本次查询的订单和类型，供模型对应用户的问题
+            "order_id": params.order_id,
+            "business_type": params.business_type,
+            # found 为 False 仅表示本次未查到匹配工单
+            "found": ticket is not None,
+            # 找到时包含原编号、提交状态和历史内容
+            "ticket": ticket_data,
+        },
+    }
+
+
 @dataclass(frozen=True) # 给 ToolSpec 自动生成构造方法，并固定实例的字段。
 class ToolSpec:
     """保存一个已注册工具的定义。"""
     description: str                          # 说明工具的用途，供模型判断何时调用
     args_model: type[BaseModel]               # 工具参数的 Pydantic 模型类，用于生成参数结构
-    handler: Callable[..., dict[str, Any]]    # 执行查询的函数，接收模型参数和可信上下文
+    handler: Callable[..., dict[str, Any] | Awaitable[dict[str, Any]]]    # 执行查询的函数，接收模型参数和可信上下文
 
 # 以工具名为键，将模型看到的参数规则和实际执行函数登记在一起
 _TOOL_REGISTRY: dict[str, ToolSpec] = {
@@ -687,6 +820,15 @@ _TOOL_REGISTRY: dict[str, ToolSpec] = {
         args_model=SearchPolicyArgs,
         handler=search_policy,
     ),
+    "find_existing_ticket": ToolSpec(
+        description=(
+            "按明确的订单编号和售后类型查询当前用户已有的同类工单。"
+            "找到时优先返回原工单编号和提交状态。"
+            "未找到与查询失败必须区分，不能根据查询失败判断没有工单。"
+        ),
+        args_model=FindExistingTicketArgs,
+        handler=find_existing_ticket,
+    ),
 }
 
 def get_tool_definitions() -> list[dict[str, Any]]:
@@ -709,46 +851,62 @@ def get_tool_definitions() -> list[dict[str, Any]]:
         for tool_name, spec in _TOOL_REGISTRY.items()
     ]
 
-def execute_tool(
+async def execute_tool(
     tool_name: str,
     arguments: dict[str, Any],
     *,
     current_user_id: str,
     demo_data: DemoData | None,
     now: datetime | None = None,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
 ) -> dict[str, Any]:
-    """按注册表执行一次工具调用。
+    """通过统一注册表执行同步或异步工具。
 
     Args:
-        tool_name: 模型请求调用的工具名，用于查找注册项。
-        arguments: 模型提交的参数字典，由查询函数校验。
-        current_user_id: 执行环境注入的用户编号，用于核对订单归属。
-        demo_data: 已加载的演示资料快照。None 表示资料不可用。
-        now: 调用方提供的带时区业务时间。None 表示由资格工具读取当前时间。
+        tool_name: 模型请求的工具名称，用于查找统一注册项。
+        arguments: 模型提交的参数，由对应工具校验。
+        current_user_id: 执行环境提供的可信用户编号。
+        demo_data: 订单和政策工具使用的资料快照。
+        now: 资格判断使用的带时区固定时间，None 表示使用当前时间。
+        session_factory: 已有工单工具使用的数据库会话工厂。
+            None 表示本次未接入数据库。
 
     Returns:
-        已注册工具的查询结果，或未知工具的统一错误结果。
+        对应工具的成功数据或统一错误结果。
 
     Raises:
-        ValueError: 执行资格规则时，调用方提供的业务时间缺少时区。
+        ValueError: 当前用户编号为空白，或资格判断时间缺少时区。
     """
-    # 检查工具名是否已登记。找不到时返回错误，由运行时回填给模型
+    # 为限制模型只能调用已开放工具，先按名称查找注册项
     spec = _TOOL_REGISTRY.get(tool_name)
     if spec is None:
         return _tool_error("UNKNOWN_TOOL", "该工具不可用。")
 
-    # 检查本次是否调用资格工具且提供了固定时间。满足时按该时间计算业务时限
-    if tool_name == "check_eligibility" and now is not None:
-        return spec.handler(
+    # 为给数据库工具提供可信连接，只由程序注入会话工厂
+    # result 可能是普通字典，也可能是尚待执行的协程
+    if tool_name == "find_existing_ticket":
+        result = spec.handler(
+            arguments,
+            current_user_id=current_user_id,
+            session_factory=session_factory,
+        )
+    elif tool_name == "check_eligibility" and now is not None:
+        # 为保持资格判断可重复，提供固定时间时继续传给资格工具
+        result = spec.handler(
             arguments,
             current_user_id=current_user_id,
             demo_data=demo_data,
             now=now,
         )
+    else:
+        # 为保持原有工具行为，其他工具继续接收用户身份和资料快照
+        result = spec.handler(
+            arguments,
+            current_user_id=current_user_id,
+            demo_data=demo_data,
+        )
 
-    # 把模型参数、程序确认的用户身份和资料快照交给已登记的工具
-    return spec.handler(
-        arguments,
-        current_user_id=current_user_id,
-        demo_data=demo_data,
-    )
+    # 为真正取得数据库查询结果，可等待的返回值必须先 await
+    if isawaitable(result):
+        return await result
+    return result

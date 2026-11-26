@@ -1,0 +1,166 @@
+{
+  "task": "M4-T22",
+  "status": "PASSED",
+  "client_date": "2026-11-26",
+  "literal_comparison": "query_tickets.py matched supplied non-comment code; comments and docstrings checked for typos",
+  "database": {
+    "name": "aftersales_test",
+    "role": "aftersales_test",
+    "identity_verified_before_writes": true
+  },
+  "counts": {
+    "cli_groups": 7,
+    "business_groups": 15,
+    "module_entry_groups": 1,
+    "total_groups": 23
+  },
+  "cli_checks": [
+    {
+      "id": "cli_invalid_arguments",
+      "passed": true,
+      "detail": "9 类缺失、冲突、空白或伪造身份参数均在查询前拒绝，退出码为 2"
+    },
+    {
+      "id": "cli_id_normalization",
+      "passed": true,
+      "detail": "两种编号清理首尾空白；未找到正常退出且输出当前演示账号"
+    },
+    {
+      "id": "cli_json_time",
+      "passed": true,
+      "detail": "JSON 保留创建时间的时区，并拒绝未约定的对象类型"
+    },
+    {
+      "id": "cli_query_failure",
+      "passed": true,
+      "detail": "SQLAlchemy 错误、连接拒绝和超时返回 QUERY_FAILED、退出码 1，隐藏异常原文"
+    },
+    {
+      "id": "cli_configuration_failure",
+      "passed": true,
+      "detail": "无效数据库配置返回单独说明，且不输出原始配置值"
+    },
+    {
+      "id": "cli_failed_result_exit",
+      "passed": true,
+      "detail": "方案查询服务直接返回 QUERY_FAILED 时，命令行仍使用失败退出码"
+    },
+    {
+      "id": "cli_engine_disposal",
+      "passed": true,
+      "detail": "异步查询在成功和异常路径都释放连接池，并保留明确的测试库选择"
+    }
+  ],
+  "business_checks": [
+    {
+      "id": "business_01",
+      "passed": true,
+      "detail": "RETURN: 通过实际 Agent 工具链生成并保存待确认方案"
+    },
+    {
+      "id": "business_02",
+      "passed": true,
+      "detail": "RETURN: 原方案尚未提交时返回 NOT_FOUND，查询正常退出"
+    },
+    {
+      "id": "business_03",
+      "passed": true,
+      "detail": "RETURN: 真实提交后丢失响应，命令行沿原方案查回成功工单"
+    },
+    {
+      "id": "business_04",
+      "passed": true,
+      "detail": "RETURN: 工单详情、列表与原方案查询得到同一份原始结果"
+    },
+    {
+      "id": "business_05",
+      "passed": true,
+      "detail": "RETURN: 当前政策变化且模型不可用时，历史成功仍可从命令行查回"
+    },
+    {
+      "id": "business_06",
+      "passed": true,
+      "detail": "RETURN: 再次申请优先返回原编号，原内容不变且未生成新方案"
+    },
+    {
+      "id": "business_07",
+      "passed": true,
+      "detail": "LOGISTICS_EXCEPTION: 通过实际 Agent 工具链生成并保存待确认方案"
+    },
+    {
+      "id": "business_08",
+      "passed": true,
+      "detail": "LOGISTICS_EXCEPTION: 原方案尚未提交时返回 NOT_FOUND，查询正常退出"
+    },
+    {
+      "id": "business_09",
+      "passed": true,
+      "detail": "LOGISTICS_EXCEPTION: 真实提交后丢失响应，命令行沿原方案查回成功工单"
+    },
+    {
+      "id": "business_10",
+      "passed": true,
+      "detail": "LOGISTICS_EXCEPTION: 工单详情、列表与原方案查询得到同一份原始结果"
+    },
+    {
+      "id": "business_11",
+      "passed": true,
+      "detail": "LOGISTICS_EXCEPTION: 当前政策变化且模型不可用时，历史成功仍可从命令行查回"
+    },
+    {
+      "id": "business_12",
+      "passed": true,
+      "detail": "LOGISTICS_EXCEPTION: 再次申请优先返回原编号，原内容不变且未生成新方案"
+    },
+    {
+      "id": "business_13",
+      "passed": true,
+      "detail": "另一可信用户通过列表、详情和原方案三个入口均看不到本次工单"
+    },
+    {
+      "id": "business_14",
+      "passed": true,
+      "detail": "不存在的工单与方案均返回 NOT_FOUND，不误报查询失败"
+    },
+    {
+      "id": "business_15",
+      "passed": true,
+      "detail": "三个查询入口的数据库故障均返回 QUERY_FAILED 和退出码 1，不泄露异常原文"
+    }
+  ],
+  "module_entry_check": {
+    "passed": true,
+    "exit_code": 0,
+    "status": "NOT_FOUND",
+    "current_user_id": "user_a",
+    "command": "python -m scripts.query_tickets --target test --proposal-id <unique missing id>",
+    "method": "PowerShell direct invocation"
+  },
+  "cleanup": {
+    "verified": true,
+    "note": "All temporary records for this integration run were removed; all four business tables were checked for remaining run records."
+  },
+  "validation_modes": {
+    "database": "real PostgreSQL",
+    "agent_model": "mocked tool-call responses; no real model API call",
+    "query_cli": "real query services and database; tested with model calls and model-settings loading blocked",
+    "response_loss": "controlled loss after the real submit_proposal transaction completed",
+    "faults": "controlled SQLAlchemy, connection and timeout fault injection",
+    "t21": "existing submit_proposal used as a dependency; T21 concurrency acceptance suite not rerun"
+  },
+  "execution_note": "The 15 business groups and cleanup passed. Python asyncio could not create subprocess pipes in this Windows environment; the actual module-entry check was then run directly through PowerShell and passed.",
+  "git_head": "4f3a689b387e3ee6a37335f3bba7e4926dc87ee3",
+  "source_sha256": {
+    "app/storage.py": "11217a5b581ecedbcc51bdb043097a853cc6892b0f123b218d8196d44eb006f1",
+    "app/services/ticket_query_service.py": "dc09ba93a468c2c56bad19f7012c315497846e221f68a10b452a776be2c1914a",
+    "app/agent/tools.py": "da9a3ab7fa60ec3093f49610b1b1014c8a02646097fa032b26ef0b1024a4e429",
+    "app/agent/aftersales_turn.py": "a9cfaae0f4e3a4eaf039c5ba3e438b001d8ef411cab55059f3d703de856bb10a",
+    "app/agent/runtime.py": "5aecaefac7bbfcdae1e46e010c9ec16bcd0df18a7b40103942952eecd94e6261",
+    "app/agent/persistent_turn.py": "1bcef61d665f3b91e941f8029e0e45f312c2f58f5aebecbc86fc0524739a75e2",
+    "app/agent/prompts.py": "45649be5e7711788e1fc8237cfaff3969f12b7499f6a9224c77e7882b3dd4e20",
+    "scripts/query_tickets.py": "3a8a3f3e5af8856977f59bd107315c0dd5b42c78f67cb8c2267c9793b3dc3b37",
+    "scripts/run_agent.py": "03c3474fb8c2387efc8ce39dcce36e559893ca9067e4ecf11ae588db04ec9252",
+    "scripts/check_policy_search.py": "fec81a465489b0a1ffff4f3b7e3a386eb17a8f6e64cb11c5a4026db6eab52c96",
+    "scripts/check_tool_boundaries.py": "059f7384c361568f796f8a2e881b8eea806718f0e9b89e1e70011856a67c8248"
+  }
+}

@@ -4,6 +4,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
 from app.agent.clarification import apply_request_update, build_next_question
 from app.agent.conversation import AfterSalesIntent, ConversationState
 from app.agent.model_client import ModelResponseError
@@ -207,12 +209,13 @@ def _selection_text(user_message: str, reason: str | None) -> str:
             return parts[0]
     return user_message
 
-def handle_aftersales_input(
+async def handle_aftersales_input(
     arguments: dict[str, Any],
     *,
     conversation: ConversationState,
     user_message: str,
     demo_data: DemoData | None,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
     now: datetime | None = None,
 ) -> tuple[Proposal | None, dict[str, Any]]:
     """合并本轮售后信息，返回新方案和工具处理结果。
@@ -222,6 +225,8 @@ def handle_aftersales_input(
         conversation: 本轮临时会话，接收申请信息和候选批次。
         user_message: 本轮用户原文，用于核对模型提取的信息。
         demo_data: 当前演示售后资料。资料不可用时为 None。
+        session_factory: 持久化流程使用的数据库会话工厂。
+            None 表示沿用早期纯内存处理。
         now: 核查资格和创建方案使用的带时区业务时间。None 表示使用当前 UTC 时间。
 
     Returns:
@@ -230,6 +235,7 @@ def handle_aftersales_input(
         result 的 ok 为 True 时，data.reply 保存本轮答复。data 可包含
         order_lookup_error、eligibility 和 policy_search，供日志和评测核对。
         ok 为 False 时，error 保存错误码和可展示的说明。
+        查到已有工单时，proposal 为 None，data.existing_ticket 保存原工单。
 
     Raises:
         ModelResponseError: 模型提交的售后字段不符合约定。
@@ -344,19 +350,57 @@ def handle_aftersales_input(
             "data": {"reply": "请告诉我你要修改的订单、申请类型或原因。"},
         }
 
-    # 申请信息齐全后，按同一业务时间核查资格、政策并尝试生成方案
-    proposal, result = prepare_proposal(
+    # 为在生成方案前检查已有结果，等待方案准备流程完成
+    # proposal 保存新方案，result 保存已有工单、生成结果或失败原因
+    proposal, result = await prepare_proposal(
         conversation,
         demo_data=demo_data,
+        session_factory=session_factory,
         now=now,
     )
 
-    # 核对生成状态和方案对象。两者矛盾时抛出异常，由运行时记录失败
+    # 为区分已有工单与新方案，先读取本次处理返回的业务数据
+    # data 可能包含 existing_ticket，也可能包含资格和政策详情
+    data = result.get("data")
+
+    if (
+        result["ok"]
+        and data is not None
+        and data.get("existing_ticket") is not None
+    ):
+        # 检查已有工单与新方案是否同时出现。两种结果应当互斥
+        # 同时出现时抛出异常，避免展示相互矛盾的申请结果
+        if proposal is not None:
+            raise RuntimeError("已有工单时不能同时生成新方案。")
+
+        # 为展示历史成功结果，取出原工单及其售后类型
+        # ticket 保存原编号和原始内容，不使用本轮的新原因覆盖它
+        ticket = data["existing_ticket"]
+        intent_name = "退货" if ticket["business_type"] == "RETURN" else "物流异常"
+
+        # 为避免继续展示待确认入口，清空当前会话中的方案
+        conversation.proposal = None
+
+        # 为让用户明确本次返回的是原结果，展示原编号和提交状态
+        # reply 保存本轮实际展示给用户的答复
+        reply = (
+            f"订单 {ticket['order_id']} 已有{intent_name}工单，已返回原工单。"
+            f"\n工单编号：{ticket['ticket_id']}"
+            "\n提交状态：申请已提交。"
+        )
+        return None, {
+            "ok": True,
+            "data": {
+                **data,
+                "reply": reply,
+            },
+        }
+
+    # 没有已有工单结果时，继续核对新方案与生成状态是否一致
     if result["ok"] != (proposal is not None):
         raise RuntimeError("方案生成结果与方案对象不一致。")
 
-    # 读取资格和政策详情。核查无法执行时，返回空方案和原始错误
-    data = result.get("data")
+    # 核查无法执行且没有业务详情时，返回原始错误。
     if data is None:
         return None, result
 

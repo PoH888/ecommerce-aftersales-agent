@@ -182,6 +182,35 @@ class AfterSalesStore:
         # 锁一直保留到外层事务结束，查询失败时由外层统一回滚
         return await self._session.scalar(statement)
 
+    async def list_tickets(self) -> list[TicketRecord]:
+        """查询当前用户的全部正式工单。
+
+        Returns:
+            当前用户的工单列表，按创建时间从新到旧排列。
+            创建时间相同时，按工单编号倒序排列。
+            没有工单时返回空列表。
+
+        Raises:
+            SQLAlchemyError: 数据库查询失败，交给外层事务处理。
+        """
+        # 为展示当前用户的申请，只查询归属匹配的工单。创建时间相同时，再按工单编号排序，使返回顺序保持确定
+        # statement 保存本次查询的归属条件和展示顺序。
+        statement = (
+            select(TicketRecord)
+            .where(TicketRecord.user_id == self._current_user_id)
+            .order_by(
+                TicketRecord.created_at.desc(),
+                TicketRecord.ticket_id.desc(),
+            )
+        )
+
+        # 为取得完整工单记录，执行查询并提取每行对应的 ORM 对象
+        # result 保存数据库返回的工单对象集合
+        result = await self._session.scalars(statement)
+
+        # 将查询结果转换为普通列表，供查询服务逐条整理。
+        return list(result.all())
+
     async def get_ticket(self, ticket_id: str) -> TicketRecord | None:
         """按编号读取当前用户的正式工单。
 
@@ -197,6 +226,50 @@ class AfterSalesStore:
             TicketRecord.user_id == self._current_user_id,
         )
         return await self._session.scalar(statement)
+
+    async def get_ticket_by_proposal(
+        self,
+        proposal_id: str,
+    ) -> TicketRecord | None:
+        """按原方案查询当前用户已经成功提交的工单。
+
+        Args:
+            proposal_id: 用户原先确认的方案编号，用于追溯提交结果。
+
+        Returns:
+            原方案已提交，且方案与工单归属均匹配时，返回原工单。
+            方案不存在、属于他人或尚未提交时，返回 None。
+
+        Raises:
+            SQLAlchemyError: 数据库查询失败，由上层区分故障与未找到。
+        """
+        # 为查回原方案的实际结果，沿方案保存的 ticket_id 关联工单。只按订单查找可能找到其他方案的结果，因此这里使用明确的成功关联
+        # statement 保存关联关系、用户归属和成功状态等查询条件
+        statement = (
+            select(TicketRecord)
+            .join(
+                ProposalRecord,
+                TicketRecord.ticket_id == ProposalRecord.ticket_id,
+            )
+            .where(
+                # 检查原方案的编号和提交状态，只接受已经提交的方案
+                ProposalRecord.proposal_id == proposal_id,
+                ProposalRecord.status == "SUBMITTED",
+                # 检查方案和工单的所属用户，两者都必须属于当前用户
+                ProposalRecord.user_id == self._current_user_id,
+                TicketRecord.user_id == self._current_user_id,
+                # 检查关联工单的订单和类型，必须与原方案保持一致
+                TicketRecord.order_id == ProposalRecord.order_id,
+                TicketRecord.business_type == ProposalRecord.business_type,
+            )
+        )
+
+        # 为取得原工单，在当前事务中执行关联查询
+        # result 保存本次关联查询的结果。
+        result = await self._session.execute(statement)
+
+        # 匹配一条时返回原工单，没有匹配时返回 None
+        return result.scalar_one_or_none()
 
     async def get_ticket_by_order_type(
         self,

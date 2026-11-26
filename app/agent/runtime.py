@@ -1,11 +1,14 @@
 import json
-from asyncio import get_running_loop
+from asyncio import get_running_loop, timeout_at
 from datetime import UTC, datetime
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 from time import perf_counter
 
 import httpx
+from collections.abc import Awaitable
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agent.model_client import (
     ModelResponse,
@@ -124,12 +127,45 @@ class _TurnState:
         if get_running_loop().time() >= self.deadline:
             raise TurnLimitError("本轮处理时间已用尽。")
 
-def _execute_tool_batch(
+
+async def _await_tool_result(
+    operation: Awaitable[Any],
+    *,
+    deadline: float,
+) -> Any:
+    """在本轮统一截止点内等待工具处理完成。
+
+    Args:
+        operation: 尚待完成的工具处理，可以返回字典或方案结果二元组。
+        deadline: 使用事件循环时钟表示的本轮截止点，不是日期时间。
+
+    Returns:
+        工具处理完成后的原始结果，保持其业务结构。
+
+    Raises:
+        TurnLimitError: 本轮截止点触发，等待被取消。
+        TimeoutError: 工具自身发生其他超时，继续交给上层处理。
+        CancelledError: 本轮任务被外部取消。
+    """
+    # 为让普通查询和售后生成遵守同一时限，共用一个等待入口
+    tool_timeout = timeout_at(deadline)
+    try:
+        async with tool_timeout:
+            return await operation
+    except TimeoutError as error:
+        # 检查是否由本轮截止点触发，触发时转换为已有的预算错误
+        # 其他超时保留原异常，避免错误归因
+        if tool_timeout.expired():
+            raise TurnLimitError("本轮处理时间已用尽。") from error
+        raise
+
+async def _execute_tool_batch(
     response: ModelResponse,
     state: _TurnState,
     *,
     current_user_id: str,
     demo_data: DemoData | None,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
     model_call_number: int | None = None,
     trace: TurnTrace | None = None,
     aftersales_draft: ConversationState | None = None,
@@ -146,6 +182,8 @@ def _execute_tool_batch(
         state: 本轮共享的对话消息和剩余工具次数。
         current_user_id: 程序提供的用户编号，用于核对订单归属。
         demo_data: 本轮使用的演示资料快照。None 表示资料不可用。
+        session_factory: 工单查询使用的数据库会话工厂。
+            None 表示本次未接入数据库。
         model_call_number: 提出本批工具调用的模型请求序号，用于关联执行记录。
         trace: 本轮执行记录，传入时追加工具处理事件。
         aftersales_draft: 本轮使用的临时售后会话，普通查单时为 None。
@@ -236,13 +274,17 @@ def _execute_tool_batch(
         stage: Literal["EXECUTE", "RESULT_MESSAGE"] = "EXECUTE"
         try:
             if aftersales_draft is not None and call.name == AFTERSALES_TOOL_NAME:
-                # 调用售后处理函数，取得本轮的新方案和工具结果。
-                proposal, result = handle_aftersales_input(
-                    call.arguments,
-                    conversation=aftersales_draft,
-                    user_message=user_message,
-                    demo_data=demo_data,
-                    now=now,
+                # 为让生成前查重也受本轮时限约束，通过统一入口等待
+                proposal, result = await _await_tool_result(
+                    handle_aftersales_input(
+                        call.arguments,
+                        conversation=aftersales_draft,
+                        user_message=user_message,
+                        demo_data=demo_data,
+                        session_factory=session_factory,
+                        now=now,
+                    ),
+                    deadline=state.deadline,
                 )
 
                 # 根据工具处理状态，取出给用户的答复或失败说明。
@@ -264,13 +306,17 @@ def _execute_tool_batch(
                         eligibility = data.get("eligibility", {})
                         trace.aftersales_status = eligibility.get("status")
             else:
-                # 普通工具交给注册表执行。资格工具可使用同一个业务时间
-                result = execute_tool(
-                    call.name,
-                    call.arguments,
-                    current_user_id=current_user_id,
-                    demo_data=demo_data,
-                    now=now,
+                # 为保持普通工具的时限规则，使用同一个等待入口。
+                result = await _await_tool_result(
+                    execute_tool(
+                        call.name,
+                        call.arguments,
+                        current_user_id=current_user_id,
+                        demo_data=demo_data,
+                        now=now,
+                        session_factory=session_factory,
+                    ),
+                    deadline=state.deadline,
                 )
 
                 # 检查普通工具的返回状态。成功时标记本轮已有查询结果
@@ -336,6 +382,7 @@ async def run_agent_turn(
     *,
     current_user_id: str,
     demo_data: DemoData | None,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
     trace: TurnTrace | None = None,
     history: list[dict[str, Any]] | None = None,
     candidate_orders: list[dict[str, Any]] | None = None,
@@ -350,6 +397,8 @@ async def run_agent_turn(
         user_message: 用户在本轮输入的原始问题。
         current_user_id: 程序提供的用户编号，用于核对订单归属。
         demo_data: 本轮使用的演示资料快照。None 表示资料不可用。
+        session_factory: 工单查询使用的数据库会话工厂。
+            None 表示本次未接入数据库。
         trace: 本轮执行记录，传入时追加模型请求与工具处理的结果摘要。
         history: 会话消息列表，正常完成后追加本轮消息。None 表示独立单轮。
         candidate_orders: 会话候选列表，正常完成时接收本轮最后一次候选查询的结果。
@@ -510,11 +559,12 @@ async def run_agent_turn(
             # 创建临时会话 draft。本轮失败时不把处理到一半的信息写回
             # replace()：创建 dataclass 对象的浅拷贝
             draft = replace(conversation, missing_fields=conversation.missing_fields.copy())
-            answer = _execute_tool_batch(
+            answer = await _execute_tool_batch(
                 response,
                 state,
                 current_user_id=current_user_id,
                 demo_data=demo_data,
+                session_factory=session_factory,
                 model_call_number=model_call_number,
                 trace=trace,
                 aftersales_draft=draft,
@@ -529,9 +579,9 @@ async def run_agent_turn(
             conversation.intent = draft.intent
             conversation.reason = draft.reason
             conversation.order_selection = draft.order_selection
-            # 检查临时会话是否取得新方案。取得时才写入真实会话。
-            if draft.proposal is not None and draft.proposal is not conversation.proposal:
-                conversation.proposal = draft.proposal
+            # 为同步本轮完成后的方案状态，写回临时会话中的方案
+            # 查到已有工单时，None 表示清除旧的待确认方案入口
+            conversation.proposal = draft.proposal
             conversation.displayed_order_batch = draft.displayed_order_batch
             conversation.missing_fields[:] = draft.missing_fields
             conversation.messages.extend(
@@ -572,11 +622,12 @@ async def run_agent_turn(
 
         # 执行本批工具，同时保存最后一批错误说明。
         # 后续查询修正成功时，返回的 None 会清除该说明。
-        query_error_reply = _execute_tool_batch(
+        query_error_reply = await _execute_tool_batch(
             response,
             state,
             current_user_id=current_user_id,
             demo_data=demo_data,
+            session_factory=session_factory,
             model_call_number=model_call_number,
             trace=trace,
             now=now,
