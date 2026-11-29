@@ -1,0 +1,15 @@
+{
+  "review_type": "independent_test_for_hybrid_retrieval",
+  "reviewed_by": "user_in_current_chat",
+  "reviewed_at": "2026-11-29T10:56:37.160920+00:00",
+  "approval_message": "已逐题审核通过，且未参与调优",
+  "case_count": 50,
+  "dataset": "evaluation/holdout/rag_test_v1.json",
+  "before_sha256": "f582b9e536e94cdd031f3a6c32615592d384255ca0e097617b82b850e48afdcc",
+  "reviewed_sha256": "b7992e3993bcbca623ba84546dcd589ec6e66c4a5359592e58a253c0bebb23a0",
+  "cases_content_sha256": "29641539a81dbe31db0e6316243e27744930b6d00bc6bf3510f71028f54a0eb8",
+  "original_authoring_manifest_sha256": "26e097856458d4f9838dae8490731859c1f68e4e06309e8796080d22231f304c",
+  "questions_or_gold_changed": false,
+  "developer_has_read_questions_or_gold": false,
+  "user_attested_not_used_for_tuning": true
+}

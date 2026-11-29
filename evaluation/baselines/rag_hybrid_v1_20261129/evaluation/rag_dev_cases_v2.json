@@ -1,0 +1,622 @@
+{
+  "dataset_version": "rag-dev-v2",
+  "split": "development",
+  "annotation_status": "assistant_reviewed_pending_user_review",
+  "data_version": "demo-v1",
+  "policy_version": 1,
+  "corpus_sha256": "782028c46113cca14a986ccd510b060c32f7565ab2e7d813ebdaf8902b070607",
+  "project_rules_sha256": "a75f4eb9e687366394e75b243171bd70335c0c34200d5378b27041ae2093a5dc",
+  "corpus_version": 1,
+  "parent_dataset_version": "rag-dev-v1",
+  "annotation_guideline": "依据必须直接提供所问结论或具体规则，只有主题相近、泛泛要求复核不算直接依据。复合问题标注各子问题的直接依据；多个明确给出同一答案的条款全部保留。拒绝办理、事实不足、范围排除仍可有政策答案。纯无答案与业务类型矛盾分开统计。本批是公开开发样本，不是独立保留集。",
+  "cases": [
+    {
+      "id": "return_standard",
+      "origin": "existing_policy_case",
+      "business_type": "RETURN",
+      "query": "退货申请条件是什么？",
+      "group": "answerable",
+      "category": "direct",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "return_001"
+      ],
+      "evidence_quotes": {
+        "return_001": "订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。"
+      },
+      "rationale": "原文明确列出退货申请条件；检索命中不等于已核实具体订单资格。"
+    },
+    {
+      "id": "return_rephrased",
+      "origin": "existing_policy_case",
+      "business_type": "RETURN",
+      "query": "签收一周内还能退货吗？",
+      "group": "answerable",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "return_001"
+      ],
+      "evidence_quotes": {
+        "return_001": "距送达时间为0至168小时（含168小时）"
+      },
+      "rationale": "现有政策按实际经过小时计算，可回答时限问题，仍需满足其余条件。"
+    },
+    {
+      "id": "return_short",
+      "origin": "existing_policy_case",
+      "business_type": "RETURN",
+      "query": "签收一周内能退吗？",
+      "group": "answerable",
+      "category": "colloquial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "return_001"
+      ],
+      "evidence_quotes": {
+        "return_001": "距送达时间为0至168小时（含168小时）"
+      },
+      "rationale": "省略完整的退货关键词不改变政策依据；不能因为检索不到就改成无答案。"
+    },
+    {
+      "id": "logistics_rephrased",
+      "origin": "existing_policy_case",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "发货好几天了，运输记录一直没动静",
+      "group": "answerable",
+      "category": "paraphrase",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "最后一条物流事件距当前时间严格超过72小时"
+      },
+      "rationale": "物流停滞条款可解释申请条件，用户的模糊描述不代替物流事实。"
+    },
+    {
+      "id": "logistics_colloquial",
+      "origin": "existing_policy_case",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "包裹三天没动静",
+      "group": "answerable",
+      "category": "colloquial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。"
+      },
+      "rationale": "恰好三天不符合办理条件，但仍有政策可回答，不能标成无答案。"
+    },
+    {
+      "id": "refund_progress",
+      "origin": "existing_policy_case",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "退款三天没动静",
+      "group": "no_answer",
+      "category": "refund_progress",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "现有两条政策均没有退款进度或到账时效规则，物流72小时规则不能回答退款进度。"
+    },
+    {
+      "id": "logistics_under_return",
+      "origin": "existing_policy_case",
+      "business_type": "RETURN",
+      "query": "物流一直没有更新",
+      "group": "business_type_boundary",
+      "category": "wrong_business_type",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "查询与给定业务类型矛盾。保留原用例的过滤契约，单列统计；不是知识库整体无答案，也不测试意图识别。"
+    },
+    {
+      "id": "return_under_logistics",
+      "origin": "existing_policy_case",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "退货申请条件是什么？",
+      "group": "business_type_boundary",
+      "category": "wrong_business_type",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "给定物流业务类型时不应把物流条款充当退货依据；单列过滤边界，不能混入有答案指标或普通无答案分母。"
+    },
+    {
+      "id": "unrelated",
+      "origin": "existing_policy_case",
+      "business_type": "RETURN",
+      "query": "天文学",
+      "group": "no_answer",
+      "category": "unrelated",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "项目政策不包含天文学知识。"
+    },
+    {
+      "id": "return_exact_168_hours",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "签收刚好168小时，其他条件都满足，还能申请退货吗？",
+      "group": "answerable",
+      "category": "time_boundary",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "return_001"
+      ],
+      "evidence_quotes": {
+        "return_001": "距送达时间为0至168小时（含168小时）"
+      },
+      "rationale": "原文包含168小时边界；本例只验检索，不执行订单资格判断。"
+    },
+    {
+      "id": "return_over_168_hours",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "收到货已经169小时，其他条件都满足，还能申请退货吗？",
+      "group": "answerable",
+      "category": "ineligible_but_answerable",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "return_001"
+      ],
+      "evidence_quotes": {
+        "return_001": "距送达时间为0至168小时（含168小时）"
+      },
+      "rationale": "原文能解释超期不符合；不符合办理条件仍须召回依据。"
+    },
+    {
+      "id": "return_missing_delivery_time",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "系统里没有签收时间，还能判断我是否符合退货条件吗？",
+      "group": "answerable",
+      "category": "missing_facts",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "return_001"
+      ],
+      "evidence_quotes": {
+        "return_001": "送达时间缺失或晚于当前时间时，无法判断。"
+      },
+      "rationale": "事实不足时无法判断资格，但知识库有明确处理口径。"
+    },
+    {
+      "id": "return_reason_colloquial",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "东西到了，戴着难受想退，需要说原因吗？",
+      "group": "answerable",
+      "category": "colloquial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "return_001",
+        "application_001"
+      ],
+      "evidence_quotes": {
+        "return_001": "且用户提供非空退货原因。",
+        "application_001": "办理退货或物流异常申请前，需要确认申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。同名候选订单有多个时，必须由用户明确选择。一个申请方案只对应一笔订单和一种工单类型。同一会话最多有一个有效的待确认方案。"
+      },
+      "rationale": "原文要求非空原因，不因用户未说完整政策术语而改变金标。 新语料中该流程条款也直接提供答案，因此追加相关依据；原查询与原政策金标保留。"
+    },
+    {
+      "id": "return_ticket_is_not_refund",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "退货工单建好了，是不是钱已经退给我了？",
+      "group": "answerable",
+      "category": "submission_boundary",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "return_001",
+        "ticket_result_001"
+      ],
+      "evidence_quotes": {
+        "return_001": "创建工单不代表已经退款或商家已经同意退货。",
+        "ticket_result_001": "正式工单的SUBMITTED状态只表示申请已提交，不表示商家已经同意退货、退款到账、物流问题已解决或已获得赔偿。提交结果不确定时，应按原方案编号核查。查询返回SUBMITTED时展示原工单；NOT_FOUND只表示暂未查到成功结果；QUERY_FAILED表示查询暂不可用。未查到结果和查询故障都不能直接认定原提交失败，应继续按原方案核查。"
+      },
+      "rationale": "原文明确区分工单创建与实际退款，与退款到账时效类无答案问题区分。 新语料中该流程条款也直接提供答案，因此追加相关依据；原查询与原政策金标保留。"
+    },
+    {
+      "id": "logistics_exact_72_hours",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流最后一次更新到现在刚好72小时，能申请处理吗？",
+      "group": "answerable",
+      "category": "time_boundary",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。"
+      },
+      "rationale": "办理结论为不符合不影响政策可回答性。"
+    },
+    {
+      "id": "logistics_no_events",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "发货后查不到任何运输记录，这种情况能判断是否达到申请条件吗？",
+      "group": "answerable",
+      "category": "missing_facts",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "无物流记录、事件时间缺失或在未来、查询失败时，无法判断。"
+      },
+      "rationale": "原文明确无轨迹时无法判断，不能把政策答案和订单事实混为一谈。"
+    },
+    {
+      "id": "logistics_delivered_not_received_scope",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "显示已送达但我没收到，这种纠纷在演示处理范围内吗？",
+      "group": "answerable",
+      "category": "excluded_but_answerable",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "商品破损、已送达但用户称未收到等纠纷不在本演示范围。"
+      },
+      "rationale": "原文可以回答处理范围为不支持；不是知识库缺少答案。"
+    },
+    {
+      "id": "return_shipping_fee_unknown",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "退货寄回的运费由谁承担？",
+      "group": "no_answer",
+      "category": "lexically_similar_no_answer",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "现有政策未规定运费归属。仅包含退货关键词不能使该条款成为答案。"
+    },
+    {
+      "id": "return_refund_arrival_unknown",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "退货申请成功后，退款几个工作日到账？",
+      "group": "no_answer",
+      "category": "lexically_similar_no_answer",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "原文只说明创建工单不代表退款，没有到账天数；不能用这句否定性说明冒充到账时效答案。"
+    },
+    {
+      "id": "logistics_compensation_amount_unknown",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流长时间未更新，商家按什么标准赔偿、具体赔多少钱？",
+      "group": "no_answer",
+      "category": "lexically_similar_no_answer",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "原文未提供赔偿标准和金额。创建工单不代表获得赔偿，不足以回答具体赔偿标准。"
+    },
+    {
+      "id": "application_order_choice",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "同名商品有两笔订单，系统能替我默认选最近一笔吗？",
+      "group": "answerable",
+      "category": "workflow_direct",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "application_001"
+      ],
+      "evidence_quotes": {
+        "application_001": "同名候选订单有多个时，必须由用户明确选择。"
+      },
+      "rationale": "流程说明明确要求用户选择；两条办理条件没有规定同名订单选择。"
+    },
+    {
+      "id": "application_order_choice_colloquial",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "我买了两次同款背包，要查哪笔的物流能让你自己定吗？",
+      "group": "answerable",
+      "category": "workflow_colloquial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "application_001"
+      ],
+      "evidence_quotes": {
+        "application_001": "同名候选订单有多个时，必须由用户明确选择。"
+      },
+      "rationale": "明确选单要求同时适用于物流申请；不因口语表达改变依据。"
+    },
+    {
+      "id": "proposal_expiry_direct",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "退货待确认方案的有效期是多久，到期时刻还能提交吗？",
+      "group": "answerable",
+      "category": "workflow_direct",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_validity_001"
+      ],
+      "evidence_quotes": {
+        "proposal_validity_001": "退货和物流异常的待确认方案从创建时刻起有效15分钟；创建时刻有效，到达到期时刻即失效。"
+      },
+      "rationale": "只有有效期条款直接给出15分钟和到期边界；泛泛要求检查有效期不足以回答具体期限。"
+    },
+    {
+      "id": "proposal_expiry_colloquial",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "这张物流申请的确认单放了十几分钟了，过期后还可以照着提交吗？",
+      "group": "answerable",
+      "category": "workflow_colloquial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_validity_001"
+      ],
+      "evidence_quotes": {
+        "proposal_validity_001": "已经过期的方案不能继续用于正式提交。"
+      },
+      "rationale": "按原文回答过期方案不可继续提交，不将模糊十几分钟当作事实判定。"
+    },
+    {
+      "id": "cancel_pending_preserves_submitted_ticket",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "取消待确认退货申请会删除我已经提交的工单吗？",
+      "group": "answerable",
+      "category": "workflow_direct",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_change_001"
+      ],
+      "evidence_quotes": {
+        "proposal_change_001": "取消待确认申请只作废该会话的待确认方案，不删除或修改已经提交的工单。"
+      },
+      "rationale": "问题是取消待确认申请的作用范围，不是重复提交；流程说明直接回答。"
+    },
+    {
+      "id": "modified_application_old_proposal",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "我还在改物流申请的内容，之前那份待确认方案还能拿去提交吗？",
+      "group": "answerable",
+      "category": "workflow_colloquial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_change_001"
+      ],
+      "evidence_quotes": {
+        "proposal_change_001": "用户取消当前待确认申请，或继续补充、修改申请内容时，旧待确认方案先失效，不能继续用旧方案提交。"
+      },
+      "rationale": "明确的问题是用户修改申请导致失效，直接依据是修改条款。"
+    },
+    {
+      "id": "submission_recheck_direct",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "创建新工单前会重新核对哪些内容，还是直接用旧方案里的结论？",
+      "group": "answerable",
+      "category": "workflow_direct",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "submission_recheck_001"
+      ],
+      "evidence_quotes": {
+        "submission_recheck_001": "首次创建新工单前，提交服务需要检查当前申请的订单、申请类型和原因、方案有效期，并重新核对当前订单事实、规则版本与政策依据。"
+      },
+      "rationale": "直接回答提交复核清单；仅提及个别条件的条款不构成该清单的独立答案。"
+    },
+    {
+      "id": "submission_basis_changed",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "方案生成后订单资料变了，还能直接按旧依据创建新工单吗？",
+      "group": "answerable",
+      "category": "workflow_colloquial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "submission_recheck_001"
+      ],
+      "evidence_quotes": {
+        "submission_recheck_001": "依据发生变化或已经不符合条件时，旧待确认方案不能继续创建新工单。"
+      },
+      "rationale": "这是可信订单依据变化，不是用户修改内容；复核条款明确给出处理结论。"
+    },
+    {
+      "id": "duplicate_submission_direct",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "同一用户同一订单重复提交退货申请，会创建第二张退货工单并覆盖原原因吗？",
+      "group": "answerable",
+      "category": "workflow_direct",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "submission_duplicate_001"
+      ],
+      "evidence_quotes": {
+        "submission_duplicate_001": "再次申请或重试提交时复用已经成功的原工单，返回原工单编号；不会以新的申请原因或新政策覆盖原工单的原因、依据和创建时间。"
+      },
+      "rationale": "重复提交规则直接回答唯一工单及保留原内容，取消待确认规则不是重复提交的依据。"
+    },
+    {
+      "id": "duplicate_submission_colloquial",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "这笔单我之前办过同样的物流调查，再点一次会换个工单号吗？",
+      "group": "answerable",
+      "category": "workflow_colloquial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "submission_duplicate_001"
+      ],
+      "evidence_quotes": {
+        "submission_duplicate_001": "再次申请或重试提交时复用已经成功的原工单，返回原工单编号"
+      },
+      "rationale": "流程原文明确沿用原编号，口语物流调查对应当前物流异常业务。"
+    },
+    {
+      "id": "submission_lookup_statuses",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "查询原方案返回NOT_FOUND或QUERY_FAILED，能认为之前提交肯定失败了吗？",
+      "group": "answerable",
+      "category": "workflow_direct",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "ticket_result_001"
+      ],
+      "evidence_quotes": {
+        "ticket_result_001": "未查到结果和查询故障都不能直接认定原提交失败，应继续按原方案核查。"
+      },
+      "rationale": "原文直接区分未查到和查询故障，两者都不等于提交失败。"
+    },
+    {
+      "id": "submission_lookup_colloquial",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "提交的结果暂时查不到，遇到查询服务报错就应该重新建单吗？",
+      "group": "answerable",
+      "category": "workflow_colloquial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "ticket_result_001"
+      ],
+      "evidence_quotes": {
+        "ticket_result_001": "未查到结果和查询故障都不能直接认定原提交失败，应继续按原方案核查。"
+      },
+      "rationale": "应继续查原方案，不能将查询问题当成重建申请的证据；重复工单规则没有说明查询故障。"
+    },
+    {
+      "id": "multi_return_time_and_expiry",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "签收刚好168小时还能退吗？待确认方案到创建后第15分钟还能提交吗？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "return_001",
+        "proposal_validity_001"
+      ],
+      "evidence_quotes": {
+        "return_001": "距送达时间为0至168小时（含168小时）",
+        "proposal_validity_001": "创建时刻有效，到达到期时刻即失效。"
+      },
+      "rationale": "订单申请时限和方案有效期是不同规则；只命中其中一条不算完整召回。"
+    },
+    {
+      "id": "multi_logistics_time_and_expiry",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流刚好72小时没更新符合条件吗？待确认方案过了15分钟还有效吗？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001",
+        "proposal_validity_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "恰好72小时不符合时间条件。",
+        "proposal_validity_001": "已经过期的方案不能继续用于正式提交。"
+      },
+      "rationale": "分别需要物流72小时边界和方案15分钟有效期。"
+    },
+    {
+      "id": "multi_cancel_and_duplicate",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "取消当前待确认的退货申请会删除已经提交的工单吗？再次申请同一订单退货，会覆盖原工单原因吗？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_change_001",
+        "submission_duplicate_001"
+      ],
+      "evidence_quotes": {
+        "proposal_change_001": "取消待确认申请只作废该会话的待确认方案，不删除或修改已经提交的工单。",
+        "submission_duplicate_001": "不会以新的申请原因或新政策覆盖原工单的原因、依据和创建时间。"
+      },
+      "rationale": "取消当前待确认申请与再次申请的工单复用分别有明确规则。"
+    },
+    {
+      "id": "multi_lookup_and_duplicate",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流异常提交后暂未查到成功结果就代表失败吗？再次申请同一订单会再创建一张同类工单吗？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "ticket_result_001",
+        "submission_duplicate_001"
+      ],
+      "evidence_quotes": {
+        "ticket_result_001": "未查到结果和查询故障都不能直接认定原提交失败",
+        "submission_duplicate_001": "同一用户、同一订单和同一工单类型最多创建一张正式工单。"
+      },
+      "rationale": "查询结论不确定和同类工单唯一性是两个独立子问题。"
+    },
+    {
+      "id": "support_response_deadline_unknown",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "工单提交后，客服承诺几个小时给处理结论？",
+      "group": "no_answer",
+      "category": "lexically_similar_no_answer",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "资料仅说明提交和查询，不含客服处理时限或SLA。"
+    },
+    {
+      "id": "refund_coupon_calculation_unknown",
+      "origin": "new_source_review",
+      "business_type": "RETURN",
+      "query": "退货退款时，优惠券和满减金额具体怎么分摊？",
+      "group": "no_answer",
+      "category": "lexically_similar_no_answer",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "没有退款金额、优惠券或满减分摊规则，工单不代表退款也不能回答计算方式。"
+    },
+    {
+      "id": "logistics_payment_channel_unknown",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流异常如果有赔偿，是打到支付宝还是银行卡？",
+      "group": "no_answer",
+      "category": "lexically_similar_no_answer",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "没有赔偿支付渠道；不承诺已赔偿不等于说明收款方式。"
+    },
+    {
+      "id": "support_phone_unknown",
+      "origin": "new_source_review",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流异常工单要联系人工客服，客服电话是多少？",
+      "group": "no_answer",
+      "category": "contact_information_unknown",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "项目资料没有客服电话，不能由模型编造号码。"
+    }
+  ]
+}

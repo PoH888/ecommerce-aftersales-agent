@@ -1,0 +1,69 @@
+{
+  "independent_author": "/root/independent_test_v2",
+  "authoring_started_at": "2026-11-29T14:06:08+00:00",
+  "authoring_finished_at": "2026-11-29T14:15:32.505466+00:00",
+  "frozen_manifest_sha256": "238cc4eb26688ef52eaab0fedf33e13ed763bedd7a5179a9aa1c279d9d23819e",
+  "dataset_sha256": "65e5588c1291ccfbe4f6d6b0542981080d34386858eba14b212ad8a28b32811f",
+  "cases_sha256": "55154ce6ecac2a8fdfb513b53caf85a7301b3dcfb75991b5a26f243ad7bf5054",
+  "review_sha256": "94f0cdbc1064ab0963589fcdfd58e8485de78250fb963bd6b4f35a1c16414560",
+  "corpus_sha256": "782028c46113cca14a986ccd510b060c32f7565ab2e7d813ebdaf8902b070607",
+  "project_rules_sha256": "b52a36fe5f617f193617b3a5ddc10fd04b9d0554b38354c0e10f129f95f318cd",
+  "data_version": "demo-v1",
+  "policy_version": 1,
+  "corpus_version": 2,
+  "case_count": 50,
+  "category_counts": {
+    "normal_consultation": 8,
+    "colloquial_synonym_ellipsis": 10,
+    "confusable_scenarios": 8,
+    "multiple_evidence": 8,
+    "time_business_boundary": 8,
+    "no_answer_or_partial": 8
+  },
+  "answerability_counts": {
+    "full": 42,
+    "none": 5,
+    "partial": 3
+  },
+  "business_type_counts": {
+    "RETURN": 25,
+    "LOGISTICS_EXCEPTION": 25
+  },
+  "read_whitelist": [
+    "fixtures/policies.json",
+    "knowledge_base/project_rules.json",
+    "evaluation/rag_test_schema.json",
+    "evaluation/rag_optimization_independent_test_brief_v2.md",
+    "evaluation/rag_hybrid_optimization_freeze_20261129T140520Z_d514fbd8.json"
+  ],
+  "source_fingerprints": {
+    "fixtures/policies.json": "782028c46113cca14a986ccd510b060c32f7565ab2e7d813ebdaf8902b070607",
+    "knowledge_base/project_rules.json": "b52a36fe5f617f193617b3a5ddc10fd04b9d0554b38354c0e10f129f95f318cd",
+    "evaluation/rag_test_schema.json": "6d97474dd3fc7d9a5f412832801d9886e543a5fe2888b71345faee01030e89ff",
+    "evaluation/rag_optimization_independent_test_brief_v2.md": "92c6e6e6a29f6c7826d2ae350ee31988a85ee501897b6533965616e7ae2baa2f",
+    "evaluation/rag_hybrid_optimization_freeze_20261129T140520Z_d514fbd8.json": "238cc4eb26688ef52eaab0fedf33e13ed763bedd7a5179a9aa1c279d9d23819e"
+  },
+  "created_artifacts": [
+    "evaluation/holdout/rag_optimization_test_v2/rag_test_v2.json",
+    "evaluation/holdout/rag_optimization_test_v2/rag_test_review_v2.md",
+    "evaluation/holdout/rag_optimization_test_v2/authoring_record_v2.json"
+  ],
+  "validation_passed": true,
+  "validation_command": "& '.\\\\.venv\\\\Scripts\\\\python.exe' -X utf8 -B -m scripts.evaluate_policy_retrieval --cases evaluation/holdout/rag_optimization_test_v2/rag_test_v2.json --validate-only",
+  "validation_attempt_count": 2,
+  "validation_only": true,
+  "formal_evaluation_run": false,
+  "status": "pending_user_review",
+  "annotation_status": "independent_ai_pending_user_review",
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "independence": {
+    "previous_datasets_read": false,
+    "retrieval_implementations_read": false,
+    "retrieval_or_ranking_results_read": false,
+    "retrieval_executed": false,
+    "network_llm_called": false,
+    "annotations_adapted_to_rankings": false,
+    "human_review_completed": false
+  }
+}

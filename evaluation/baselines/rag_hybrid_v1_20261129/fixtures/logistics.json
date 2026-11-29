@@ -1,0 +1,29 @@
+{
+    "data_version": "demo-v1",
+    "events": [
+        {
+            "order_id": "order_a_001",
+            "sequence_no": 1,
+            "occurred_at": "2026-11-03T12:00:00+08:00",
+            "description": "快件已签收"
+        },
+        {
+            "order_id": "order_a_004",
+            "sequence_no": 1,
+            "occurred_at": "2026-10-31T18:00:00+08:00",
+            "description": "商家已发货，等待快递揽收"
+        },
+        {
+            "order_id": "order_a_004",
+            "sequence_no": 2,
+            "occurred_at": "2026-11-01T12:00:00+08:00",
+            "description": "快件已到达上海转运中心"
+        },
+        {
+            "order_id": "order_b_001",
+            "sequence_no": 1,
+            "occurred_at": "2026-11-04T12:00:00+08:00",
+            "description": "快件已签收"
+        }
+    ]
+}

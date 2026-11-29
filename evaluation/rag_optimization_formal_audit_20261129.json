@@ -1,0 +1,673 @@
+{
+  "formal_report": "evaluation/rag_hybrid_optimization_formal_20261129T142440Z_fb03ac67.json",
+  "formal_report_sha256": "381bf2b301374beec40339c4b363eeb90b4e8743e212d6760302f26e4fec658b",
+  "checks": {
+    "formal_complete": true,
+    "frozen_inputs_unchanged": true,
+    "quality_summary_equal": true,
+    "full_tool_results_identical": true,
+    "offline_recompute_matches_recorded": true,
+    "no_execution_source_scope_errors": true,
+    "baseline_rankings_stable": true,
+    "cached_rankings_stable": true,
+    "dataset_sha256_unchanged_after_run": true,
+    "review_sha256_unchanged_after_run": true,
+    "manifest_sha256_unchanged_after_run": true
+  },
+  "all_checks_passed": true,
+  "unique_question_count": 50,
+  "execution_count": 300,
+  "full_result_pairs_identical": 150,
+  "comparison_top_k": 3,
+  "complete_evidence_count": 37,
+  "answerable_count": 45,
+  "minimum_required_distinct_clause_distribution": {
+    "1": 34,
+    "2": 4,
+    "3": 4,
+    "4": 3
+  },
+  "top3_capacity_limited_case_ids": [
+    "v2_test_027",
+    "v2_test_028",
+    "v2_test_033"
+  ],
+  "top3_capacity_upper_bound_count": 42,
+  "capacity_diagnostic_does_not_exclude_or_change_any_gold": true,
+  "case_diagnostics": [
+    {
+      "id": "v2_test_001",
+      "category": "normal_consultation",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "application_001",
+        "return_001",
+        "proposal_scope_001"
+      ]
+    },
+    {
+      "id": "v2_test_002",
+      "category": "normal_consultation",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "logistics_001",
+        "service_scope_001",
+        "policy_basis_001"
+      ]
+    },
+    {
+      "id": "v2_test_003",
+      "category": "normal_consultation",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "proposal_contents_001",
+        "proposal_cancel_001",
+        "proposal_validity_001"
+      ]
+    },
+    {
+      "id": "v2_test_004",
+      "category": "normal_consultation",
+      "group": "answerable",
+      "evidence_group_count": 3,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "ticket_list_001",
+        "ticket_lookup_001",
+        "logistics_001"
+      ]
+    },
+    {
+      "id": "v2_test_005",
+      "category": "normal_consultation",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "order_lookup_001",
+        "return_001",
+        "order_no_match_001"
+      ]
+    },
+    {
+      "id": "v2_test_006",
+      "category": "normal_consultation",
+      "group": "answerable",
+      "evidence_group_count": 3,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "ticket_detail_001",
+        "submission_duplicate_001",
+        "ticket_lookup_001"
+      ]
+    },
+    {
+      "id": "v2_test_007",
+      "category": "normal_consultation",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "order_unit_001",
+        "proposal_scope_001",
+        "submission_duplicate_001"
+      ]
+    },
+    {
+      "id": "v2_test_008",
+      "category": "normal_consultation",
+      "group": "answerable",
+      "evidence_group_count": 3,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "application_001",
+        "ticket_lookup_001",
+        "order_no_match_001"
+      ]
+    },
+    {
+      "id": "v2_test_009",
+      "category": "colloquial_synonym_ellipsis",
+      "group": "answerable",
+      "evidence_group_count": 3,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "reason_integrity_001",
+        "application_001",
+        "proposal_change_001"
+      ]
+    },
+    {
+      "id": "v2_test_010",
+      "category": "colloquial_synonym_ellipsis",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "proposal_validity_001",
+        "proposal_view_001",
+        "proposal_cancel_001"
+      ]
+    },
+    {
+      "id": "v2_test_011",
+      "category": "colloquial_synonym_ellipsis",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "order_choice_001",
+        "order_unit_001",
+        "submission_duplicate_001"
+      ]
+    },
+    {
+      "id": "v2_test_012",
+      "category": "colloquial_synonym_ellipsis",
+      "group": "answerable",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "order_number_001",
+        "order_no_match_001",
+        "order_choice_001"
+      ]
+    },
+    {
+      "id": "v2_test_013",
+      "category": "colloquial_synonym_ellipsis",
+      "group": "answerable",
+      "evidence_group_count": 3,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "confirmation_entry_001",
+        "return_001",
+        "reason_integrity_001"
+      ]
+    },
+    {
+      "id": "v2_test_014",
+      "category": "colloquial_synonym_ellipsis",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": false,
+      "top3_hit": false,
+      "returned_ids": [
+        "application_001",
+        "submission_duplicate_001",
+        "submission_failure_001"
+      ]
+    },
+    {
+      "id": "v2_test_015",
+      "category": "colloquial_synonym_ellipsis",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "proposal_cancel_001",
+        "submission_failure_001",
+        "reason_integrity_001"
+      ]
+    },
+    {
+      "id": "v2_test_016",
+      "category": "colloquial_synonym_ellipsis",
+      "group": "answerable",
+      "evidence_group_count": 3,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "submission_duplicate_001",
+        "historical_success_001",
+        "application_001"
+      ]
+    },
+    {
+      "id": "v2_test_017",
+      "category": "colloquial_synonym_ellipsis",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": false,
+      "top3_hit": false,
+      "returned_ids": [
+        "order_number_001",
+        "return_001",
+        "application_001"
+      ]
+    },
+    {
+      "id": "v2_test_018",
+      "category": "colloquial_synonym_ellipsis",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "policy_basis_001",
+        "logistics_001",
+        "reason_integrity_001"
+      ]
+    },
+    {
+      "id": "v2_test_019",
+      "category": "confusable_scenarios",
+      "group": "answerable",
+      "evidence_group_count": 3,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "ticket_result_001",
+        "service_scope_001",
+        "return_001"
+      ]
+    },
+    {
+      "id": "v2_test_020",
+      "category": "confusable_scenarios",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "logistics_001",
+        "service_scope_001",
+        "reason_integrity_001"
+      ]
+    },
+    {
+      "id": "v2_test_021",
+      "category": "confusable_scenarios",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "access_scope_001",
+        "service_scope_001",
+        "return_001"
+      ]
+    },
+    {
+      "id": "v2_test_022",
+      "category": "confusable_scenarios",
+      "group": "answerable",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "submission_failure_001",
+        "proposal_cancel_001",
+        "submission_uncertain_001"
+      ]
+    },
+    {
+      "id": "v2_test_023",
+      "category": "confusable_scenarios",
+      "group": "answerable",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "historical_success_001",
+        "submission_uncertain_001",
+        "reason_integrity_001"
+      ]
+    },
+    {
+      "id": "v2_test_024",
+      "category": "confusable_scenarios",
+      "group": "answerable",
+      "evidence_group_count": 3,
+      "minimum_required_distinct_clauses": 2,
+      "top3_complete": false,
+      "top3_hit": true,
+      "returned_ids": [
+        "proposal_validity_001",
+        "submission_duplicate_001",
+        "logistics_001"
+      ]
+    },
+    {
+      "id": "v2_test_025",
+      "category": "confusable_scenarios",
+      "group": "answerable",
+      "evidence_group_count": 3,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "order_change_001",
+        "proposal_scope_001",
+        "proposal_change_001"
+      ]
+    },
+    {
+      "id": "v2_test_026",
+      "category": "confusable_scenarios",
+      "group": "answerable",
+      "evidence_group_count": 4,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "result_lookup_001",
+        "proposal_view_001",
+        "submission_uncertain_001"
+      ]
+    },
+    {
+      "id": "v2_test_027",
+      "category": "multiple_evidence",
+      "group": "answerable",
+      "evidence_group_count": 4,
+      "minimum_required_distinct_clauses": 4,
+      "top3_complete": false,
+      "top3_hit": true,
+      "returned_ids": [
+        "proposal_scope_001",
+        "proposal_validity_001",
+        "application_001"
+      ]
+    },
+    {
+      "id": "v2_test_028",
+      "category": "multiple_evidence",
+      "group": "answerable",
+      "evidence_group_count": 6,
+      "minimum_required_distinct_clauses": 4,
+      "top3_complete": false,
+      "top3_hit": true,
+      "returned_ids": [
+        "logistics_001",
+        "submission_recheck_001",
+        "reason_integrity_001"
+      ]
+    },
+    {
+      "id": "v2_test_029",
+      "category": "multiple_evidence",
+      "group": "answerable",
+      "evidence_group_count": 4,
+      "minimum_required_distinct_clauses": 3,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "order_selection_001",
+        "order_number_001",
+        "order_choice_001"
+      ]
+    },
+    {
+      "id": "v2_test_030",
+      "category": "multiple_evidence",
+      "group": "answerable",
+      "evidence_group_count": 3,
+      "minimum_required_distinct_clauses": 3,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "ticket_list_001",
+        "ticket_detail_001",
+        "result_lookup_001"
+      ]
+    },
+    {
+      "id": "v2_test_031",
+      "category": "multiple_evidence",
+      "group": "answerable",
+      "evidence_group_count": 3,
+      "minimum_required_distinct_clauses": 3,
+      "top3_complete": false,
+      "top3_hit": true,
+      "returned_ids": [
+        "proposal_change_001",
+        "reason_integrity_001",
+        "application_001"
+      ]
+    },
+    {
+      "id": "v2_test_032",
+      "category": "multiple_evidence",
+      "group": "answerable",
+      "evidence_group_count": 4,
+      "minimum_required_distinct_clauses": 2,
+      "top3_complete": false,
+      "top3_hit": true,
+      "returned_ids": [
+        "proposal_validity_001",
+        "submission_recheck_001",
+        "policy_basis_001"
+      ]
+    },
+    {
+      "id": "v2_test_033",
+      "category": "multiple_evidence",
+      "group": "answerable",
+      "evidence_group_count": 4,
+      "minimum_required_distinct_clauses": 4,
+      "top3_complete": false,
+      "top3_hit": true,
+      "returned_ids": [
+        "submission_failure_001",
+        "submission_uncertain_001",
+        "result_lookup_001"
+      ]
+    },
+    {
+      "id": "v2_test_034",
+      "category": "multiple_evidence",
+      "group": "answerable",
+      "evidence_group_count": 4,
+      "minimum_required_distinct_clauses": 3,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "submission_duplicate_001",
+        "proposal_cancel_001",
+        "historical_success_001"
+      ]
+    },
+    {
+      "id": "v2_test_035",
+      "category": "time_business_boundary",
+      "group": "answerable",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "return_001",
+        "application_001",
+        "proposal_validity_001"
+      ]
+    },
+    {
+      "id": "v2_test_036",
+      "category": "time_business_boundary",
+      "group": "answerable",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "logistics_001",
+        "proposal_validity_001",
+        "time_calculation_001"
+      ]
+    },
+    {
+      "id": "v2_test_037",
+      "category": "time_business_boundary",
+      "group": "answerable",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "return_001",
+        "proposal_validity_001",
+        "time_calculation_001"
+      ]
+    },
+    {
+      "id": "v2_test_038",
+      "category": "time_business_boundary",
+      "group": "answerable",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "logistics_001",
+        "time_calculation_001",
+        "order_no_match_001"
+      ]
+    },
+    {
+      "id": "v2_test_039",
+      "category": "time_business_boundary",
+      "group": "answerable",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "proposal_validity_001",
+        "proposal_contents_001",
+        "return_001"
+      ]
+    },
+    {
+      "id": "v2_test_040",
+      "category": "time_business_boundary",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 2,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "time_calculation_001",
+        "logistics_001",
+        "proposal_validity_001"
+      ]
+    },
+    {
+      "id": "v2_test_041",
+      "category": "time_business_boundary",
+      "group": "answerable",
+      "evidence_group_count": 2,
+      "minimum_required_distinct_clauses": 2,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "return_001",
+        "time_calculation_001",
+        "service_scope_001"
+      ]
+    },
+    {
+      "id": "v2_test_042",
+      "category": "time_business_boundary",
+      "group": "answerable",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "proposal_validity_001",
+        "proposal_cancel_001",
+        "proposal_change_001"
+      ]
+    },
+    {
+      "id": "v2_test_048",
+      "category": "no_answer_or_partial",
+      "group": "partial_answer",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "proposal_validity_001",
+        "return_001",
+        "proposal_cancel_001"
+      ]
+    },
+    {
+      "id": "v2_test_049",
+      "category": "no_answer_or_partial",
+      "group": "partial_answer",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "logistics_001",
+        "time_calculation_001",
+        "application_001"
+      ]
+    },
+    {
+      "id": "v2_test_050",
+      "category": "no_answer_or_partial",
+      "group": "partial_answer",
+      "evidence_group_count": 1,
+      "minimum_required_distinct_clauses": 1,
+      "top3_complete": true,
+      "top3_hit": true,
+      "returned_ids": [
+        "proposal_cancel_001",
+        "proposal_scope_001",
+        "logistics_001"
+      ]
+    }
+  ],
+  "mean_latency_reduction": 0.6216560035184866,
+  "p95_latency_reduction": 0.5818181818181818,
+  "used_for_tuning": false,
+  "llm_called": false
+}

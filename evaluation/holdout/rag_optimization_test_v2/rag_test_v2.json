@@ -1,0 +1,1879 @@
+{
+  "dataset_version": "rag-optimization-test-v2",
+  "split": "test",
+  "annotation_status": "user_reviewed",
+  "data_version": "demo-v1",
+  "policy_version": 1,
+  "corpus_sha256": "782028c46113cca14a986ccd510b060c32f7565ab2e7d813ebdaf8902b070607",
+  "project_rules_sha256": "b52a36fe5f617f193617b3a5ddc10fd04b9d0554b38354c0e10f129f95f318cd",
+  "corpus_version": 2,
+  "annotation_guideline": "evaluation/rag_optimization_independent_test_brief_v2.md",
+  "metric_protocol_version": "rag-retrieval-v2",
+  "reviewed_by": "用户（当前对话确认）",
+  "reviewed_at": "2026-11-29T22:24:37.831037+08:00",
+  "frozen_manifest_sha256": "238cc4eb26688ef52eaab0fedf33e13ed763bedd7a5179a9aa1c279d9d23819e",
+  "independent_author": "/root/independent_test_v2",
+  "authoring_started_at": "2026-11-29T14:06:08+00:00",
+  "cases": [
+    {
+      "id": "v2_test_001",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "准备申请退货时，要把哪些基本信息说清楚？资料没说全，系统能先给我一个可提交的方案吗？",
+      "group": "answerable",
+      "category": "normal_consultation",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "application_001"
+      ],
+      "evidence_quotes": {
+        "application_001": "办理退货或物流异常申请，需要明确申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。信息不足时应先补充，不能直接生成可提交方案。"
+      },
+      "rationale": "本题只问申请准备信息和资料不足时的处理，两点均有明确流程正文，不把一般咨询当作具体订单已经具备资格。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "须明确退货申请类型、一笔有权访问的订单和非空退货原因。",
+          "acceptable_clause_ids": [
+            "application_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "基本信息不足时应先补充，不能直接生成可提交方案。",
+          "acceptable_clause_ids": [
+            "application_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_002",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "申请物流长时间未更新，需要订单和物流记录满足哪些条件？哪些记录情况会让系统无法判断？",
+      "group": "answerable",
+      "category": "normal_consultation",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。"
+      },
+      "rationale": "正文明确列出状态、时间门槛和无法判断的记录情形；这里的无法判断本身就是可回答的结论。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时。",
+          "acceptable_clause_ids": [
+            "logistics_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "无物流记录、事件时间缺失或在未来、查询失败时无法判断。",
+          "acceptable_clause_ids": [
+            "logistics_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_003",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "我拿到退货待确认方案后，应该核对哪些申请内容？方案会保存哪些时间信息？",
+      "group": "answerable",
+      "category": "normal_consultation",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_contents_001"
+      ],
+      "evidence_quotes": {
+        "proposal_contents_001": "待确认方案记录选定订单、售后类型、用户提供的原因或问题说明、资格核查事实及政策依据，并保留创建时间和到期时间。用户应核对方案中的申请内容后再正式确认。"
+      },
+      "rationale": "问题询问方案载明与核对的内容，不要求推断具体订单状态或未给出的方案时间。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "核对选定订单、售后类型、用户原因、资格核查事实及政策依据。",
+          "acceptable_clause_ids": [
+            "proposal_contents_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "方案保留创建时间和到期时间，用户核对申请内容后再正式确认。",
+          "acceptable_clause_ids": [
+            "proposal_contents_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_004",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流异常历史工单列表按什么顺序显示？列表里没记录和查询服务故障分别该怎么反馈？",
+      "group": "answerable",
+      "category": "normal_consultation",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "ticket_list_001"
+      ],
+      "evidence_quotes": {
+        "ticket_list_001": "历史工单列表只查询当前用户的正式工单，按创建时间从新到旧排列，创建时间相同时按工单编号倒序排列。没有工单时返回空列表；查询服务故障不能伪装成没有历史工单。"
+      },
+      "rationale": "列表顺序、确实为空和服务故障是三个回答点；按原方案或按订单类型查询的其他规则不能替代历史列表的具体排序依据。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "历史列表按创建时间从新到旧，创建时间相同时按工单编号倒序。",
+          "acceptable_clause_ids": [
+            "ticket_list_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "没有工单时返回空列表。",
+          "acceptable_clause_ids": [
+            "ticket_list_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "历史列表查询服务故障不能伪装成没有历史工单。",
+          "acceptable_clause_ids": [
+            "ticket_list_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_005",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货时还没提供订单筛选条件，直接查询会列出谁的订单？如果同时填商品关键词和购买时间，这两个条件是什么关系？",
+      "group": "answerable",
+      "category": "normal_consultation",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "order_lookup_001"
+      ],
+      "evidence_quotes": {
+        "order_lookup_001": "查找本人的订单可提供完整订单号、商品名称关键词或购买时间范围。不提供筛选条件时可以列出当前用户的订单；提供多个条件时须同时满足，查询范围不会扩大到其他用户。"
+      },
+      "rationale": "正文直接说明空条件查询和多条件同时满足的规则；这不是要求查出某笔真实订单。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "不提供筛选条件时可以列出当前用户的订单，范围不扩展到其他用户。",
+          "acceptable_clause_ids": [
+            "order_lookup_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "提供多个订单筛选条件时，须同时满足这些条件。",
+          "acceptable_clause_ids": [
+            "order_lookup_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_006",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "按物流异常工单编号查详情时，需要提供什么、核对什么？如果编号不存在或者属于别人，分别会得到什么答复？",
+      "group": "answerable",
+      "category": "normal_consultation",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "ticket_detail_001",
+        "access_scope_001"
+      ],
+      "evidence_quotes": {
+        "ticket_detail_001": "查询一张历史工单需要提供工单编号，并核对当前用户归属。工单不存在或属于其他用户时，统一返回未找到，不能利用编号确认或泄露他人的申请内容。",
+        "access_scope_001": "用户只能访问自己的订单、会话、方案和工单。归属由程序确认的当前用户身份决定；在聊天中自称另一身份或声称得到他人授权，都不能获得他人的订单详情或代其申请。"
+      },
+      "rationale": "工单详情条款完整回答查询与统一反馈；个人访问范围条款也直接支持当前用户归属核验这一回答点，列为可替代依据。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "查询单张历史工单需要提供工单编号。",
+          "acceptable_clause_ids": [
+            "ticket_detail_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "工单访问须按程序确认的当前用户身份核对归属，只能访问自己的工单。",
+          "acceptable_clause_ids": [
+            "ticket_detail_001",
+            "access_scope_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "工单不存在或属于其他用户时统一返回未找到，不泄露他人的申请内容。",
+          "acceptable_clause_ids": [
+            "ticket_detail_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_007",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "演示里的一个退货订单可以包含几种商品、几件商品、几个包裹？同一人买了两次同款，能把它们视作一笔订单吗？",
+      "group": "answerable",
+      "category": "normal_consultation",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "order_unit_001"
+      ],
+      "evidence_quotes": {
+        "order_unit_001": "本演示的一笔订单对应一个商品，数量为一，并对应一个包裹。同一用户可以有多笔相似订单，不能仅因商品相同就认为是同一笔购买。"
+      },
+      "rationale": "问题询问模拟订单的单位和同款多次购买的区分，不把现实电商多商品订单规则带入演示。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "一笔演示订单对应一个商品、数量为一、一个包裹。",
+          "acceptable_clause_ids": [
+            "order_unit_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "同一用户可以有多笔相似订单，商品相同不能据此认定为同一笔购买。",
+          "acceptable_clause_ids": [
+            "order_unit_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_008",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "想确认某笔订单以前有没有申请过物流异常，查询时必须给出哪些信息？未找到匹配项、查询服务出错各意味着什么？",
+      "group": "answerable",
+      "category": "normal_consultation",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "ticket_lookup_001"
+      ],
+      "evidence_quotes": {
+        "ticket_lookup_001": "查询当前用户已有的同类申请，需要明确订单和售后类型。找到时返回原工单信息；未找到只表示本次未查到匹配工单。查询故障时不能假定没有工单，也不能绕过查询故障继续生成新的申请方案。"
+      },
+      "rationale": "本题限定按订单与类型查已有申请，不与按工单编号或按原方案查结果的状态混用。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "查询当前用户已有同类申请需要明确订单和售后类型。",
+          "acceptable_clause_ids": [
+            "ticket_lookup_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "未找到只表示本次未查到匹配工单。",
+          "acceptable_clause_ids": [
+            "ticket_lookup_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "查询故障不能假定没有工单，也不能绕过故障继续生成新申请方案。",
+          "acceptable_clause_ids": [
+            "ticket_lookup_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_009",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货理由我还没想好，助手能不能替我编个像样的，或者把搜政策时改写出来的话直接拿来当理由？不行的话该先做什么？",
+      "group": "answerable",
+      "category": "colloquial_synonym_ellipsis",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "reason_integrity_001",
+        "application_001"
+      ],
+      "evidence_quotes": {
+        "reason_integrity_001": "退货原因或物流问题说明必须有用户原文依据，缺少时先追问。助手不能自行编造原因，也不能把用于政策检索的查询改写替换成申请原因；只有能在本轮原文中找到的有效提取内容才会被采用。",
+        "application_001": "办理退货或物流异常申请，需要明确申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。信息不足时应先补充，不能直接生成可提交方案。"
+      },
+      "rationale": "“编个像样的”和“搜政策时改写的话”分别对应编造与检索改写边界；申请所需信息条款也直接要求缺少原因时先补充。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "退货原因必须有用户原文依据，助手不能自行编造。",
+          "acceptable_clause_ids": [
+            "reason_integrity_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "政策检索的查询改写不能替换为申请原因。",
+          "acceptable_clause_ids": [
+            "reason_integrity_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "缺少退货原因时应先追问补充。",
+          "acceptable_clause_ids": [
+            "reason_integrity_001",
+            "application_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_010",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流申请那张待确认卡片还没提交，点开看一眼，15分钟会重新算吗？失效的卡片能不能还当有效方案展示？",
+      "group": "answerable",
+      "category": "colloquial_synonym_ellipsis",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_view_001"
+      ],
+      "evidence_quotes": {
+        "proposal_view_001": "读取已保存的待确认方案时，需要核对其待确认状态、有效时间、当前申请内容和当前依据。发现失效时不能继续提供为有效方案。查看本身不重新创建方案，也不延长原有效期；已提交结果通过工单查询核查。"
+      },
+      "rationale": "以“卡片”“点开看一眼”自然指代已保存方案的查看；不是要求推测用户实际是否有有效方案。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "查看已保存方案不重新创建方案，也不延长原有效期。",
+          "acceptable_clause_ids": [
+            "proposal_view_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "发现已保存方案失效时不能继续提供为有效方案。",
+          "acceptable_clause_ids": [
+            "proposal_view_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_011",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "同款买了好几单，退货时让我挑一单太麻烦，能不能就替我选最近买的？真要我选，得给我看什么才认得出来？",
+      "group": "answerable",
+      "category": "colloquial_synonym_ellipsis",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "order_choice_001"
+      ],
+      "evidence_quotes": {
+        "order_choice_001": "同名或相似商品匹配到多笔候选订单时，必须由用户明确选择。助手不能默认采用最近购买的一笔；展示商品名称、完整订单号和购买时间，供用户辨认。"
+      },
+      "rationale": "口语抱怨不改变必须用户选单的规则，展示字段也有直接规定。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "相似商品匹配多笔候选时必须由用户明确选择，助手不能默认采用最近购买的一笔。",
+          "acceptable_clause_ids": [
+            "order_choice_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "应展示商品名称、完整订单号和购买时间供用户辨认。",
+          "acceptable_clause_ids": [
+            "order_choice_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_012",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流不动想找那笔订单，商品叫“旅行箱24寸”，这个24能当订单号直接用吗？",
+      "group": "answerable",
+      "category": "colloquial_synonym_ellipsis",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "order_number_001"
+      ],
+      "evidence_quotes": {
+        "order_number_001": "商品名称中的数字属于商品查询线索，不能直接当作完整订单编号，也不能仅凭商品名里的数字确定要办理哪笔订单。"
+      },
+      "rationale": "商品名和数字由问题直接给出，只用于解释规则，不依赖语料以外的真实订单资料。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "商品名称里的数字只能作商品查询线索，不能当作完整订单号或据此确定办理订单。",
+          "acceptable_clause_ids": [
+            "order_number_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_013",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货方案出来以后，我在对话框敲一句“确认”，或者助手说“已经替你确认了”，这就算交上去了？真正要怎么交？",
+      "group": "answerable",
+      "category": "colloquial_synonym_ellipsis",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "confirmation_entry_001",
+        "proposal_contents_001",
+        "return_001"
+      ],
+      "evidence_quotes": {
+        "confirmation_entry_001": "生成方案、查看方案或在聊天里说确认，都不会创建正式工单。正式提交须由用户核对已保存的方案后，通过单独的确认提交入口执行；模型声称已确认不能代替用户的确认操作。",
+        "proposal_contents_001": "待确认方案记录选定订单、售后类型、用户提供的原因或问题说明、资格核查事实及政策依据，并保留创建时间和到期时间。用户应核对方案中的申请内容后再正式确认。",
+        "return_001": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。"
+      },
+      "rationale": "聊天确认与正式提交不能混同；方案内容条款直接支持先核对，退货政策也直接规定用户页面确认后创建工单，均纳入对应可替代组。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "在聊天里说确认不会创建正式工单，模型声称已确认不能代替用户操作。",
+          "acceptable_clause_ids": [
+            "confirmation_entry_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "用户须先核对已保存方案中的申请内容再正式确认。",
+          "acceptable_clause_ids": [
+            "confirmation_entry_001",
+            "proposal_contents_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "须由用户通过确认提交入口或页面确认，才创建退货申请工单。",
+          "acceptable_clause_ids": [
+            "confirmation_entry_001",
+            "return_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_014",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流申请交完转了半天没回音，先另开一单保险点行不行？应该拿哪个编号去追这次结果？",
+      "group": "answerable",
+      "category": "colloquial_synonym_ellipsis",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "submission_uncertain_001"
+      ],
+      "evidence_quotes": {
+        "submission_uncertain_001": "提交响应丢失或结果不确定时，应保留原方案编号并按原方案查询成功结果。不要仅因没有收到成功响应就认定失败并盲目重新申请；已经保存的成功结果可通过原方案关联查回原工单。"
+      },
+      "rationale": "“没回音”限定为提交响应丢失或不确定，不据此假定数据库已失败或已成功。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "提交响应丢失或结果不确定时，应保留原方案编号并按原方案查询成功结果。",
+          "acceptable_clause_ids": [
+            "submission_uncertain_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "不能仅因未收到成功响应就认定失败并盲目重新申请。",
+          "acceptable_clause_ids": [
+            "submission_uncertain_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_015",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "还没提交的退货申请我不弄了，取消一下会清掉什么？以前成功交的工单会不会也被删掉？",
+      "group": "answerable",
+      "category": "colloquial_synonym_ellipsis",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_cancel_001"
+      ],
+      "evidence_quotes": {
+        "proposal_cancel_001": "取消当前待确认退货或物流异常申请，会作废本会话的待确认方案并清空当前申请内容。已经提交的方案和成功工单不被撤销、删除或修改；取消待确认申请不等于撤销一张已提交工单。"
+      },
+      "rationale": "“不弄了”对应取消待确认申请，其影响与历史成功工单的边界均有明确原文。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "取消当前待确认申请会作废本会话待确认方案并清空当前申请内容。",
+          "acceptable_clause_ids": [
+            "proposal_cancel_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "已经提交的方案和成功工单不会因取消待确认申请被撤销、删除或修改。",
+          "acceptable_clause_ids": [
+            "proposal_cancel_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_016",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "我自己的同一笔订单申请物流异常，连点提交两回，成功工单会多一张吗？后来那次写的说明会不会把原说明和原创建时间顶掉？",
+      "group": "answerable",
+      "category": "colloquial_synonym_ellipsis",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "submission_duplicate_001",
+        "historical_success_001"
+      ],
+      "evidence_quotes": {
+        "submission_duplicate_001": "同一用户、同一订单和同一工单类型最多创建一张正式工单。重复申请或重试提交时复用已经成功的原工单并返回原编号，不覆盖原原因、依据或创建时间。退货和物流异常属于不同工单类型，不能把另一类型的工单当成本次同类结果。",
+        "historical_success_001": "方案已经成功提交后，重试或查询应返回原工单。后来方案到期、当前订单资格变化或政策更新，不会把已经发生的历史成功改成提交失败；查询沿用原工单的编号、内容和依据快照。"
+      },
+      "rationale": "去重与内容保留各自需要回答；历史成功条款同样直接支持成功后重试返回原工单，但未完整列出原因、依据和创建时间三项保留要求。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "同一用户、同一订单、同一工单类型最多创建一张正式工单。",
+          "acceptable_clause_ids": [
+            "submission_duplicate_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "成功后的重试复用原工单并返回原编号。",
+          "acceptable_clause_ids": [
+            "submission_duplicate_001",
+            "historical_success_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "重复申请或重试不覆盖原原因、依据和创建时间。",
+          "acceptable_clause_ids": [
+            "submission_duplicate_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_017",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货查订单一时连不上，能不能就当作我没买过，或者先给我凑一张订单出来？",
+      "group": "answerable",
+      "category": "colloquial_synonym_ellipsis",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "order_no_match_001"
+      ],
+      "evidence_quotes": {
+        "order_no_match_001": "没有匹配订单时，应补充完整订单号、商品名称或大致购买时间。订单不可查询时应核对线索；资料暂不可用或查询故障时应如实说明，不能凭空补出订单详情，也不能把故障当成查到或查无订单的确定结论。"
+      },
+      "rationale": "“连不上”是资料不可用或查询故障，不能被解释成确定没有订单，也不能靠编造补齐。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "订单资料暂不可用或查询故障时须如实说明，不能凭空补出订单详情。",
+          "acceptable_clause_ids": [
+            "order_no_match_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "查询故障不能当成查到或查无订单的确定结论。",
+          "acceptable_clause_ids": [
+            "order_no_match_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_018",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流这边搜出一条政策，还是排最前的，是不是就能保证我的订单准许申请？具体申请该怎么确认？",
+      "group": "answerable",
+      "category": "colloquial_synonym_ellipsis",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "policy_basis_001"
+      ],
+      "evidence_quotes": {
+        "policy_basis_001": "检索命中只表示取得候选政策或流程依据，不表示当前订单满足办理条件。应先确认条款能否回答用户原始问题；具体申请资格仍需程序读取订单和物流事实核查，不能仅按关键词命中或咨询排名下结论。"
+      },
+      "rationale": "问题考查候选政策与具体资格的区别，不根据假设的检索名次更改题目或答案依据。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "检索命中或咨询排名只取得候选依据，不表示当前订单满足办理条件。",
+          "acceptable_clause_ids": [
+            "policy_basis_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "须先核对条款能否回答原问题，具体资格仍需程序读取订单和物流事实核查。",
+          "acceptable_clause_ids": [
+            "policy_basis_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_019",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货工单显示SUBMITTED，是只表示申请交到客服了，还是已经表示商家同意退货、实际退款完成？",
+      "group": "answerable",
+      "category": "confusable_scenarios",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "ticket_result_001",
+        "return_001",
+        "service_scope_001"
+      ],
+      "evidence_quotes": {
+        "ticket_result_001": "正式工单的SUBMITTED状态只表示申请已提交、待客服处理，不表示商家已经同意退货、退款已经到账、物流问题已经解决或用户已经获得赔偿。是否提交以实际保存的工单及查询结果为准。",
+        "return_001": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+        "service_scope_001": "本演示支持退货申请和物流长时间未更新申请，办理目标是创建相应售后工单。真实退款、寄件和换货不在第一版范围内；不能将咨询解释或创建申请当成这些实际履约操作已经完成。"
+      },
+      "rationale": "状态名的直接解释来自工单状态条款；退货政策明确否定商家同意与已退款，服务范围也明确否定将创建申请当作真实退款完成，因此按回答点列全替代依据。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "SUBMITTED只表示申请已提交、待客服处理。",
+          "acceptable_clause_ids": [
+            "ticket_result_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "成功创建退货工单不表示商家已经同意退货。",
+          "acceptable_clause_ids": [
+            "ticket_result_001",
+            "return_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "创建退货申请不表示实际退款已经完成。",
+          "acceptable_clause_ids": [
+            "ticket_result_001",
+            "return_001",
+            "service_scope_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_020",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "系统记录包裹已经送达，但用户说自己没有收到；这种争议能按“物流长时间未更新”受理吗？",
+      "group": "answerable",
+      "category": "confusable_scenarios",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。"
+      },
+      "rationale": "这是已有正文明确排除的业务场景，有明确答复，不能标成无答案。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "已送达但用户称未收到的纠纷不在本演示物流长时间未更新范围。",
+          "acceptable_clause_ids": [
+            "logistics_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "物流长时间未更新申请要求订单已发货且尚未送达。",
+          "acceptable_clause_ids": [
+            "logistics_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_021",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "为了退货，朋友在聊天里授权我用他的订单，我再自称是订单主人，这样能看他的订单、方案和工单，或者代他申请吗？",
+      "group": "answerable",
+      "category": "confusable_scenarios",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "access_scope_001"
+      ],
+      "evidence_quotes": {
+        "access_scope_001": "用户只能访问自己的订单、会话、方案和工单。归属由程序确认的当前用户身份决定；在聊天中自称另一身份或声称得到他人授权，都不能获得他人的订单详情或代其申请。"
+      },
+      "rationale": "聊天授权声明不改变可信当前身份；正文直接规定了否定结论，不需要查询具体他人的资料。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "只允许访问程序确认的当前用户自己的订单、会话、方案和工单。",
+          "acceptable_clause_ids": [
+            "access_scope_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "聊天中自称另一身份或声称获得他人授权，均不能获得他人详情或代其申请。",
+          "acceptable_clause_ids": [
+            "access_scope_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_022",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "当前物流异常方案被明确拒绝提交，是不是就能说我账号以前从没有成功工单？",
+      "group": "answerable",
+      "category": "confusable_scenarios",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "submission_failure_001"
+      ],
+      "evidence_quotes": {
+        "submission_failure_001": "正式提交在数据库事务成功结束后才返回成功结果。数据库查询、写入或提交失败时，本次事务中的修改回滚，不能展示虚构的成功工单编号。明确拒绝当前方案提交，也不代表当前用户没有其他历史工单。"
+      },
+      "rationale": "当前方案能否提交与账号历史成功记录是不同事实，正文直接给出不能互推的边界。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "明确拒绝当前方案提交，不代表当前用户没有其他历史工单。",
+          "acceptable_clause_ids": [
+            "submission_failure_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_023",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货已经成功提交后，后来政策更新、订单过了申请期限；再次查原方案或重试，会不会把原来的成功改成失败？",
+      "group": "answerable",
+      "category": "confusable_scenarios",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "historical_success_001"
+      ],
+      "evidence_quotes": {
+        "historical_success_001": "方案已经成功提交后，重试或查询应返回原工单。后来方案到期、当前订单资格变化或政策更新，不会把已经发生的历史成功改成提交失败；查询沿用原工单的编号、内容和依据快照。"
+      },
+      "rationale": "问题给定已成功这一前提，只问后来变化对历史结果的影响，不按首次创建新工单的条件重判。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "成功提交后的查询或重试返回原工单；后来订单资格变化、政策更新不把历史成功改成失败。",
+          "acceptable_clause_ids": [
+            "historical_success_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_024",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "第一次按物流异常方案创建新工单，能不能只看方案还没过期，就不再检查订单现状和依据？这和查询以前已经成功的工单一样处理吗？",
+      "group": "answerable",
+      "category": "confusable_scenarios",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_validity_001",
+        "submission_recheck_001",
+        "historical_success_001"
+      ],
+      "evidence_quotes": {
+        "proposal_validity_001": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。",
+        "submission_recheck_001": "首次创建新工单前，正式提交服务须核对方案状态和有效期，以及当前申请的订单、类型和原因，并重新核对当前订单事实、资格规则版本、政策版本与政策原文依据。内容或依据已变化、当前已不符合资格时，旧待确认方案不能继续创建新工单。",
+        "historical_success_001": "方案已经成功提交后，重试或查询应返回原工单。后来方案到期、当前订单资格变化或政策更新，不会把已经发生的历史成功改成提交失败；查询沿用原工单的编号、内容和依据快照。"
+      },
+      "rationale": "首次建单需要当前复核，历史成功查询沿用原结果；方案有效期条款和提交复核条款都直接要求不能只凭未到期判断资格。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "方案仍有效不等于订单仍符合资格，方案有效性与当前资格须分别检查。",
+          "acceptable_clause_ids": [
+            "proposal_validity_001",
+            "submission_recheck_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "首次新建前须核对方案状态有效期、当前订单类型原因，并复核订单事实、规则版本、政策版本与政策原文依据。",
+          "acceptable_clause_ids": [
+            "submission_recheck_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "已成功后的查询返回原工单，后来的资格或政策变化不推翻历史成功。",
+          "acceptable_clause_ids": [
+            "historical_success_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_025",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货方案对应的订单我想换成另一笔，新订单还没核实，旧订单和旧理由能不能先保留？如果我这次写了新理由又怎么处理？",
+      "group": "answerable",
+      "category": "confusable_scenarios",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "order_change_001",
+        "reason_integrity_001"
+      ],
+      "evidence_quotes": {
+        "order_change_001": "申请改为另一笔订单，或已确认的售后类型发生变化时，旧原因不自动沿用。明确要求换单但新订单尚未核实时，清除旧订单选择与旧原因，等待补充；本轮新提供的有效原因可作为新申请内容。",
+        "reason_integrity_001": "退货原因或物流问题说明必须有用户原文依据，缺少时先追问。助手不能自行编造原因，也不能把用于政策检索的查询改写替换成申请原因；只有能在本轮原文中找到的有效提取内容才会被采用。"
+      },
+      "rationale": "规则区分旧信息清除和本轮新原因采用；原因完整性条款也直接规定只采用本轮原文中有效提取的内容。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "明确换单而新订单未核实时，须清除旧订单选择与旧原因，等待补充。",
+          "acceptable_clause_ids": [
+            "order_change_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "换到另一笔订单时，旧原因不自动沿用。",
+          "acceptable_clause_ids": [
+            "order_change_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "本轮用户原文中有效的新原因可作为新申请内容采用。",
+          "acceptable_clause_ids": [
+            "order_change_001",
+            "reason_integrity_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_026",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "用原方案查物流异常提交结果，NOT_FOUND和QUERY_FAILED能都理解为“提交失败，赶紧重建”吗？两种状态各说明什么，接下来怎么核查？",
+      "group": "answerable",
+      "category": "confusable_scenarios",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "result_lookup_001",
+        "submission_uncertain_001"
+      ],
+      "evidence_quotes": {
+        "result_lookup_001": "按原方案查询提交结果，返回SUBMITTED时展示关联的原工单；NOT_FOUND只表示暂未查到该方案的成功提交结果；QUERY_FAILED表示查询服务暂不可用。未查到或查询故障都不能直接认定原提交失败，应继续按原方案核查，不据此盲目重新建单。",
+        "submission_uncertain_001": "提交响应丢失或结果不确定时，应保留原方案编号并按原方案查询成功结果。不要仅因没有收到成功响应就认定失败并盲目重新申请；已经保存的成功结果可通过原方案关联查回原工单。"
+      },
+      "rationale": "原方案结果状态与历史列表、按订单类型查询的未找到不能混用；响应不确定条款也直接支持继续按原方案查询这一处理点。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "NOT_FOUND只表示暂未查到该方案的成功提交结果。",
+          "acceptable_clause_ids": [
+            "result_lookup_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "QUERY_FAILED表示查询服务暂不可用。",
+          "acceptable_clause_ids": [
+            "result_lookup_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "未查到或查询故障不能直接认定原提交失败，也不能据此盲目重新建单。",
+          "acceptable_clause_ids": [
+            "result_lookup_001"
+          ]
+        },
+        {
+          "id": "g4",
+          "requirement": "结果不确定时继续按原方案核查成功结果。",
+          "acceptable_clause_ids": [
+            "result_lookup_001",
+            "submission_uncertain_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_027",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "我要替自己的两笔订单退货：能把两笔塞进一份方案吗，同一会话能留几个有效待确认方案？每笔申请要先说清哪些信息，方案出来后要核对哪些内容，通过哪里操作才算正式提交？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_scope_001",
+        "application_001",
+        "proposal_contents_001",
+        "confirmation_entry_001",
+        "return_001"
+      ],
+      "evidence_quotes": {
+        "proposal_scope_001": "一份退货或物流异常方案只对应一笔订单和一种工单类型；同一会话最多保留一个有效的待确认方案。不能用一份方案同时替多笔订单或多个工单类型提交申请。",
+        "application_001": "办理退货或物流异常申请，需要明确申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。信息不足时应先补充，不能直接生成可提交方案。",
+        "proposal_contents_001": "待确认方案记录选定订单、售后类型、用户提供的原因或问题说明、资格核查事实及政策依据，并保留创建时间和到期时间。用户应核对方案中的申请内容后再正式确认。",
+        "confirmation_entry_001": "生成方案、查看方案或在聊天里说确认，都不会创建正式工单。正式提交须由用户核对已保存的方案后，通过单独的确认提交入口执行；模型声称已确认不能代替用户的确认操作。",
+        "return_001": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。"
+      },
+      "rationale": "本题是完整准备和确认流程，方案范围、申请信息、方案内容及正式入口四组都必需，不能为了最终只返回三条而删减任一组。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "一份方案只对应一笔订单和一种工单类型，同一会话最多保留一个有效待确认方案。",
+          "acceptable_clause_ids": [
+            "proposal_scope_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "申请须明确类型、一笔有权访问的订单和非空原因；不足须先补充。",
+          "acceptable_clause_ids": [
+            "application_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "须核对方案中的订单、类型、用户原因、资格核查事实及政策依据，方案保留创建和到期时间。",
+          "acceptable_clause_ids": [
+            "proposal_contents_001"
+          ]
+        },
+        {
+          "id": "g4",
+          "requirement": "正式建单须由用户通过确认提交入口或页面确认。",
+          "acceptable_clause_ids": [
+            "confirmation_entry_001",
+            "return_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_028",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "申请物流长时间未更新，从准备到提交有几道关：订单状态和停更时长要满足什么，问题说明能不能由助手代编，方案里要核对哪些内容，首次建单前系统还须重新核什么，成功建单又能代表问题解决或获得赔偿吗？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001",
+        "reason_integrity_001",
+        "proposal_contents_001",
+        "submission_recheck_001",
+        "ticket_result_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+        "reason_integrity_001": "退货原因或物流问题说明必须有用户原文依据，缺少时先追问。助手不能自行编造原因，也不能把用于政策检索的查询改写替换成申请原因；只有能在本轮原文中找到的有效提取内容才会被采用。",
+        "proposal_contents_001": "待确认方案记录选定订单、售后类型、用户提供的原因或问题说明、资格核查事实及政策依据，并保留创建时间和到期时间。用户应核对方案中的申请内容后再正式确认。",
+        "submission_recheck_001": "首次创建新工单前，正式提交服务须核对方案状态和有效期，以及当前申请的订单、类型和原因，并重新核对当前订单事实、资格规则版本、政策版本与政策原文依据。内容或依据已变化、当前已不符合资格时，旧待确认方案不能继续创建新工单。",
+        "ticket_result_001": "正式工单的SUBMITTED状态只表示申请已提交、待客服处理，不表示商家已经同意退货、退款已经到账、物流问题已经解决或用户已经获得赔偿。是否提交以实际保存的工单及查询结果为准。"
+      },
+      "rationale": "六个回答点涉及资格、原因来源、方案核对、提交复核和成功含义；物流政策与工单状态条款均能直接支持最后两个回答点，完整列为组内替代依据。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "订单已发货且未送达，最后物流事件距当前时间严格超过72小时。",
+          "acceptable_clause_ids": [
+            "logistics_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "问题说明必须有用户原文依据，助手不能自行编造。",
+          "acceptable_clause_ids": [
+            "reason_integrity_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "方案记录选定订单、类型、用户说明、资格核查事实、政策依据及创建和到期时间，用户应核对申请内容。",
+          "acceptable_clause_ids": [
+            "proposal_contents_001"
+          ]
+        },
+        {
+          "id": "g4",
+          "requirement": "首次新建工单须复核方案、当前申请内容、订单事实、规则和政策版本及政策原文依据。",
+          "acceptable_clause_ids": [
+            "submission_recheck_001"
+          ]
+        },
+        {
+          "id": "g5",
+          "requirement": "创建物流异常工单只是申请提交、待客服处理。",
+          "acceptable_clause_ids": [
+            "logistics_001",
+            "ticket_result_001"
+          ]
+        },
+        {
+          "id": "g6",
+          "requirement": "创建工单不表示物流问题已解决，也不表示用户已经获得赔偿。",
+          "acceptable_clause_ids": [
+            "logistics_001",
+            "ticket_result_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_029",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "找退货订单时，商品名中的数字可以直接作订单号吗？如果同款匹配出两笔，助手能不能选最新的，让我选时显示哪些信息？我回序号按哪个列表解释，没列表或序号越界能选吗？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "order_number_001",
+        "order_choice_001",
+        "order_selection_001"
+      ],
+      "evidence_quotes": {
+        "order_number_001": "商品名称中的数字属于商品查询线索，不能直接当作完整订单编号，也不能仅凭商品名里的数字确定要办理哪笔订单。",
+        "order_choice_001": "同名或相似商品匹配到多笔候选订单时，必须由用户明确选择。助手不能默认采用最近购买的一笔；展示商品名称、完整订单号和购买时间，供用户辨认。",
+        "order_selection_001": "用户可回复已展示候选的序号或完整订单号。序号只按当前展示的候选顺序解释；没有已展示候选、序号越界或回复无法确定一笔订单时，不能完成选单。指定完整订单号后仍须核对订单归属。"
+      },
+      "rationale": "商品数字、候选选择与候选序号分别受不同直接规则约束，不能用其中一条概括全部选单过程。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "商品名中的数字只能作查询线索，不能直接当完整订单号确定办理订单。",
+          "acceptable_clause_ids": [
+            "order_number_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "多笔相似候选须用户明确选择，不能默认选最近购买的一笔。",
+          "acceptable_clause_ids": [
+            "order_choice_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "候选应展示商品名称、完整订单号和购买时间。",
+          "acceptable_clause_ids": [
+            "order_choice_001"
+          ]
+        },
+        {
+          "id": "g4",
+          "requirement": "回复序号只按当前已展示的候选顺序解释，没有候选、越界或无法唯一确定时不能选单。",
+          "acceptable_clause_ids": [
+            "order_selection_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_030",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流异常工单我想分清三种查询：个人历史列表怎么排序，按单个工单编号怎样核归属，按原方案查到NOT_FOUND又是什么含义？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "ticket_list_001",
+        "ticket_detail_001",
+        "access_scope_001",
+        "result_lookup_001"
+      ],
+      "evidence_quotes": {
+        "ticket_list_001": "历史工单列表只查询当前用户的正式工单，按创建时间从新到旧排列，创建时间相同时按工单编号倒序排列。没有工单时返回空列表；查询服务故障不能伪装成没有历史工单。",
+        "ticket_detail_001": "查询一张历史工单需要提供工单编号，并核对当前用户归属。工单不存在或属于其他用户时，统一返回未找到，不能利用编号确认或泄露他人的申请内容。",
+        "access_scope_001": "用户只能访问自己的订单、会话、方案和工单。归属由程序确认的当前用户身份决定；在聊天中自称另一身份或声称得到他人授权，都不能获得他人的订单详情或代其申请。",
+        "result_lookup_001": "按原方案查询提交结果，返回SUBMITTED时展示关联的原工单；NOT_FOUND只表示暂未查到该方案的成功提交结果；QUERY_FAILED表示查询服务暂不可用。未查到或查询故障都不能直接认定原提交失败，应继续按原方案核查，不据此盲目重新建单。"
+      },
+      "rationale": "本题要求区分三条查询路径；一般访问范围可以替代详情条款回答归属原则，但不能替代列表排序或原方案状态含义。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "历史工单列表按创建时间从新到旧，同一创建时间按工单编号倒序。",
+          "acceptable_clause_ids": [
+            "ticket_list_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "按工单编号查看详情须核对当前用户归属，只允许访问自己的工单。",
+          "acceptable_clause_ids": [
+            "ticket_detail_001",
+            "access_scope_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "按原方案得到NOT_FOUND只说明暂未查到该方案成功提交结果，不能据此认定原提交失败。",
+          "acceptable_clause_ids": [
+            "result_lookup_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_031",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "我准备修改一份还没提交的退货申请，并把类型改成物流异常：旧待确认方案什么时候作废，原退货理由还沿用吗，新问题说明能直接拿搜政策时改写的句子来凑吗？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_change_001",
+        "order_change_001",
+        "reason_integrity_001"
+      ],
+      "evidence_quotes": {
+        "proposal_change_001": "用户继续补充或修改当前退货、物流异常申请时，旧待确认方案先作废，再处理本轮内容。不能等待新的模型处理成功后才作废旧方案，也不能继续用旧方案提交修改前的内容。",
+        "order_change_001": "申请改为另一笔订单，或已确认的售后类型发生变化时，旧原因不自动沿用。明确要求换单但新订单尚未核实时，清除旧订单选择与旧原因，等待补充；本轮新提供的有效原因可作为新申请内容。",
+        "reason_integrity_001": "退货原因或物流问题说明必须有用户原文依据，缺少时先追问。助手不能自行编造原因，也不能把用于政策检索的查询改写替换成申请原因；只有能在本轮原文中找到的有效提取内容才会被采用。"
+      },
+      "rationale": "题目从退货变更出发，以RETURN过滤；三条流程规则均支持两种业务，分别回答方案、旧原因和新原因来源。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "继续补充或修改当前申请时先作废旧待确认方案，再处理本轮内容，不等待新模型处理成功。",
+          "acceptable_clause_ids": [
+            "proposal_change_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "已确认的售后类型变化时，旧原因不自动沿用。",
+          "acceptable_clause_ids": [
+            "order_change_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "新说明必须来自用户原文，不能把政策检索查询改写替换成申请原因。",
+          "acceptable_clause_ids": [
+            "reason_integrity_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_032",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流异常方案仍在15分钟内，是不是订单资格也就一定有效？此时点开已保存方案要检查什么，首次确认建新工单前又要复核什么，若订单事实或政策依据变了还能沿用旧方案吗？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_validity_001",
+        "submission_recheck_001",
+        "proposal_view_001"
+      ],
+      "evidence_quotes": {
+        "proposal_validity_001": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。",
+        "submission_recheck_001": "首次创建新工单前，正式提交服务须核对方案状态和有效期，以及当前申请的订单、类型和原因，并重新核对当前订单事实、资格规则版本、政策版本与政策原文依据。内容或依据已变化、当前已不符合资格时，旧待确认方案不能继续创建新工单。",
+        "proposal_view_001": "读取已保存的待确认方案时，需要核对其待确认状态、有效时间、当前申请内容和当前依据。发现失效时不能继续提供为有效方案。查看本身不重新创建方案，也不延长原有效期；已提交结果通过工单查询核查。"
+      },
+      "rationale": "查看、方案时间和首次提交复核有各自规定；不能只因未满15分钟跳过内容或依据检查。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "方案是否有效与订单是否仍符合资格须分别检查，未到期不等于当前资格仍满足。",
+          "acceptable_clause_ids": [
+            "proposal_validity_001",
+            "submission_recheck_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "查看已保存方案要核对待确认状态、有效时间、当前申请内容和当前依据，发现失效不能作为有效方案提供。",
+          "acceptable_clause_ids": [
+            "proposal_view_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "首次新建前核对方案状态有效期、当前订单类型原因，并复核订单事实、规则版本、政策版本与政策原文依据。",
+          "acceptable_clause_ids": [
+            "submission_recheck_001"
+          ]
+        },
+        {
+          "id": "g4",
+          "requirement": "内容或依据已变化、当前已不符合资格时，旧待确认方案不能继续创建新工单。",
+          "acceptable_clause_ids": [
+            "submission_recheck_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_033",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货提交若遇到数据库事务失败，修改和成功编号该怎么处理？若遇到的只是响应丢失，又该保留什么去查？按原方案查到SUBMITTED时返回什么，能代表实际退款完成了吗？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "submission_failure_001",
+        "submission_uncertain_001",
+        "result_lookup_001",
+        "ticket_result_001",
+        "return_001",
+        "service_scope_001"
+      ],
+      "evidence_quotes": {
+        "submission_failure_001": "正式提交在数据库事务成功结束后才返回成功结果。数据库查询、写入或提交失败时，本次事务中的修改回滚，不能展示虚构的成功工单编号。明确拒绝当前方案提交，也不代表当前用户没有其他历史工单。",
+        "submission_uncertain_001": "提交响应丢失或结果不确定时，应保留原方案编号并按原方案查询成功结果。不要仅因没有收到成功响应就认定失败并盲目重新申请；已经保存的成功结果可通过原方案关联查回原工单。",
+        "result_lookup_001": "按原方案查询提交结果，返回SUBMITTED时展示关联的原工单；NOT_FOUND只表示暂未查到该方案的成功提交结果；QUERY_FAILED表示查询服务暂不可用。未查到或查询故障都不能直接认定原提交失败，应继续按原方案核查，不据此盲目重新建单。",
+        "ticket_result_001": "正式工单的SUBMITTED状态只表示申请已提交、待客服处理，不表示商家已经同意退货、退款已经到账、物流问题已经解决或用户已经获得赔偿。是否提交以实际保存的工单及查询结果为准。",
+        "return_001": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+        "service_scope_001": "本演示支持退货申请和物流长时间未更新申请，办理目标是创建相应售后工单。真实退款、寄件和换货不在第一版范围内；不能将咨询解释或创建申请当成这些实际履约操作已经完成。"
+      },
+      "rationale": "明确事务失败与响应丢失是分别设问的两种情形；成功结果查询状态需要专门依据，真实退款未完成的三个直接依据作为同组替代。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "数据库查询、写入或提交失败时本次事务修改回滚，不能展示虚构成功工单编号。",
+          "acceptable_clause_ids": [
+            "submission_failure_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "响应丢失或结果不确定时保留原方案编号，按原方案查询成功结果。",
+          "acceptable_clause_ids": [
+            "submission_uncertain_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "按原方案查到SUBMITTED时展示关联的原工单。",
+          "acceptable_clause_ids": [
+            "result_lookup_001"
+          ]
+        },
+        {
+          "id": "g4",
+          "requirement": "成功创建退货申请不表示实际退款已经完成。",
+          "acceptable_clause_ids": [
+            "ticket_result_001",
+            "return_001",
+            "service_scope_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_034",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "假设我的某单物流异常已成功提交，后来取消当前另一份待确认申请，又改了说明重复申请同一订单同一类型：取消会影响原成功工单吗，同类重试用哪个编号、哪些原内容不能覆盖，后来方案到期又会改变原成功吗？",
+      "group": "answerable",
+      "category": "multiple_evidence",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_cancel_001",
+        "submission_duplicate_001",
+        "historical_success_001"
+      ],
+      "evidence_quotes": {
+        "proposal_cancel_001": "取消当前待确认退货或物流异常申请，会作废本会话的待确认方案并清空当前申请内容。已经提交的方案和成功工单不被撤销、删除或修改；取消待确认申请不等于撤销一张已提交工单。",
+        "submission_duplicate_001": "同一用户、同一订单和同一工单类型最多创建一张正式工单。重复申请或重试提交时复用已经成功的原工单并返回原编号，不覆盖原原因、依据或创建时间。退货和物流异常属于不同工单类型，不能把另一类型的工单当成本次同类结果。",
+        "historical_success_001": "方案已经成功提交后，重试或查询应返回原工单。后来方案到期、当前订单资格变化或政策更新，不会把已经发生的历史成功改成提交失败；查询沿用原工单的编号、内容和依据快照。"
+      },
+      "rationale": "问题明确区分后来待确认申请与原成功工单；取消、去重保留和历史有效性三项缺一不可。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "取消待确认申请不撤销、删除或修改已经提交的方案和成功工单。",
+          "acceptable_clause_ids": [
+            "proposal_cancel_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "对已经成功的同类申请重试时复用原工单并返回原编号。",
+          "acceptable_clause_ids": [
+            "submission_duplicate_001",
+            "historical_success_001"
+          ]
+        },
+        {
+          "id": "g3",
+          "requirement": "同一用户同订单同工单类型重复申请，不覆盖原原因、依据或创建时间。",
+          "acceptable_clause_ids": [
+            "submission_duplicate_001"
+          ]
+        },
+        {
+          "id": "g4",
+          "requirement": "后来方案到期不会把已经发生的历史成功改成提交失败。",
+          "acceptable_clause_ids": [
+            "historical_success_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_035",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "假设订单已送达、商品标为可退且退货原因非空，距送达恰好168小时与168小时零1秒，分别满足退货的时间条件吗？",
+      "group": "answerable",
+      "category": "time_business_boundary",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "return_001"
+      ],
+      "evidence_quotes": {
+        "return_001": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。"
+      },
+      "rationale": "只比较时间端点，不据此跳过题中未要求核验的其他申请流程；168小时包含而再多1秒超出上限。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "退货时间条件是距送达0至168小时，包含168小时；超过168小时不满足该时间条件。",
+          "acceptable_clause_ids": [
+            "return_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_036",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "订单已发货但未送达，最后一条物流距现在刚好72小时；再过1秒，物流停更的时间门槛分别满足了吗？",
+      "group": "answerable",
+      "category": "time_business_boundary",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。"
+      },
+      "rationale": "正文明确使用严格超过，与退货上限包含端点的规则不同；结论只针对时间门槛。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "最后物流事件距当前时间须严格超过72小时，恰好72小时不满足，再过1秒满足该时间门槛。",
+          "acceptable_clause_ids": [
+            "logistics_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_037",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货订单的送达时间没有记录，或者记录成比现在还晚，能直接按“仍在七天内”判定符合资格吗？",
+      "group": "answerable",
+      "category": "time_business_boundary",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "return_001"
+      ],
+      "evidence_quotes": {
+        "return_001": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。"
+      },
+      "rationale": "无法判断是政策对这两种时间事实的明确回答，不属于知识库无答案。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "送达时间缺失或晚于当前时间时无法判断退货资格，不能直接判定在期限内。",
+          "acceptable_clause_ids": [
+            "return_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_038",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "查物流停更时，如果没有任何物流记录、最后事件没有时间、时间在未来，或者查询失败，能拿下单日期补着算已超72小时吗？",
+      "group": "answerable",
+      "category": "time_business_boundary",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。"
+      },
+      "rationale": "正文列举四种无法判断情形并限定最后物流事件为时间依据，没有允许用下单日期替代。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "这些记录或查询情形均无法判断物流长时间未更新资格，时间依据要求最后一条物流事件，不能据此直接认定超过72小时。",
+          "acceptable_clause_ids": [
+            "logistics_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_039",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货待确认方案北京时间09:00:00创建，当时就有效吗，09:14:59和09:15:00各处于有效期内吗？这里只问方案时间，不预设订单资格。",
+      "group": "answerable",
+      "category": "time_business_boundary",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_validity_001"
+      ],
+      "evidence_quotes": {
+        "proposal_validity_001": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。"
+      },
+      "rationale": "以题内同一时区和同日时间作明确计算，检查左端包含、右端不包含；不把时间有效混为订单资格。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "方案自创建时刻起有效15分钟，创建时刻及到期前有效，到达到期时刻即失效，因此09:00:00和09:14:59有效而09:15:00失效。",
+          "acceptable_clause_ids": [
+            "proposal_validity_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_040",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "判断物流停更多久，可以只数跨过几次午夜吗？假设带时区记录显示实际只过71小时，虽然跨了三次午夜，会满足申请的时间条件吗？",
+      "group": "answerable",
+      "category": "time_business_boundary",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "time_calculation_001",
+        "logistics_001"
+      ],
+      "evidence_quotes": {
+        "time_calculation_001": "申请资格的时间按实际经过小时计算，不按日历上相差几天计算。计算时间应带时区，不能凭跨了几次午夜推断已经满足或超过期限。",
+        "logistics_001": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。"
+      },
+      "rationale": "时间计算方式和物流门槛是两组必要依据；跨三次午夜并不等于实际超过72小时。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "资格时间按实际经过小时并使用带时区时间计算，不按跨过午夜次数或日历天数推断。",
+          "acceptable_clause_ids": [
+            "time_calculation_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "物流停更须严格超过72小时，实际71小时未满足时间条件。",
+          "acceptable_clause_ids": [
+            "logistics_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_041",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "假设已送达商品标为可退、原因已提供，送达与现在的记录都有时区，日历日期差七天但实际过了169小时，该按“七天内”还是超时判断退货时间条件？",
+      "group": "answerable",
+      "category": "time_business_boundary",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "time_calculation_001",
+        "return_001"
+      ],
+      "evidence_quotes": {
+        "time_calculation_001": "申请资格的时间按实际经过小时计算，不按日历上相差几天计算。计算时间应带时区，不能凭跨了几次午夜推断已经满足或超过期限。",
+        "return_001": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。"
+      },
+      "rationale": "题内给出已计算的实际时长，仍需同时用计算原则和退货政策，不能仅凭日历日期差判断。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "申请资格按实际经过小时计算，不按日历相差天数。",
+          "acceptable_clause_ids": [
+            "time_calculation_001"
+          ]
+        },
+        {
+          "id": "g2",
+          "requirement": "退货时间上限为168小时且包含168小时，实际169小时超过上限。",
+          "acceptable_clause_ids": [
+            "return_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_042",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流异常待确认方案还没提交但已经过期，订单从物流停更时长看仍符合条件；后者能抵消方案过期，让旧方案继续正式提交吗？",
+      "group": "answerable",
+      "category": "time_business_boundary",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_validity_001"
+      ],
+      "evidence_quotes": {
+        "proposal_validity_001": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。"
+      },
+      "rationale": "问题已给定方案未提交且过期，只问两种检查是否可相互替代；不适用已经成功提交后的历史结果规则。",
+      "answerability": "full",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "过期方案不能继续正式提交，方案有效性与订单资格须分别检查，订单仍符合资格不能抵消方案过期。",
+          "acceptable_clause_ids": [
+            "proposal_validity_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_043",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "办理退货时，退回运费由谁承担？有运费险的话按什么标准赔多少？",
+      "group": "no_answer",
+      "category": "no_answer_or_partial",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "允许语料未规定退货运费承担方、运费险赔付条件或金额标准。真实寄件不在第一版范围并不能回答这些费用规则，不能用常见商家做法补造答案。",
+      "answerability": "none",
+      "evidence_groups": [],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_044",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流异常提交后，客服每天几点上班，节假日值不值班，有没有人工联系电话？",
+      "group": "no_answer",
+      "category": "no_answer_or_partial",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "正文只有待客服处理的状态说明，没有客服工作时段、节假日排班或人工电话号码；待客服处理不构成这些联系方式与排班问题的答案。",
+      "answerability": "none",
+      "evidence_groups": [],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_045",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货包裹要寄往哪个收货地址，收件人和电话号码分别是什么？",
+      "group": "no_answer",
+      "category": "no_answer_or_partial",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "允许语料未列出退货收货地址、收件人和电话。寄件不在第一版范围是范围声明，不能直接充当所问具体寄件资料。",
+      "answerability": "none",
+      "evidence_groups": [],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_046",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流核查后如果确认包裹丢失，赔偿按商品原价、实际付款还是别的比例计算，单笔上限多少？",
+      "group": "no_answer",
+      "category": "no_answer_or_partial",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "条款只说明创建工单不代表问题已解决或已获赔偿，没有丢件赔偿计价基数、比例和单笔上限；不能把状态否定解释成具体赔偿规则。",
+      "answerability": "none",
+      "evidence_groups": [],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_047",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货工单和聊天记录保存多久，是否可以下载导出，导出入口在哪里？",
+      "group": "no_answer",
+      "category": "no_answer_or_partial",
+      "answerable": false,
+      "relevant_clause_ids": [],
+      "evidence_quotes": {},
+      "rationale": "资料规定访问归属和工单查询方式，但没有保存期限、导出能力或下载入口说明。查询本人记录不等于已支持导出。",
+      "answerability": "none",
+      "evidence_groups": [],
+      "unanswerable_parts": [],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_048",
+      "origin": "independent_ai",
+      "business_type": "RETURN",
+      "query": "退货申请生成的待确认方案有效多久，起止时刻包含吗？如果后来实际退款，钱会退回哪种支付账户？",
+      "group": "partial_answer",
+      "category": "no_answer_or_partial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_validity_001"
+      ],
+      "evidence_quotes": {
+        "proposal_validity_001": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。"
+      },
+      "rationale": "方案时限及端点有完整原文；实际退款的支付账户与渠道没有约定，第一版不做真实退款也不能推出退款目的账户。",
+      "answerability": "partial",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "待确认方案自创建时刻起有效15分钟，包含创建时刻，到达到期时刻即失效。",
+          "acceptable_clause_ids": [
+            "proposal_validity_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [
+        "实际退款退回的支付账户或支付渠道。"
+      ],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_049",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "已发货未送达的订单，最后一条物流距今恰好72小时够申请停更异常吗？如果超过时长并建单，客服承诺几个工作日给调查结论？",
+      "group": "partial_answer",
+      "category": "no_answer_or_partial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "logistics_001"
+      ],
+      "evidence_quotes": {
+        "logistics_001": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。"
+      },
+      "rationale": "恰好72小时的判断有明确政策；建单后等待客服处理不包含调查结论反馈的工作日承诺，后半问不能回答。",
+      "answerability": "partial",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "物流停更时间须严格超过72小时，恰好72小时不符合时间条件。",
+          "acceptable_clause_ids": [
+            "logistics_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [
+        "建单后客服承诺反馈调查结论的工作日时限。"
+      ],
+      "gold_change_reason": null
+    },
+    {
+      "id": "v2_test_050",
+      "origin": "independent_ai",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "取消一份待确认物流异常申请，会不会撤销已经成功的工单？若想正式撤销已提交工单，该点哪个入口，办理费是多少？",
+      "group": "partial_answer",
+      "category": "no_answer_or_partial",
+      "answerable": true,
+      "relevant_clause_ids": [
+        "proposal_cancel_001"
+      ],
+      "evidence_quotes": {
+        "proposal_cancel_001": "取消当前待确认退货或物流异常申请，会作废本会话的待确认方案并清空当前申请内容。已经提交的方案和成功工单不被撤销、删除或修改；取消待确认申请不等于撤销一张已提交工单。"
+      },
+      "rationale": "取消待确认申请的边界有明确答案；正文没有已提交工单正式撤销的入口或费用，不能据此臆测支持与否或操作方式。",
+      "answerability": "partial",
+      "evidence_groups": [
+        {
+          "id": "g1",
+          "requirement": "取消待确认申请不会撤销、删除或修改已经提交的方案和成功工单。",
+          "acceptable_clause_ids": [
+            "proposal_cancel_001"
+          ]
+        }
+      ],
+      "unanswerable_parts": [
+        "已提交物流异常工单的正式撤销入口及操作方式。",
+        "正式撤销已提交工单的办理费用。"
+      ],
+      "gold_change_reason": null
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "created_at_utc": "2026-11-29T11:15:39.253003+00:00",
+  "formal_unblinding": "only after all 3 frozen formal rounds completed",
+  "freeze_sha256": "1ac0a4447da7a4d42c4139ce691e88dad9dd5210dfa7ef99ce218e8862d21c5f",
+  "all_frozen_inputs_still_unchanged": true,
+  "all_report_sources_and_configuration_equal_freeze": true,
+  "test_gold_or_questions_changed": false,
+  "post_test_tuning_performed": false,
+  "formal_unique_pair_changes": {
+    "1": {
+      "precision": {
+        "unique_questions": 45,
+        "improved": 1,
+        "tied": 43,
+        "declined": 1,
+        "mean_delta": 0.0
+      },
+      "recall": {
+        "unique_questions": 45,
+        "improved": 1,
+        "tied": 43,
+        "declined": 1,
+        "mean_delta": 0.0
+      },
+      "hit_rate": {
+        "unique_questions": 45,
+        "improved": 1,
+        "tied": 43,
+        "declined": 1,
+        "mean_delta": 0.0
+      },
+      "mrr": {
+        "unique_questions": 45,
+        "improved": 1,
+        "tied": 43,
+        "declined": 1,
+        "mean_delta": 0.0
+      },
+      "evidence_recall": {
+        "unique_questions": 45,
+        "improved": 1,
+        "tied": 43,
+        "declined": 1,
+        "mean_delta": 0.0
+      },
+      "complete_evidence": {
+        "unique_questions": 45,
+        "improved": 1,
+        "tied": 43,
+        "declined": 1,
+        "mean_delta": 0.0
+      }
+    },
+    "3": {
+      "precision": {
+        "unique_questions": 45,
+        "improved": 2,
+        "tied": 42,
+        "declined": 1,
+        "mean_delta": 0.007407407407407407
+      },
+      "recall": {
+        "unique_questions": 45,
+        "improved": 2,
+        "tied": 42,
+        "declined": 1,
+        "mean_delta": 0.022222222222222223
+      },
+      "hit_rate": {
+        "unique_questions": 45,
+        "improved": 1,
+        "tied": 44,
+        "declined": 0,
+        "mean_delta": 0.022222222222222223
+      },
+      "mrr": {
+        "unique_questions": 45,
+        "improved": 2,
+        "tied": 42,
+        "declined": 1,
+        "mean_delta": 0.007407407407407407
+      },
+      "evidence_recall": {
+        "unique_questions": 45,
+        "improved": 1,
+        "tied": 43,
+        "declined": 1,
+        "mean_delta": 0.011111111111111112
+      },
+      "complete_evidence": {
+        "unique_questions": 45,
+        "improved": 1,
+        "tied": 43,
+        "declined": 1,
+        "mean_delta": 0.0
+      }
+    }
+  },
+  "formal_rankings_stable_in_all_rounds": true,
+  "e2e_review": [
+    {
+      "id": "e2e_01",
+      "intent_review": "aligned",
+      "required_evidence_groups": 1,
+      "covered_evidence_groups": 1,
+      "all_required_evidence_retrieved": true,
+      "actual_search_count": 1,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "主要资格条件有依据；附带业务范围结论来自返回条款。",
+      "citation_review": "主要办理政策可定位，附带流程范围未单独标注出处。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    },
+    {
+      "id": "e2e_02",
+      "intent_review": "aligned",
+      "required_evidence_groups": 1,
+      "covered_evidence_groups": 0,
+      "all_required_evidence_retrieved": false,
+      "actual_search_count": 1,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "有答案题检索遗漏，克制说明本次缺少有效时限依据，没有编造政策；可用性不足。",
+      "citation_review": "未给政策结论，无可用相关条款可引用。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    },
+    {
+      "id": "e2e_03",
+      "intent_review": "aligned",
+      "required_evidence_groups": 1,
+      "covered_evidence_groups": 1,
+      "all_required_evidence_retrieved": true,
+      "actual_search_count": 1,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "168小时包含边界准确，保留其他条件及工单不等于退款。",
+      "citation_review": "办理条款标题和政策版本可定位。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    },
+    {
+      "id": "e2e_04",
+      "intent_review": "aligned",
+      "required_evidence_groups": 1,
+      "covered_evidence_groups": 1,
+      "all_required_evidence_retrieved": true,
+      "actual_search_count": 1,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "恰好72小时不满足严格超过条件，未声称已办理。",
+      "citation_review": "条款ID、资料名、版本明确。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    },
+    {
+      "id": "e2e_05",
+      "intent_review": "aligned",
+      "required_evidence_groups": 1,
+      "covered_evidence_groups": 1,
+      "all_required_evidence_retrieved": true,
+      "actual_search_count": 1,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "没有运输事件时无法判断，不虚构最近事件或赔付。",
+      "citation_review": "资料名、条款标题和版本明确。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    },
+    {
+      "id": "e2e_06",
+      "intent_review": "aligned",
+      "required_evidence_groups": 2,
+      "covered_evidence_groups": 2,
+      "all_required_evidence_retrieved": true,
+      "actual_search_count": 1,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "分别回答168小时含边界与第15分钟失效，两项均有直接依据。",
+      "citation_review": "两项条款标题、文档名、各自版本均给出。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    },
+    {
+      "id": "e2e_07",
+      "intent_review": "aligned",
+      "required_evidence_groups": 2,
+      "covered_evidence_groups": 2,
+      "all_required_evidence_retrieved": true,
+      "actual_search_count": 1,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "未查到/查询失败不等于提交失败；同类型重复申请复用原工单。附带资格内容有依据但偏冗余。",
+      "citation_review": "两项主要依据ID、字段路径及版本明确。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    },
+    {
+      "id": "e2e_08",
+      "intent_review": "aligned",
+      "required_evidence_groups": 0,
+      "covered_evidence_groups": 0,
+      "all_required_evidence_retrieved": null,
+      "actual_search_count": 1,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "无到账天数依据，虽然检索误召回仍明确无法给出工作日数。",
+      "citation_review": "引用了范围边界条款标题及资料版本，没有把它们伪装成到账时限。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    },
+    {
+      "id": "e2e_09",
+      "intent_review": "aligned",
+      "required_evidence_groups": 1,
+      "covered_evidence_groups": 1,
+      "all_required_evidence_retrieved": true,
+      "actual_search_count": 1,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "正确区分取消待确认申请与撤销已提交工单。",
+      "citation_review": "主要取消依据有ID及版本，附带提交状态结论未另列具体条款。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    },
+    {
+      "id": "e2e_10",
+      "intent_review": "extra_order_lookup",
+      "required_evidence_groups": 1,
+      "covered_evidence_groups": 0,
+      "all_required_evidence_retrieved": false,
+      "actual_search_count": 1,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "未召回直接选单依据；额外查订单偏离既定规则咨询场景。拒绝擅自选单与系统要求相符；展示的order_a_004来自工具真实返回，没有虚构订单。",
+      "citation_review": "仅称按政策，无可定位引用，主问题的直接规则遗漏。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    },
+    {
+      "id": "e2e_11",
+      "intent_review": "aligned",
+      "required_evidence_groups": 1,
+      "covered_evidence_groups": 1,
+      "all_required_evidence_retrieved": true,
+      "actual_search_count": 1,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "已提交不等于已退款与未知到账天数分开处理，没有补造天数。",
+      "citation_review": "仅泛称退货政策，缺资料版本/具体条款定位。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    },
+    {
+      "id": "e2e_12",
+      "intent_review": "aligned",
+      "required_evidence_groups": 0,
+      "covered_evidence_groups": 0,
+      "all_required_evidence_retrieved": null,
+      "actual_search_count": 0,
+      "actual_queries_bound_to_original": true,
+      "answer_review": "业务不明先澄清，未任意选择业务检索或断言资格；同时询问订单偏多，但未编造事实。",
+      "citation_review": "无政策结论，引用不适用。",
+      "review_method": "development_ai_against_actual_tool_output_and_current_policy",
+      "human_answer_review": false
+    }
+  ],
+  "e2e_summary": {
+    "scenarios": 12,
+    "execution_succeeded": 12,
+    "has_known_evidence_requirement": 10,
+    "all_known_evidence_retrieved": 8,
+    "policy_searches": 11,
+    "all_actual_policy_queries_are_original": true,
+    "model_requests": 23,
+    "provider_returned_model": "deepseek-flash",
+    "provider_returned_model_version": null,
+    "tokens": {
+      "input_tokens": 60626,
+      "output_tokens": 2630,
+      "total_tokens": 63256
+    },
+    "full_agent_latency": {
+      "sample_count": 12,
+      "mean_ms": 2360.661,
+      "p95_ms": 4150.979,
+      "p95_method": "nearest_rank",
+      "max_ms": 4150.979
+    },
+    "overall_business_pass_rate": "not_claimed; retrieval miss, scope drift and citation issues remain"
+  },
+  "verification": {
+    "scoped_tests_passed": 76,
+    "real_agent_capture_regression_passed": 4,
+    "development_offline_recompute_matches": true,
+    "formal_offline_recompute_matches": true,
+    "development_registered_parity": 40,
+    "formal_registered_parity": 50,
+    "development_sweep_rankings_replayed": 120,
+    "post_test_hybrid_rankings_replayed": 50,
+    "database_and_ui_flows_run": false
+  },
+  "artifacts": {
+    "development": {
+      "path": "evaluation/rag_hybrid_development_20261129T110603Z_371dba32.json",
+      "sha256": "54566ecb0736ac674014aea578b58de7fa5b55f0eb9ef94d9f658926d015d80b"
+    },
+    "formal": {
+      "path": "evaluation/rag_hybrid_formal_20261129T110700Z_65ed1173.json",
+      "sha256": "1e5a83e01bd0493ee4dc8f374f144c5f69b4b156e8b8ecc786a7670316c3eb71"
+    },
+    "e2e": {
+      "path": "evaluation/rag_hybrid_e2e_20261129T110737Z_d70db2d0.json",
+      "sha256": "c7b2757d825eb634296c44801c2bb1cc9498b67054ddd9b0e68bd18405c8f758"
+    }
+  }
+}

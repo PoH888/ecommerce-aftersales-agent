@@ -1,0 +1,35 @@
+{
+  "status": "completed_frozen_three_way_evaluation",
+  "completed_at_utc": "2026-11-29T11:15:39.263802+00:00",
+  "protocol": "evaluation/rag_hybrid_protocol_v1.md",
+  "main_script": "scripts/evaluate_hybrid_retrieval.py",
+  "freeze": "evaluation/rag_hybrid_freeze_20261129T110650Z_6bd018bc.json",
+  "review": "evaluation/rag_hybrid_review_20261129.md",
+  "audit": "evaluation/rag_hybrid_audit_20261129.json",
+  "results": {
+    "development": "evaluation/rag_hybrid_development_20261129T110603Z_371dba32.json",
+    "formal": "evaluation/rag_hybrid_formal_20261129T110700Z_65ed1173.json",
+    "e2e": "evaluation/rag_hybrid_e2e_20261129T110737Z_d70db2d0.json"
+  },
+  "independent_test_human_review": "evaluation/holdout/rag_hybrid_human_review_20261129.json",
+  "configuration": {
+    "vector_min_score": 0.55,
+    "recall_top_k": 10,
+    "rrf_k": 60,
+    "final_top_k": 3,
+    "llm_query_rewrite": false
+  },
+  "development_questions": 40,
+  "independent_questions": 50,
+  "formal_runs": 3,
+  "e2e_scenarios": 12,
+  "holdout_now_unblinded": true,
+  "further_tuning_requires_new_holdout": true,
+  "no_commit_or_push": true,
+  "limitations": [
+    "独立集收益小，Hit@1与完整证据覆盖@3未提升",
+    "5道无答案题三路均误召回",
+    "端到端有检索遗漏、额外订单查询和引用问题，不宣称全通过",
+    "无真实数据库提交或页面验收"
+  ]
+}

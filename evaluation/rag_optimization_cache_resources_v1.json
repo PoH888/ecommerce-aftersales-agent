@@ -1,0 +1,68 @@
+{
+  "indexes": [
+    {
+      "business_type": "RETURN",
+      "documents": 31,
+      "main_index_arrays": {
+        "data": {
+          "bytes": 4548,
+          "shape": [
+            1137
+          ],
+          "dtype": "float32"
+        },
+        "indices": {
+          "bytes": 4548,
+          "shape": [
+            1137
+          ],
+          "dtype": "int32"
+        },
+        "indptr": {
+          "bytes": 3400,
+          "shape": [
+            425
+          ],
+          "dtype": "int64"
+        }
+      },
+      "main_index_array_bytes": 12496
+    },
+    {
+      "business_type": "LOGISTICS_EXCEPTION",
+      "documents": 31,
+      "main_index_arrays": {
+        "data": {
+          "bytes": 4600,
+          "shape": [
+            1150
+          ],
+          "dtype": "float32"
+        },
+        "indices": {
+          "bytes": 4600,
+          "shape": [
+            1150
+          ],
+          "dtype": "int32"
+        },
+        "indptr": {
+          "bytes": 3440,
+          "shape": [
+            430
+          ],
+          "dtype": "int64"
+        }
+      },
+      "main_index_array_bytes": 12640
+    }
+  ],
+  "main_index_arrays_total_bytes": 25136,
+  "cache_info": {
+    "hits": 2,
+    "misses": 2,
+    "maxsize": 8,
+    "currsize": 2
+  },
+  "scope_note": "Only BM25 main NumPy/sparse arrays; excludes Python vocabularies, snapshot keys, tokenizer and allocator overhead. Not process RSS."
+}

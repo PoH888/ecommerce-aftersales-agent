@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Literal, Protocol, TypeVar
 
 import bm25s
@@ -11,6 +12,7 @@ POLICY_SEARCH_TOP_K = 3
 BM25_K1 = 1.2
 BM25_B = 0.75
 BM25_METHOD = "lucene"
+BM25_TOKENIZER_VERSION = "jieba-lcut-casefold-isalnum-v1"
 
 
 @dataclass(frozen=True)
@@ -180,6 +182,25 @@ def _tokenize_policy_text(text: str) -> list[str]:
     ]
 
 
+@lru_cache(maxsize=8)
+def _get_bm25_index(
+    snapshot: tuple[tuple[str | int | None, ...], ...],
+    k1: float,
+    b: float,
+    method: str,
+    tokenizer_version: str,
+) -> bm25s.BM25 | None:
+    """按有序候选快照缓存索引；版本及范围变化不能沿用旧快照。"""
+    corpus_tokens = [
+        _tokenize_policy_text(f"{row[0]} {row[1]}") for row in snapshot
+    ]
+    if not any(corpus_tokens):
+        return None
+    retriever = bm25s.BM25(k1=k1, b=b, method=method)
+    retriever.index(corpus_tokens, show_progress=False)
+    return retriever
+
+
 def rank_policy_candidates(
     query: str,
     candidates: list[ChunkT],
@@ -187,7 +208,7 @@ def rank_policy_candidates(
     """按 BM25 相关度返回全部正分条款，同分保留候选顺序。
     1. 用户问题 + 候选政策条款
     2. 查询分词.去除重复词  & 文档分词.保留真实词频
-    3. 构建 BM25 索引
+    3. 按候选快照复用 BM25 索引，首次使用时构建
     4. 按得分降序排序
     5. 过滤得分 ≤ 0 的条款
     6. 返回命中的政策条款
@@ -210,24 +231,21 @@ def rank_policy_candidates(
     if not query_terms:
         return []
 
-    # 文档保留重复词，BM25 需要使用文档中的真实词频。
-    corpus_tokens = [
-        _tokenize_policy_text(f"{chunk.title} {chunk.content}")
-        for chunk in candidates
-    ]
-    if not any(corpus_tokens):
+    # 缓存不保存条款对象，命中后仍用当前快照返回原文和出处。
+    # 保留顺序及元数据，避免内容、版本或业务范围变化后索引错位。
+    snapshot = tuple(
+        (chunk.title, chunk.content, *(
+            getattr(chunk, name, None) for name in (
+                "policy_clause_id", "business_type", "policy_version",
+                "document_type", "document_version", "source_title", "source_location",
+            )
+        )) for chunk in candidates
+    )
+    retriever = _get_bm25_index(
+        snapshot, BM25_K1, BM25_B, BM25_METHOD, BM25_TOKENIZER_VERSION,
+    )
+    if retriever is None:
         return []
-
-    # 创建一个 BM25 检索器对象
-    # k1=1.2 -> 控制词频对相关度得分的影响
-    # b=0.75 -> 控制文档长度对得分的影响
-    # method="lucene" -> 使用 Lucene 版本的 BM25 评分公式
-    retriever = bm25s.BM25(k1=BM25_K1, b=BM25_B, method=BM25_METHOD)
-
-    # 将所有分词后的候选文档传入 BM25 检索器，建立索引，为后续相关度评分做准备
-    # BM25 会利用文档词频、文档长度、词语在整个文档集合中的分布等信息计算和存储检索所需的数据
-    # show_progress=False 表示不显示索引构建的进度条。
-    retriever.index(corpus_tokens, show_progress=False)
 
     # 根据查询词，计算每个候选文档的 BM25 相关度得分
     scores = retriever.get_scores(query_terms)

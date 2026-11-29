@@ -16,12 +16,20 @@ from uuid import uuid4
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-from app.agent.tools import execute_tool
+from app.agent.tools import execute_tool, search_policy
 from app.data.loader import POLICIES_FILE, PROJECT_ROOT, DemoData, load_demo_data
 from app.data.project_rules import PROJECT_RULES_FILE, ProjectRuleFixture, load_project_rules
 from app.services.consultation_search import select_consultation_candidates
 from app.services.policy_search import BM25_B, BM25_K1, BM25_METHOD, POLICY_SEARCH_TOP_K
 from scripts.check_policy_search import POLICY_CASES
+from app.services.hybrid_search import (
+    RetrievalConfig,
+    EMBEDDING_MODEL,
+    EMBEDDING_QUERY_PREFIX,
+    RECALL_TOP_K,
+    RRF_K,
+    VECTOR_MIN_SCORE,
+)
 
 
 CASE_FILE = PROJECT_ROOT / "evaluation" / "rag_dev_cases.json"
@@ -116,9 +124,16 @@ def validate_corpus_evidence(rules: ProjectRuleFixture) -> dict[str, str]:
     return hashes
 
 
-def load_cases(demo_data: DemoData, case_file: Path = CASE_FILE) -> RetrievalCaseSet:
+def load_cases(
+    demo_data: DemoData, case_file: Path = CASE_FILE, *, supplemental: bool = False,
+) -> RetrievalCaseSet:
     """先检查金标、原文证据及语料指纹，再运行任何检索。"""
     case_set = RetrievalCaseSet.model_validate_json(case_file.read_text(encoding="utf-8"))
+    if supplemental and (
+        case_set.split != "development" or case_set.parent_dataset_version is not None
+        or any(case.origin != "new_source_review" for case in case_set.cases)
+    ):
+        raise ValueError("补充开发集必须单独标注，不能继承原题或伪装独立测试。")
     current_protocol = case_set.metric_protocol_version == METRIC_PROTOCOL_VERSION
     if case_set.split == "test" and (
         not current_protocol
@@ -217,7 +232,7 @@ def load_cases(demo_data: DemoData, case_file: Path = CASE_FILE) -> RetrievalCas
             ):
                 raise ValueError(f"原有金标修订缺少原因：{case.id}")
             inherited_ids.add(case.id)
-    if case_set.split == "development" and inherited_ids != set(original_cases):
+    if case_set.split == "development" and not supplemental and inherited_ids != set(original_cases):
         raise ValueError("原有检索用例未完整保留。")
     if case_set.parent_dataset_version is not None:
         parent_path = PROJECT_ROOT / case_set.parent_case_file if case_set.parent_case_file else CASE_FILE
@@ -284,11 +299,13 @@ def score_at_k(
     }
 
 
-def answerable_metrics(records: list[dict[str, Any]]) -> dict[str, Any]:
+def answerable_metrics(
+    records: list[dict[str, Any]], cutoffs: tuple[int, ...] = CUTOFFS,
+) -> dict[str, Any]:
     """按问题等权平均；检索未命中的有答案题仍保留在分母中。"""
     answerable = [record for record in records if record["case"]["answerable"]]
     by_k = {}
-    for k in CUTOFFS:
+    for k in cutoffs:
         scores = [
             score_at_k(
                 record["case"]["relevant_clause_ids"], record["ranked_ids"], k,
@@ -343,7 +360,12 @@ def expected_sources(demo_data: DemoData, rules: ProjectRuleFixture) -> dict:
     return sources
 
 
-async def evaluate(case_set: RetrievalCaseSet, demo_data: DemoData) -> dict[str, Any]:
+async def evaluate(
+    case_set: RetrievalCaseSet, demo_data: DemoData, *,
+    retrieval_method: Literal["bm25", "vector", "hybrid"] | None = None,
+    retrieval_config: RetrievalConfig | None = None,
+    cutoffs: tuple[int, ...] = CUTOFFS,
+) -> dict[str, Any]:
     if case_set.project_rules_sha256 is None or case_set.metric_protocol_version != METRIC_PROTOCOL_VERSION:
         raise ValueError("旧金标/指标口径不能直接评测当前咨询语料，请使用新数据集版本。")
     project_rules = load_project_rules()
@@ -356,12 +378,17 @@ async def evaluate(case_set: RetrievalCaseSet, demo_data: DemoData) -> dict[str,
         # 经过 Agent 使用的注册表入口，不改写查询，也不绕开业务过滤。
         started_clock = perf_counter()
         try:
-            result = await execute_tool(
-                "search_policy",
-                {"business_type": case.business_type, "query": case.query},
-                current_user_id="user_a",
-                demo_data=demo_data,
-            )
+            arguments = {"business_type": case.business_type, "query": case.query}
+            if retrieval_method is None:
+                result = await execute_tool(
+                    "search_policy", arguments, current_user_id="user_a", demo_data=demo_data,
+                )
+            else:
+                # 同一工具函数完成校验、过滤、排序和序列化；模式不是模型可控参数。
+                result = search_policy(
+                    arguments, current_user_id="user_a", demo_data=demo_data,
+                    retrieval_method=retrieval_method, retrieval_config=retrieval_config,
+                )
         except Exception as error:
             # 保留失败样本；只记录异常类型，避免把环境信息写入评测报告。
             result = {"ok": False, "error": {
@@ -375,7 +402,7 @@ async def evaluate(case_set: RetrievalCaseSet, demo_data: DemoData) -> dict[str,
             "EMPTY_SUCCESS" if result["ok"] else result["error"]["code"]
         )
         citations_match = len(ranked_ids) == len(set(ranked_ids))
-        return_scope_matches = len(matches) <= POLICY_SEARCH_TOP_K and (
+        return_scope_matches = len(matches) <= (retrieval_config or RetrievalConfig()).final_top_k and (
             not result["ok"] or (
                 result["data"]["business_type"] == case.business_type
                 and result["data"]["corpus_version"] == project_rules.corpus_version
@@ -396,7 +423,7 @@ async def evaluate(case_set: RetrievalCaseSet, demo_data: DemoData) -> dict[str,
                 str(k): score_at_k(
                     case.relevant_clause_ids, ranked_ids, k,
                     [group.acceptable_clause_ids for group in case.evidence_groups],
-                ) for k in CUTOFFS
+                ) for k in cutoffs
             } if case.answerable else None,
             "status": status,
             "citations_match": citations_match,
@@ -499,6 +526,7 @@ def main() -> int:
         "scripts/check_policy_search.py", "scripts/evaluate_policy_retrieval.py",
         "requirements.txt",
         "evaluation/rag_evaluation_protocol.md",
+        "app/services/hybrid_search.py",
     )
     if case_set.parent_case_file:
         source_files += (case_set.parent_case_file,)
@@ -549,6 +577,24 @@ def main() -> int:
             "本脚本不调用LLM，不能据此声称查询改写收益；部分有答案题只评估有依据的部分。",
         ],
     }
+    retrieval_config = report["run"]["retrieval_config"]
+    retrieval_config["bm25_positive_score_only"] = (
+        retrieval_config.pop("positive_score_only")
+    )
+    retrieval_config.update({
+        "method": "bm25_vector_rrf",
+        "recall_top_k": RECALL_TOP_K,
+        "embedding_model": EMBEDDING_MODEL,
+        "embedding_query_prefix": EMBEDDING_QUERY_PREFIX,
+        "vector_metric": "cosine",
+        "vector_min_score": VECTOR_MIN_SCORE,
+        "rrf_k": RRF_K,
+    })
+    report["run"]["runtime"].update({
+        "fastembed": version("fastembed"),
+        "numpy": version("numpy"),
+        "onnxruntime": version("onnxruntime"),
+    })
     if (
         file_sha256(PROJECT_RULES_FILE) != case_set.project_rules_sha256
         or file_sha256(POLICIES_FILE) != case_set.corpus_sha256

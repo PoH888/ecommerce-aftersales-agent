@@ -1,0 +1,74 @@
+{
+  "kind": "last_rag_optimization_v1",
+  "created_at_utc": "2026-11-29T13:50:08.955615+00:00",
+  "original_development": {
+    "path": "evaluation/rag_dev_cases_v3.json",
+    "sha256": "a175c151de06e73421839e26a627115da56e55bcfe4b682d41f854fadbd1da04",
+    "case_count": 40,
+    "immutable": true
+  },
+  "supplemental_development": {
+    "path": "evaluation/rag_optimization_extra_dev_v1.json",
+    "sha256": "b1effe1eb85e62e20765f90c42624150331017b49a0989f19ccd60d579afcdc7",
+    "case_count": 18,
+    "annotation_status": "assistant_reviewed_pending_user_review",
+    "reported_separately": true
+  },
+  "old_test_role": "regression_only_after_development_selection; no tuning",
+  "parameter_budget": 16,
+  "stages": [
+    {
+      "name": "depth_rrf",
+      "depths": [
+        10,
+        20,
+        null
+      ],
+      "rrf": [
+        5,
+        20
+      ],
+      "max_new": 6
+    },
+    {
+      "name": "weights",
+      "best_configs": 2,
+      "ratios": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "max_new": 4
+    },
+    {
+      "name": "threshold",
+      "best_configs": 2,
+      "thresholds": [
+        0.4,
+        0.5
+      ],
+      "max_new": 4
+    },
+    {
+      "name": "optional_filter",
+      "max_new": 2,
+      "condition": "only if score separation supports reduction without losing normal recall"
+    }
+  ],
+  "selection": "original40 complete@3, evidence_recall@3, recall@3, MRR@3, Hit@1; supplemental separate tie/safety evidence; prefer baseline if no practical benefit",
+  "target_complete": "27/29 is a target, not a hard gate",
+  "reranker_budget": {
+    "conditional": true,
+    "models_max": 1,
+    "configurations_max": 2,
+    "cpu_p95_budget_ms": 100
+  },
+  "timing": "actual search_policy, 3 rotating rounds, warm mean and nearest-rank P95; cold preparation separate",
+  "no_query_rewrite": true,
+  "no_test_or_gold_edits": true
+}

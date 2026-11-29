@@ -1,0 +1,20 @@
+{
+  "created_at_utc": "2026-11-29T13:57:58.367521+00:00",
+  "before_experiment": true,
+  "original_protocol": "evaluation/rag_optimization_protocol_v1.json",
+  "completed_new_configurations": 14,
+  "unused_filter_budget": 2,
+  "reallocated_to": [
+    {
+      "recall_top_k": 20
+    },
+    {
+      "recall_top_k": null
+    }
+  ],
+  "other_parameters": "fixed to selected config from first sweep",
+  "reason": "Development-only diagnostics: required evidence at BM25 rank20 / vector rank5; supplemental required evidence at ranks11/11 and7/12. Global cosine separation failed; avoid harmful filter trials.",
+  "old50_read_or_used": false,
+  "maximum_total_new_configurations": 16,
+  "reranker_decision": "Reject for this round: measured P95 exceeds 100ms and about372MiB extra warm working set. No further reranker settings."
+}

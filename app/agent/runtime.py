@@ -229,9 +229,19 @@ async def _execute_tool_batch(
         # 检查本轮是否还有时间处理下一条请求。时间用尽时结束本轮
         state.check_deadline()
 
+        execution_arguments = call.arguments
+        if (
+            call.name == "search_policy" and user_message.strip()
+            and isinstance(call.arguments.get("query"), str)
+            and call.arguments["query"].strip()
+        ):
+            # 取消查询改写后由程序绑定原文，不能只依赖模型遵守提示词。
+            # 缺失/无效参数仍交由工具拒绝，不用原文掩盖参数错误。
+            execution_arguments = {**call.arguments, "query": user_message}
+
         # 用工具名和排序后的 JSON 参数识别请求。字段顺序变化时仍能匹配
         arguments_key = json.dumps(
-            call.arguments,
+            execution_arguments,
             sort_keys=True,
             ensure_ascii=False,
             allow_nan=False,
@@ -255,7 +265,7 @@ async def _execute_tool_batch(
                 tool_name=call.name,
                 arguments_summary=summarize_tool_arguments(
                     call.name,
-                    call.arguments,
+                    execution_arguments,
                 ),
             )
 
@@ -310,7 +320,7 @@ async def _execute_tool_batch(
                 result = await _await_tool_result(
                     execute_tool(
                         call.name,
-                        call.arguments,
+                        execution_arguments,
                         current_user_id=current_user_id,
                         demo_data=demo_data,
                         now=now,

@@ -1,0 +1,25 @@
+{
+  "decided_at_utc": "2026-11-29T13:59:30.745634+00:00",
+  "candidate": {
+    "recall_top_k": 20,
+    "rrf_k": 60,
+    "vector_min_score": 0.4,
+    "bm25_weight": 1.0,
+    "vector_weight": 2.0,
+    "final_top_k": 5,
+    "candidate_min_score": null
+  },
+  "selection_report": "evaluation/rag_hybrid_optimization_final_sweep_20261129T135801Z_194475d7.json",
+  "selection_uses": [
+    "original40",
+    "supplemental18"
+  ],
+  "old50_used": false,
+  "reason": "Same-K Top5 complete evidence: original 26/29 to28/29; supplemental12/15 to13/15. Top3 remains26/29 and Hit@1 declines; preserve this tradeoff explicitly. No extra model or filtering.",
+  "target27_is_not_gate": true,
+  "top5_context_budget": "about500 Chinese/text characters per query observed; no independent quality claim",
+  "reranker": "not adopted; CPU P95>100ms and warm memory +372MiB",
+  "regression_gate": "Reject candidate if complete evidence@3 OR @5 below same-K frozen baseline on old50. If rejected retain cache-only and perform no further tuning.",
+  "new_configurations_used": 16,
+  "parameter_search_closed": true
+}

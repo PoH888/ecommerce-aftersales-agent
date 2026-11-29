@@ -32,6 +32,12 @@ from app.services.policy_search import (
 )
 from app.services.proposal import Proposal, create_proposal
 from app.services.ticket_query_service import get_existing_ticket
+from app.services.hybrid_search import (
+    RetrievalConfig,
+    VectorSearchError,
+    rank_hybrid_candidates,
+    rank_vector_candidates,
+)
 
 # 只为类型检查导入会话，避免会话、选单和工具在运行时互相导入
 if TYPE_CHECKING:
@@ -344,6 +350,8 @@ def search_policy(
     current_user_id: str,
     demo_data: DemoData | None,
     expected_policy_version: int | None = None,
+    retrieval_method: Literal["bm25", "vector", "hybrid"] = "hybrid",
+    retrieval_config: RetrievalConfig | None = None,
 ) -> dict[str, Any]:
     """检索当前办理政策和项目流程说明，返回原文、类型、版本和出处。
 
@@ -386,9 +394,32 @@ def search_policy(
     if consultation.status != "READY":
         return _policy_search_error(consultation.status)
 
-    # 对适用条款计算相关度。没有匹配到查询词时，返回无命中状态
-    # 在线返回范围与评测共用，避免评测只看前几条、模型却收到全部弱相关条款。
-    matches = rank_policy_candidates(params.query, consultation.candidates)[:POLICY_SEARCH_TOP_K]
+    # 排序方式仅供Python评测入口选择，模型工具参数仍只有业务类型和原始问题。
+    config = retrieval_config or RetrievalConfig()
+    try:
+        if retrieval_method == "bm25":
+            ranked = rank_policy_candidates(params.query, consultation.candidates)
+        elif retrieval_method == "vector":
+            ranked = [chunk for chunk, _ in rank_vector_candidates(
+                params.query, consultation.candidates,
+                top_k=config.recall_top_k or len(consultation.candidates), min_score=config.vector_min_score,
+            )]
+        elif retrieval_method == "hybrid":
+            ranked = rank_hybrid_candidates(
+                params.query, consultation.candidates,
+                vector_min_score=config.vector_min_score,
+                recall_top_k=config.recall_top_k, rank_constant=config.rrf_k,
+                bm25_weight=config.bm25_weight, vector_weight=config.vector_weight,
+                candidate_min_score=config.candidate_min_score,
+            )
+        else:
+            raise ValueError("未知检索方式。")
+        matches = ranked[:config.final_top_k]
+    except VectorSearchError:
+        return _tool_error(
+            "POLICY_SEARCH_FAILED",
+            "政策检索暂不可用，请稍后重试。",
+        )
     if not matches:
         return _tool_error("NO_POLICY_MATCH", "没有找到与问题匹配的政策条款。")
 

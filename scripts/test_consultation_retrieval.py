@@ -140,7 +140,9 @@ def test_consultation_real_tool_returns_verifiable_source_types(demo_data, rules
     assert len(result["data"]["matches"]) == evaluation.POLICY_SEARCH_TOP_K
     assert all(match == expected[(match["policy_clause_id"], "RETURN")] for match in result["data"]["matches"])
     selection = select_consultation_candidates(demo_data.policies, rules, business_type="RETURN")
-    all_matches = agent_tools.rank_policy_candidates("退货 方案 15分钟", selection.candidates)
+    all_matches = agent_tools.rank_hybrid_candidates(
+        "退货 方案 15分钟", selection.candidates
+    )
     assert len(all_matches) > evaluation.POLICY_SEARCH_TOP_K
     assert [match["policy_clause_id"] for match in result["data"]["matches"]] == [
         chunk.policy_clause_id for chunk in all_matches[:evaluation.POLICY_SEARCH_TOP_K]
@@ -170,7 +172,9 @@ def test_application_basis_never_uses_consultation_ranking(demo_data, monkeypatc
         raise AssertionError("办理依据不应来自咨询检索或排序")
 
     monkeypatch.setattr(agent_tools, "search_policy", forbidden)
-    monkeypatch.setattr(agent_tools, "rank_policy_candidates", forbidden)
+    monkeypatch.setattr(
+        agent_tools, "rank_hybrid_candidates", forbidden
+    )
     proposal, result = create_application(demo_data, business_type)
     assert result["ok"] is True
     assert proposal.policy.policy_clause_id == ("return_001" if business_type == "RETURN" else "logistics_001")

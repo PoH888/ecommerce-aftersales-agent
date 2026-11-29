@@ -1,0 +1,18 @@
+{
+  "development_report": "evaluation/rag_hybrid_development_20261129T110603Z_371dba32.json",
+  "development_report_sha256": "54566ecb0736ac674014aea578b58de7fa5b55f0eb9ef94d9f658926d015d80b",
+  "sweep_report": "evaluation/rag_hybrid_sweep_20261129T110425Z_059cd092.json",
+  "sweep_predictions_match_actual_tool_results": 120,
+  "registered_online_parity_cases": 40,
+  "fairness_check": true,
+  "source_scope_execution_failures": 0,
+  "rankings_stable_all_three_rounds": true,
+  "scoped_pytest_passed": 76,
+  "real_agent_capture_regression_passed": 4,
+  "holdout_questions_or_gold_viewed_by_developer": false,
+  "configuration": {
+    "recall_top_k": 10,
+    "rrf_k": 60,
+    "vector_min_score": 0.55
+  }
+}

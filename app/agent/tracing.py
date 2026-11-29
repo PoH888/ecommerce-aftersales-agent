@@ -41,6 +41,7 @@ class ToolCallTrace(BaseModel):
 
 # 声明每个工具允许进入参数摘要的字段，供摘要函数筛选
 _TOOL_TRACE_FIELDS = {
+    "search_policy": ("business_type", "query"),
     "get_order": ("order_id",),
     "get_logistics": ("order_id",),
     "check_eligibility": ("order_id", "business_type"),

@@ -1,0 +1,151 @@
+{
+  "kind": "rag_optimization_freeze_v1",
+  "frozen_at_utc": "2026-11-29T14:05:20.007939+00:00",
+  "source_sha256": {
+    "app/agent/aftersales_turn.py": "a9cfaae0f4e3a4eaf039c5ba3e438b001d8ef411cab55059f3d703de856bb10a",
+    "app/agent/clarification.py": "b0941e724c024deebf446ce75782331613b1f2134260e1b8d3d612000e7b35af",
+    "app/agent/conversation.py": "f4bff280ab7ae4a3b24f77d693f58e95fe8e08d2d8f57100f6a3cc151d7740a6",
+    "app/agent/model_client.py": "c5927298767d83760ba2fe9133ac37b1594c8e7f71055d37461c4045b1d18b97",
+    "app/agent/order_selection.py": "617dbe92259474224a523a4036b045edf9077b551c22ea1fd4daee1f517d1f74",
+    "app/agent/prompts.py": "7d8eadd25909c79128021de6763fd45b7803632bad43192c88893616e810c6d8",
+    "app/agent/runtime.py": "cc2ebe0c7fd103255e1c4b5ec76d1bc491b49028f102c032e846149905b702a3",
+    "app/agent/tools.py": "a2c67baa60da6169cc81e57092075657b4aa6c4291bdf7895053871d98cf3545",
+    "app/agent/tracing.py": "49994981042de07d5c3ee11d96a7dff456abda04c082ed76399a0bfbbbdf3129",
+    "app/config.py": "0a1b7abc6547d3a0e8bd764a8c5f1f242ba32bbf19989f0d58ade0f4ccf49f7f",
+    "app/data/loader.py": "c8b5825cf0a84777429faf2e5eb4ba0f3fbf46bea39b6227bdacf1b135971af9",
+    "app/data/project_rules.py": "1a8157b27dd11675d972136631c6f287a760aa2a0824cc0eaf84555c55e181d7",
+    "app/services/consultation_search.py": "7db381af6508b356a710caf36453b29a9c932248d172a6e94a6bcc7199ac19c1",
+    "app/services/policy_search.py": "b3312b58178117669c47c3895415041e64b4e1e9be3e2bf9a8ea367fe95da2ad",
+    "app/services/eligibility.py": "accb347f98ee30d173fc7a6ababdcc800b352229303b2b612b47d20771594a48",
+    "app/services/proposal.py": "106070fa8ab3dd839fc4b7c85a15bb6504e92b382a53d68de3aec00a8cf7b29c",
+    "fixtures/users.json": "73279ea77b6e1d58b31a013e313e15935981cd9838fd3e169f2d476175dcbf38",
+    "fixtures/orders.json": "3fc9aba5556c1ef23269f1ff0826a33cd5833c31100f01b754e896c3dcb0216e",
+    "fixtures/logistics.json": "9cafdc8b50a011782596f829a14224087c12d7acb17166d96064b1a52943892c",
+    "fixtures/policies.json": "782028c46113cca14a986ccd510b060c32f7565ab2e7d813ebdaf8902b070607",
+    "knowledge_base/project_rules.json": "b52a36fe5f617f193617b3a5ddc10fd04b9d0554b38354c0e10f129f95f318cd",
+    "evaluation/rag_dev_cases_v3.json": "a175c151de06e73421839e26a627115da56e55bcfe4b682d41f854fadbd1da04",
+    "evaluation/rag_dev_cases_v2.json": "92b0af8e15b93eb545ccb7fa661808c938ca95c27416cec0a1a90a57b0678dc1",
+    "evaluation/rag_evaluation_protocol.md": "7bd0c46bbb41278767bc915d6aad44110463119b318d6c7cde3201c7334a84a9",
+    "evaluation/rag_e2e_cases.json": "679c39e93a8633845d8e8cb2573f391b4da8a4ce8452d93de882687e3b3d2a5e",
+    "requirements.txt": "8b437c0b06e2a621bf685b148811e0082daebeee9796dc44fc8a85e75b0dbb66",
+    "scripts/check_policy_search.py": "fec81a465489b0a1ffff4f3b7e3a386eb17a8f6e64cb11c5a4026db6eab52c96",
+    "evaluation/rag_test_schema.json": "6d97474dd3fc7d9a5f412832801d9886e543a5fe2888b71345faee01030e89ff",
+    "evaluation/rag_independent_test_brief.md": "4f1f6920d922c20fe7accc5727478e47cc3d67324b7d97ea56c7299ece086db0",
+    "scripts/evaluate_policy_retrieval.py": "6c722e89ccd466875344a34d23adb9f75aa4684b6abfa928e3649182dcd8a295",
+    "scripts/evaluate_rag_comparison.py": "d8ed9e20c6a973e1df39ca33529128f0a5cda75e15092d61a85bd39196d0f2b3",
+    "app/services/submit_service.py": "eb2db5e511d49599924d5830c460767b147cdd0182eec366a7db3af00aa8e557",
+    "docs/优化版/README.md": "8baafcefb1ba951b298a51cc7233cb8c5fa7f3a5d6d61439da27820b707a45a3",
+    "app/services/proposal_service.py": "b6d278a8c57925d946983b9c780997a8643709484b95d23e2c277dd80d2b32b3",
+    "app/services/ticket_query_service.py": "dc09ba93a468c2c56bad19f7012c315497846e221f68a10b452a776be2c1914a",
+    "docs/优化版/验收与交付.md": "378353ade1857d0505b277fb694bc79b508418a65a398a89893301f765855d94",
+    "app/services/hybrid_search.py": "834630bafd4efaaf783411323930de4dd840cd901952b7793dec859ddc8f6207",
+    "scripts/evaluate_hybrid_retrieval.py": "bd588122958dc4aebff9118ed46ace75c62aead4d429932d3f85123fd7ed5bf0",
+    "scripts/test_hybrid_evaluation.py": "696db9eb3ed12ac6689d79fb9beb4602458c5429a6dc9b16a91818ddab4a1dea",
+    "evaluation/rag_hybrid_protocol_v1.md": "b569eb0782f20be771be8d4e53b3b565b68789e8a72b5f890b857c63a05df493",
+    "scripts/optimize_hybrid_retrieval.py": "391e701c285ece006530d75d436acbf1a6a57ac5e238d5a63021247e9a6ef889",
+    "scripts/test_bm25_cache.py": "17c6b8cec27442ef793ad15cd7aab3f4fffeceec8db4bc91bb88434abfb5f145",
+    "evaluation/rag_optimization_protocol_v1.json": "a40b98420d62efd12da4a74d6cb9014d03c9648c955a3026583321e5354deaf1",
+    "evaluation/rag_optimization_extra_dev_v1.json": "b1effe1eb85e62e20765f90c42624150331017b49a0989f19ccd60d579afcdc7",
+    "evaluation/rag_optimization_budget_addendum_v1.json": "9f0e8284ca532ea6b9beab8ddf0a252b56b7e4bedcb6d9b2cf8a1efe8c4b2db5",
+    "scripts/test_rag_optimization.py": "db40437ec9eafff9fcbf2529f1a5f9de1aa11c0c65141b7359c39bf457e832d4",
+    "evaluation/rag_optimization_pre_regression_decision_v1.json": "d71afa4fe99539da165e2c249630be3ba190848ae11e5e43a146fc0c9294cf95",
+    "evaluation/rag_optimization_independent_test_brief_v2.md": "92c6e6e6a29f6c7826d2ae350ee31988a85ee501897b6533965616e7ae2baa2f"
+  },
+  "configuration": {
+    "retrieval": {
+      "recall_top_k": 10,
+      "rrf_k": 60,
+      "vector_min_score": 0.55,
+      "bm25_weight": 1.0,
+      "vector_weight": 1.0,
+      "final_top_k": 3,
+      "candidate_min_score": null
+    },
+    "final_top_k": 3,
+    "bm25": {
+      "k1": 1.2,
+      "b": 0.75,
+      "method": "lucene",
+      "positive_score_only": true,
+      "query_terms_unique": true,
+      "tokenizer": "jieba.lcut + casefold + isalnum"
+    },
+    "metric_protocol_version": "rag-retrieval-v2",
+    "methods": [
+      "bm25",
+      "vector",
+      "hybrid"
+    ],
+    "query_rewrite": false,
+    "query_prefix": "为这个句子生成表示以用于检索相关文章：",
+    "document_text": "title + content",
+    "vector_metric": "cosine; normalized float32",
+    "tie_break": "candidate_source_order",
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "threads": "onnxruntime_default",
+    "query_vector_cache": false,
+    "bm25_index": "process_lru_maxsize8_ordered_snapshot_and_index_configuration",
+    "model": {
+      "model": "BAAI/bge-small-zh-v1.5",
+      "repository": "Qdrant/bge-small-zh-v1.5",
+      "revision": "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+      "path": ".cache/fastembed/models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+      "files": {
+        "model_optimized.onnx": {
+          "sha256": "1294ea4b6331115a353d81f96b85e8c8d7fdcc284453d5b2fab5b016230aad38",
+          "bytes": 94781076
+        },
+        "config.json": {
+          "sha256": "9088751d39abbf86ec3d19ffca92ad62ad19075f7e59712e6c71217fa125d1d3",
+          "bytes": 739
+        },
+        "tokenizer.json": {
+          "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
+          "bytes": 439125
+        },
+        "tokenizer_config.json": {
+          "sha256": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a",
+          "bytes": 367
+        },
+        "special_tokens_map.json": {
+          "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+          "bytes": 125
+        }
+      }
+    },
+    "versions": {
+      "fastembed": "0.9.1",
+      "onnxruntime": "1.32.0",
+      "numpy": "2.5.5",
+      "bm25s": "0.3.16",
+      "jieba": "0.42.1",
+      "pydantic": "2.14.2",
+      "httpx": "0.28.1"
+    },
+    "python": "3.13.12"
+  },
+  "baseline_snapshot_sha256": "b6ed4736b199e16c660ea69e41c93323bb4a18bdb0ac39602ee342bb807e5a32",
+  "baseline_configuration": {
+    "recall_top_k": 10,
+    "rrf_k": 60,
+    "vector_min_score": 0.55,
+    "bm25_weight": 1.0,
+    "vector_weight": 1.0,
+    "final_top_k": 3,
+    "candidate_min_score": null
+  },
+  "formal_runs": 3,
+  "formal_cutoffs": [
+    1,
+    3
+  ],
+  "final_decision": "cache_only_keep_frozen_ranking",
+  "new_independent_test": "author_after_this_freeze_then_human_review_before_formal",
+  "new_parameter_configurations": 16,
+  "reranker_configurations": 2,
+  "parameter_search_closed": true,
+  "old50_role": "regression_only",
+  "supplemental_annotation": "assistant_reviewed_pending_user_review"
+}

@@ -1,0 +1,20 @@
+{
+  "status": "user_reviewed",
+  "reviewed_by": "用户（当前对话确认）",
+  "reviewed_at": "2026-11-29T22:24:37.831037+08:00",
+  "client_timezone": "Asia/Shanghai",
+  "approval_statement": "已核对，继续",
+  "dataset_sha256": "26c343cbbf00fedc294e83e178e271ebce20cbd197e8e0f27ee0b9e036d9dd47",
+  "original_authoring_dataset_sha256": "65e5588c1291ccfbe4f6d6b0542981080d34386858eba14b212ad8a28b32811f",
+  "cases_sha256": "55154ce6ecac2a8fdfb513b53caf85a7301b3dcfb75991b5a26f243ad7bf5054",
+  "authoring_record_sha256": "86094588e1705e7e6bee35dce1df802354b0a2c52bd23100cf0bf35e5ab61477",
+  "frozen_manifest_sha256": "238cc4eb26688ef52eaab0fedf33e13ed763bedd7a5179a9aa1c279d9d23819e",
+  "user_attested_not_used_for_tuning": true,
+  "not_used_for_tuning_basis": "冻结后独立出题；本轮此前仅核对指纹和元信息，用户人工审核后要求继续正式评测。",
+  "questions_or_gold_changed": false,
+  "metadata_only_fields": [
+    "annotation_status",
+    "reviewed_by",
+    "reviewed_at"
+  ]
+}

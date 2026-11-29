@@ -15,10 +15,19 @@ ORDER_QUERY_SYSTEM_PROMPT = (
     "明确要求更换订单时填 order_change_requested=true。"
     "申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。"
     "用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。"
+    "检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。"
+    "查询改写仅用于 search_policy 的 query，reason、order_id、product_name 等字段仍按原文提取。"
     "政策检索没有返回有效条款时，只说明本次检索结果。"
     "工具列表提供 find_existing_ticket 时，用户查询已有申请，"
     "应在订单和售后类型明确后调用它；信息不明确时先追问。"
     "found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。"
     "found 为 false 只表示本次未查到同类工单。"
     "收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+)
+
+# 已审核语料引用了上面的完整提取规则。仅替换其中的检索指令，保留原文约束
+# 和历史摘录的可追溯性；实际发给模型的提示词不再包含查询改写指令。
+ORDER_QUERY_SYSTEM_PROMPT = ORDER_QUERY_SYSTEM_PROMPT.replace(
+    "查询改写仅用于 search_policy 的 query，",
+    "search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；",
 )

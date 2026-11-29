@@ -1,0 +1,582 @@
+{
+  "offline_recompute": {
+    "evaluation/rag_hybrid_optimization_cache_20261129T134720Z_e02d0701.json": true,
+    "evaluation/rag_hybrid_optimization_sweep_20261129T135147Z_83fa333f.json": true,
+    "evaluation/rag_hybrid_optimization_comparison_20261129T135535Z_2a2df087.json": true,
+    "evaluation/rag_hybrid_optimization_reranker_20261129T135544Z_73ca762b.json": true,
+    "evaluation/rag_hybrid_optimization_final_sweep_20261129T135801Z_194475d7.json": true,
+    "evaluation/rag_hybrid_optimization_comparison_20261129T135933Z_48e52680.json": true,
+    "evaluation/rag_hybrid_optimization_regression_20261129T135942Z_2b26d9f9.json": true,
+    "evaluation/rag_hybrid_optimization_final_check_20261129T140036Z_1231d34e.json": true
+  },
+  "registered_tool_parity": [
+    {
+      "dataset": "original40",
+      "id": "return_standard",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "return_rephrased",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "return_short",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "logistics_rephrased",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "logistics_colloquial",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "refund_progress",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "logistics_under_return",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "return_under_logistics",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "unrelated",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "return_exact_168_hours",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "return_over_168_hours",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "return_missing_delivery_time",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "return_reason_colloquial",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "return_ticket_is_not_refund",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "logistics_exact_72_hours",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "logistics_no_events",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "logistics_delivered_not_received_scope",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "return_shipping_fee_unknown",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "return_refund_arrival_unknown",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "logistics_compensation_amount_unknown",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "application_order_choice",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "application_order_choice_colloquial",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "proposal_expiry_direct",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "proposal_expiry_colloquial",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "cancel_pending_preserves_submitted_ticket",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "modified_application_old_proposal",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "submission_recheck_direct",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "submission_basis_changed",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "duplicate_submission_direct",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "duplicate_submission_colloquial",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "submission_lookup_statuses",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "submission_lookup_colloquial",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "multi_return_time_and_expiry",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "multi_logistics_time_and_expiry",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "multi_cancel_and_duplicate",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "multi_lookup_and_duplicate",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "support_response_deadline_unknown",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "refund_coupon_calculation_unknown",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "logistics_payment_channel_unknown",
+      "matches": true
+    },
+    {
+      "dataset": "original40",
+      "id": "support_phone_unknown",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_multi_01",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_multi_02",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_multi_03",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_multi_04",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_multi_05",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_partial_01",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_partial_02",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_partial_03",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_partial_04",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_partial_05",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_oral_01",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_oral_02",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_oral_03",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_oral_04",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_oral_05",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_unknown_01",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_unknown_02",
+      "matches": true
+    },
+    {
+      "dataset": "supplemental18",
+      "id": "extra_unknown_03",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_001",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_002",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_003",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_004",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_005",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_006",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_007",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_008",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_009",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_010",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_011",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_012",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_013",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_014",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_015",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_016",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_017",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_018",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_019",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_020",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_021",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_022",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_023",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_024",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_025",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_026",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_027",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_028",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_029",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_030",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_031",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_032",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_033",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_034",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_035",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_036",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_037",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_038",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_039",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_040",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_041",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_042",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_043",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_044",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_045",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_046",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_047",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_048",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_049",
+      "matches": true
+    },
+    {
+      "dataset": "old50_regression",
+      "id": "test_050",
+      "matches": true
+    }
+  ],
+  "prediction_tool_parity_count": 348,
+  "prediction_tool_parity_passed": true,
+  "all_checks_passed": true,
+  "llm_called": false,
+  "unit_regressions": {
+    "passed": 119,
+    "deselected": 14,
+    "scope": "BM25 cache, retrieval evaluation, scope/version/source, original query, proposal basis isolation and formal human review gates; unchanged eligibility boundaries deselected",
+    "command": "python -X utf8 -B -m pytest -q scripts/test_bm25_cache.py scripts/test_rag_optimization.py scripts/test_hybrid_evaluation.py scripts/test_consultation_retrieval.py scripts/test_policy_retrieval_evaluation.py scripts/test_rag_comparison.py -k 'not policy_return and not policy_logistics'"
+  },
+  "new_independent_review_gate": {
+    "status": "passed_expected_rejection",
+    "command_exit_code": 1,
+    "reason": "New independent test has no human review approval",
+    "rejected_before_loading_cases_or_retrieval": true,
+    "new_independent_formal_evaluation_run": false
+  },
+  "formal_evaluation": {
+    "report": "evaluation/rag_hybrid_optimization_formal_20261129T142440Z_fb03ac67.json",
+    "audit": "evaluation/rag_optimization_formal_audit_20261129.json",
+    "all_checks_passed": true,
+    "result_pairs_identical": 150,
+    "quality_unchanged": true,
+    "offline_recomputed": true,
+    "human_review_registered": true,
+    "questions_and_gold_unchanged": true,
+    "used_for_tuning": false
+  }
+}

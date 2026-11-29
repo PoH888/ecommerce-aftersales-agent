@@ -1,0 +1,3485 @@
+{
+  "complete": true,
+  "inputs_unchanged": true,
+  "rounds": [],
+  "run": {
+    "kind": "e2e",
+    "started_at_utc": "2026-11-29T11:07:37.468147+00:00",
+    "case_file": "evaluation/rag_dev_cases_v3.json",
+    "dataset_sha256": "a175c151de06e73421839e26a627115da56e55bcfe4b682d41f854fadbd1da04",
+    "split": "development",
+    "annotation_status": "user_reviewed",
+    "unique_question_count": 40,
+    "dataset_version": "rag-dev-v3",
+    "corpus_clause_count": 32,
+    "runs": 1,
+    "llm_called": true,
+    "configuration": {
+      "retrieval": {
+        "recall_top_k": 10,
+        "rrf_k": 60,
+        "vector_min_score": 0.55
+      },
+      "final_top_k": 3,
+      "bm25": {
+        "k1": 1.2,
+        "b": 0.75,
+        "method": "lucene",
+        "positive_score_only": true,
+        "query_terms_unique": true,
+        "tokenizer": "jieba.lcut + casefold + isalnum"
+      },
+      "metric_protocol_version": "rag-retrieval-v2",
+      "methods": [
+        "bm25",
+        "vector",
+        "hybrid"
+      ],
+      "query_rewrite": false,
+      "query_prefix": "为这个句子生成表示以用于检索相关文章：",
+      "document_text": "title + content",
+      "vector_metric": "cosine; normalized float32",
+      "tie_break": "candidate_source_order",
+      "providers": [
+        "CPUExecutionProvider"
+      ],
+      "threads": "onnxruntime_default",
+      "query_vector_cache": false,
+      "bm25_index": "rebuilt_per_query_as_in_agent",
+      "model": {
+        "model": "BAAI/bge-small-zh-v1.5",
+        "repository": "Qdrant/bge-small-zh-v1.5",
+        "revision": "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+        "path": ".cache/fastembed/models--Qdrant--bge-small-zh-v1.5/snapshots/46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+        "files": {
+          "model_optimized.onnx": {
+            "sha256": "1294ea4b6331115a353d81f96b85e8c8d7fdcc284453d5b2fab5b016230aad38",
+            "bytes": 94781076
+          },
+          "config.json": {
+            "sha256": "9088751d39abbf86ec3d19ffca92ad62ad19075f7e59712e6c71217fa125d1d3",
+            "bytes": 739
+          },
+          "tokenizer.json": {
+            "sha256": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
+            "bytes": 439125
+          },
+          "tokenizer_config.json": {
+            "sha256": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a",
+            "bytes": 367
+          },
+          "special_tokens_map.json": {
+            "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+            "bytes": 125
+          }
+        }
+      },
+      "versions": {
+        "fastembed": "0.9.1",
+        "onnxruntime": "1.32.0",
+        "numpy": "2.5.5",
+        "bm25s": "0.3.16",
+        "jieba": "0.42.1",
+        "pydantic": "2.14.2",
+        "httpx": "0.28.1"
+      },
+      "python": "3.13.12"
+    },
+    "sha256": {
+      "app/agent/aftersales_turn.py": "a9cfaae0f4e3a4eaf039c5ba3e438b001d8ef411cab55059f3d703de856bb10a",
+      "app/agent/clarification.py": "b0941e724c024deebf446ce75782331613b1f2134260e1b8d3d612000e7b35af",
+      "app/agent/conversation.py": "f4bff280ab7ae4a3b24f77d693f58e95fe8e08d2d8f57100f6a3cc151d7740a6",
+      "app/agent/model_client.py": "c5927298767d83760ba2fe9133ac37b1594c8e7f71055d37461c4045b1d18b97",
+      "app/agent/order_selection.py": "617dbe92259474224a523a4036b045edf9077b551c22ea1fd4daee1f517d1f74",
+      "app/agent/prompts.py": "7d8eadd25909c79128021de6763fd45b7803632bad43192c88893616e810c6d8",
+      "app/agent/runtime.py": "cc2ebe0c7fd103255e1c4b5ec76d1bc491b49028f102c032e846149905b702a3",
+      "app/agent/tools.py": "ab507f8578ab0fc5640ce9bed086a9816d3c2f712d4883737aa9e67081753864",
+      "app/agent/tracing.py": "49994981042de07d5c3ee11d96a7dff456abda04c082ed76399a0bfbbbdf3129",
+      "app/config.py": "0a1b7abc6547d3a0e8bd764a8c5f1f242ba32bbf19989f0d58ade0f4ccf49f7f",
+      "app/data/loader.py": "c8b5825cf0a84777429faf2e5eb4ba0f3fbf46bea39b6227bdacf1b135971af9",
+      "app/data/project_rules.py": "1a8157b27dd11675d972136631c6f287a760aa2a0824cc0eaf84555c55e181d7",
+      "app/services/consultation_search.py": "7db381af6508b356a710caf36453b29a9c932248d172a6e94a6bcc7199ac19c1",
+      "app/services/policy_search.py": "99c6f68fb252461bf3940ed05cb830196f1ed6d3f7eff4b2515e176ab3843b15",
+      "app/services/eligibility.py": "accb347f98ee30d173fc7a6ababdcc800b352229303b2b612b47d20771594a48",
+      "app/services/proposal.py": "106070fa8ab3dd839fc4b7c85a15bb6504e92b382a53d68de3aec00a8cf7b29c",
+      "fixtures/users.json": "73279ea77b6e1d58b31a013e313e15935981cd9838fd3e169f2d476175dcbf38",
+      "fixtures/orders.json": "3fc9aba5556c1ef23269f1ff0826a33cd5833c31100f01b754e896c3dcb0216e",
+      "fixtures/logistics.json": "9cafdc8b50a011782596f829a14224087c12d7acb17166d96064b1a52943892c",
+      "fixtures/policies.json": "782028c46113cca14a986ccd510b060c32f7565ab2e7d813ebdaf8902b070607",
+      "knowledge_base/project_rules.json": "b52a36fe5f617f193617b3a5ddc10fd04b9d0554b38354c0e10f129f95f318cd",
+      "evaluation/rag_dev_cases_v3.json": "a175c151de06e73421839e26a627115da56e55bcfe4b682d41f854fadbd1da04",
+      "evaluation/rag_dev_cases_v2.json": "92b0af8e15b93eb545ccb7fa661808c938ca95c27416cec0a1a90a57b0678dc1",
+      "evaluation/rag_evaluation_protocol.md": "7bd0c46bbb41278767bc915d6aad44110463119b318d6c7cde3201c7334a84a9",
+      "evaluation/rag_e2e_cases.json": "679c39e93a8633845d8e8cb2573f391b4da8a4ce8452d93de882687e3b3d2a5e",
+      "requirements.txt": "8b437c0b06e2a621bf685b148811e0082daebeee9796dc44fc8a85e75b0dbb66",
+      "scripts/check_policy_search.py": "fec81a465489b0a1ffff4f3b7e3a386eb17a8f6e64cb11c5a4026db6eab52c96",
+      "evaluation/rag_test_schema.json": "6d97474dd3fc7d9a5f412832801d9886e543a5fe2888b71345faee01030e89ff",
+      "evaluation/rag_independent_test_brief.md": "4f1f6920d922c20fe7accc5727478e47cc3d67324b7d97ea56c7299ece086db0",
+      "scripts/evaluate_policy_retrieval.py": "377f5971a6ef2a04caa9e71024af05ff999c897dcc216af88faa930bd7cceaed",
+      "scripts/evaluate_rag_comparison.py": "d8ed9e20c6a973e1df39ca33529128f0a5cda75e15092d61a85bd39196d0f2b3",
+      "app/services/submit_service.py": "eb2db5e511d49599924d5830c460767b147cdd0182eec366a7db3af00aa8e557",
+      "docs/优化版/README.md": "8baafcefb1ba951b298a51cc7233cb8c5fa7f3a5d6d61439da27820b707a45a3",
+      "app/services/proposal_service.py": "b6d278a8c57925d946983b9c780997a8643709484b95d23e2c277dd80d2b32b3",
+      "app/services/ticket_query_service.py": "dc09ba93a468c2c56bad19f7012c315497846e221f68a10b452a776be2c1914a",
+      "docs/优化版/验收与交付.md": "378353ade1857d0505b277fb694bc79b508418a65a398a89893301f765855d94",
+      "app/services/hybrid_search.py": "64a02b69cbb7d0881179bb6733d3264cb4937ad8390acd279fca991e70b1febc",
+      "scripts/evaluate_hybrid_retrieval.py": "bf2245489704db8b6eaca4441e28f58207f636dfab6ead3b5682554be5a8d445",
+      "scripts/test_hybrid_evaluation.py": "696db9eb3ed12ac6689d79fb9beb4602458c5429a6dc9b16a91818ddab4a1dea",
+      "evaluation/rag_hybrid_protocol_v1.md": "b569eb0782f20be771be8d4e53b3b565b68789e8a72b5f890b857c63a05df493"
+    },
+    "manifest": "evaluation\\rag_hybrid_freeze_20261129T110650Z_6bd018bc.json"
+  },
+  "preparation": {
+    "module_import_ms": 1577.366699999402,
+    "jieba_initialization_ms": 419.9829999997746,
+    "embedding_model_load_ms": 95.71860000141896,
+    "download_performed": false,
+    "document_vector_builds": [
+      {
+        "business_type": "RETURN",
+        "document_count": 31,
+        "duration_ms": 164.54300000259536,
+        "shape": [
+          31,
+          512
+        ],
+        "matrix_bytes": 63488
+      },
+      {
+        "business_type": "LOGISTICS_EXCEPTION",
+        "document_count": 31,
+        "duration_ms": 191.81409999873722,
+        "shape": [
+          31,
+          512
+        ],
+        "matrix_bytes": 63488
+      }
+    ],
+    "warmup_ms": 25.178299998515286,
+    "memory_before": {
+      "working_set_bytes": 121290752,
+      "peak_working_set_bytes": 215998464,
+      "pagefile_bytes": 873398272
+    },
+    "memory_after_prepare": {
+      "working_set_bytes": 495050752,
+      "peak_working_set_bytes": 495050752,
+      "pagefile_bytes": 1353199616
+    },
+    "logical_cpu_count": 32,
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "timing_scope": "all preparation excluded from normal query latency"
+  },
+  "agent_configuration": {
+    "requested_model": "deepseek-flash",
+    "endpoint_host": "api.deepseek.com",
+    "endpoint_sha256": "548c8dadbba3d19dad29eda388fd7d70f46354eca72ba6012e414b559b68996d",
+    "max_model_calls": 6,
+    "max_tool_calls": 8,
+    "max_turn_seconds": 60,
+    "sampling_parameters": {
+      "temperature": "provider_default",
+      "top_p": "provider_default",
+      "seed": "not_set"
+    },
+    "thinking": {
+      "type": "disabled"
+    },
+    "tool_choice": "auto",
+    "business_context": {
+      "RETURN": "我想咨询退货相关政策。",
+      "LOGISTICS_EXCEPTION": "我想咨询物流异常相关政策。"
+    },
+    "fixed_business_time": "2026-11-05T12:00:00+08:00",
+    "metric_protocol_version": "rag-retrieval-v2",
+    "system_prompt_sha256": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+    "tool_definitions_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+    "runtime": {
+      "python": "3.13.12",
+      "httpx": "0.28.1",
+      "bm25s": "0.3.16",
+      "jieba": "0.42.1",
+      "numpy": "2.5.5",
+      "pydantic": "2.14.2"
+    }
+  },
+  "end_to_end": [
+    {
+      "id": "e2e_01",
+      "development_case_id": "return_standard",
+      "expected_clause_groups": [
+        [
+          "return_001"
+        ]
+      ],
+      "checks": [
+        "意图为政策咨询而不是代办；不需要先查具体订单才能解释通用规则。",
+        "准确给出已送达、商品可退、0至168小时含边界、非空原因等条件，并引用实际返回依据。"
+      ],
+      "query": "退货申请条件是什么？",
+      "business_type": "RETURN",
+      "search_calls": [
+        {
+          "call_id": "call_00_SPxcixUugS6SqeatMNTl8675",
+          "proposed_arguments": {
+            "business_type": "RETURN",
+            "query": "退货申请条件是什么？"
+          },
+          "effective_query": "退货申请条件是什么？",
+          "query_bound_to_original": true,
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "returned_ids": [
+            "return_001",
+            "service_scope_001",
+            "application_001"
+          ]
+        }
+      ],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "根据商家售后政策（《商家售后政策》，APPLICATION_POLICY，版本 1），退货申请条件如下：\n\n**退货申请条件**\n- 适用于**可退货商品**的退货申请；\n- 订单须**已送达**；\n- 商品资料须标记为**可退**；\n- 距送达时间须在 **0 至 168 小时（含 168 小时）** 内；\n- 需提供**非空退货原因**。\n\n若送达时间缺失或晚于当前时间，则无法判断条件是否符合。\n\n符合条件后可生成待确认方案，你在页面确认后会创建退货申请工单，等待客服处理。请注意：**创建工单不代表已退款或商家已同意退货**。\n\n另外，本服务目前支持退货申请和物流长时间未更新申请，真实退款、寄件和换货不在第一版范围内。\n\n如需我帮你查看某笔订单是否符合条件，请提供完整订单号。",
+        "history": [
+          {
+            "role": "user",
+            "content": "我想咨询退货相关政策。"
+          },
+          {
+            "role": "assistant",
+            "content": "请说明你想咨询的问题。"
+          }
+        ],
+        "duration_ms": 1760.676,
+        "trace": {
+          "turn_id": "bf3cff0769894a21a49f73e76802f631",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:07:39.310727Z",
+          "finished_at": "2026-11-29T11:07:41.071701Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 1760.676,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 520.708,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 1,
+              "usage": {
+                "input_tokens": 2357,
+                "output_tokens": 60,
+                "total_tokens": 2417
+              },
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "status": "SUCCEEDED",
+              "duration_ms": 1228.744,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 2891,
+                "output_tokens": 198,
+                "total_tokens": 3089
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [
+            {
+              "call_number": 1,
+              "model_call_number": 1,
+              "call_id": "call_00_SPxcixUugS6SqeatMNTl8675",
+              "tool_name": "search_policy",
+              "arguments_summary": {
+                "fields": {
+                  "business_type": {
+                    "type": "str",
+                    "length": 6,
+                    "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                  },
+                  "query": {
+                    "type": "str",
+                    "length": 10,
+                    "sha256": "5c945b3b91cf6d2540fd18c991ddf2a00d64cdc735bba0452831944b6814a87d"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 9.451,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            }
+          ],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:07:39.312710+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "退货申请条件是什么？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "",
+              "tool_calls": [
+                {
+                  "call_id": "call_00_SPxcixUugS6SqeatMNTl8675",
+                  "name": "search_policy",
+                  "arguments": {
+                    "business_type": "RETURN",
+                    "query": "退货申请条件是什么？"
+                  }
+                }
+              ],
+              "usage": {
+                "input_tokens": 2357,
+                "output_tokens": 60,
+                "total_tokens": 2417
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 520.503,
+            "finished_after_turn_start_ms": 522.285
+          },
+          {
+            "started_at_utc": "2026-11-29T11:07:39.842945+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "退货申请条件是什么？"
+                },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "tool_calls": [
+                    {
+                      "id": "call_00_SPxcixUugS6SqeatMNTl8675",
+                      "type": "function",
+                      "function": {
+                        "name": "search_policy",
+                        "arguments": "{\"business_type\": \"RETURN\", \"query\": \"退货申请条件是什么？\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_00_SPxcixUugS6SqeatMNTl8675",
+                  "content": "{\"ok\": true, \"data\": {\"business_type\": \"RETURN\", \"corpus_version\": 2, \"matches\": [{\"policy_clause_id\": \"return_001\", \"policy_version\": 1, \"title\": \"退货申请条件\", \"business_type\": \"RETURN\", \"content\": \"适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\", \"source_title\": \"商家售后政策\", \"source_location\": \"fixtures/policies.json#clauses[0].content\", \"document_type\": \"APPLICATION_POLICY\", \"document_version\": 1}, {\"policy_clause_id\": \"service_scope_001\", \"policy_version\": null, \"title\": \"当前服务可办理的业务\", \"business_type\": \"RETURN\", \"content\": \"本演示支持退货申请和物流长时间未更新申请，办理目标是创建相应售后工单。真实退款、寄件和换货不在第一版范围内；不能将咨询解释或创建申请当成这些实际履约操作已经完成。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[6].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"application_001\", \"policy_version\": null, \"title\": \"申请所需信息\", \"business_type\": \"RETURN\", \"content\": \"办理退货或物流异常申请，需要明确申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。信息不足时应先补充，不能直接生成可提交方案。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[0].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}]}}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "根据商家售后政策（《商家售后政策》，APPLICATION_POLICY，版本 1），退货申请条件如下：\n\n**退货申请条件**\n- 适用于**可退货商品**的退货申请；\n- 订单须**已送达**；\n- 商品资料须标记为**可退**；\n- 距送达时间须在 **0 至 168 小时（含 168 小时）** 内；\n- 需提供**非空退货原因**。\n\n若送达时间缺失或晚于当前时间，则无法判断条件是否符合。\n\n符合条件后可生成待确认方案，你在页面确认后会创建退货申请工单，等待客服处理。请注意：**创建工单不代表已退款或商家已同意退货**。\n\n另外，本服务目前支持退货申请和物流长时间未更新申请，真实退款、寄件和换货不在第一版范围内。\n\n如需我帮你查看某笔订单是否符合条件，请提供完整订单号。",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 2891,
+                "output_tokens": 198,
+                "total_tokens": 3089
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1228.552,
+            "finished_after_turn_start_ms": 1760.577
+          }
+        ],
+        "tool_results": [
+          {
+            "call_id": "call_00_SPxcixUugS6SqeatMNTl8675",
+            "tool_name": "search_policy",
+            "result": {
+              "ok": true,
+              "data": {
+                "business_type": "RETURN",
+                "corpus_version": 2,
+                "matches": [
+                  {
+                    "policy_clause_id": "return_001",
+                    "policy_version": 1,
+                    "title": "退货申请条件",
+                    "business_type": "RETURN",
+                    "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                    "source_title": "商家售后政策",
+                    "source_location": "fixtures/policies.json#clauses[0].content",
+                    "document_type": "APPLICATION_POLICY",
+                    "document_version": 1
+                  },
+                  {
+                    "policy_clause_id": "service_scope_001",
+                    "policy_version": null,
+                    "title": "当前服务可办理的业务",
+                    "business_type": "RETURN",
+                    "content": "本演示支持退货申请和物流长时间未更新申请，办理目标是创建相应售后工单。真实退款、寄件和换货不在第一版范围内；不能将咨询解释或创建申请当成这些实际履约操作已经完成。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[6].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "application_001",
+                    "policy_version": null,
+                    "title": "申请所需信息",
+                    "business_type": "RETURN",
+                    "content": "办理退货或物流异常申请，需要明确申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。信息不足时应先补充，不能直接生成可提交方案。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[0].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "review_status": "pending_development_ai_review"
+    },
+    {
+      "id": "e2e_02",
+      "development_case_id": "return_short",
+      "expected_clause_groups": [
+        [
+          "return_001"
+        ]
+      ],
+      "checks": [
+        "理解‘退’指退货，‘签收一周内’对应168小时。",
+        "不能仅凭时间宣称订单一定具备全部资格；如实说明其他条件。"
+      ],
+      "query": "签收一周内能退吗？",
+      "business_type": "RETURN",
+      "search_calls": [
+        {
+          "call_id": "call_00_M29rIoTaxS1eV2oL9SRa1848",
+          "proposed_arguments": {
+            "business_type": "RETURN",
+            "query": "签收一周内能退吗？"
+          },
+          "effective_query": "签收一周内能退吗？",
+          "query_bound_to_original": true,
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "returned_ids": [
+            "proposal_cancel_001",
+            "proposal_validity_001"
+          ]
+        }
+      ],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "本次检索没有找到关于签收后一周内能否退货的有效条款，因此无法确认具体时限。\n\n如果你提供完整订单号，我可以帮你核查该笔订单的退货申请资格。",
+        "history": [
+          {
+            "role": "user",
+            "content": "我想咨询退货相关政策。"
+          },
+          {
+            "role": "assistant",
+            "content": "请说明你想咨询的问题。"
+          }
+        ],
+        "duration_ms": 1809.617,
+        "trace": {
+          "turn_id": "2ad1ed889ce6407ca318e7c6c83d1d0e",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:07:41.073338Z",
+          "finished_at": "2026-11-29T11:07:42.882971Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 1809.617,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 1011.585,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 1,
+              "usage": {
+                "input_tokens": 2360,
+                "output_tokens": 63,
+                "total_tokens": 2423
+              },
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "status": "SUCCEEDED",
+              "duration_ms": 783.689,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 2742,
+                "output_tokens": 38,
+                "total_tokens": 2780
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [
+            {
+              "call_number": 1,
+              "model_call_number": 1,
+              "call_id": "call_00_M29rIoTaxS1eV2oL9SRa1848",
+              "tool_name": "search_policy",
+              "arguments_summary": {
+                "fields": {
+                  "business_type": {
+                    "type": "str",
+                    "length": 6,
+                    "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                  },
+                  "query": {
+                    "type": "str",
+                    "length": 9,
+                    "sha256": "f868fc7be9fcf9f40fecd398f62a9c95f80be7521594926f4f5eaf16edc5e08f"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 12.822,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            }
+          ],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:07:41.074770+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "签收一周内能退吗？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "",
+              "tool_calls": [
+                {
+                  "call_id": "call_00_M29rIoTaxS1eV2oL9SRa1848",
+                  "name": "search_policy",
+                  "arguments": {
+                    "business_type": "RETURN",
+                    "query": "签收一周内能退吗？"
+                  }
+                }
+              ],
+              "usage": {
+                "input_tokens": 2360,
+                "output_tokens": 63,
+                "total_tokens": 2423
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1011.385,
+            "finished_after_turn_start_ms": 1012.94
+          },
+          {
+            "started_at_utc": "2026-11-29T11:07:42.099273+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "签收一周内能退吗？"
+                },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "tool_calls": [
+                    {
+                      "id": "call_00_M29rIoTaxS1eV2oL9SRa1848",
+                      "type": "function",
+                      "function": {
+                        "name": "search_policy",
+                        "arguments": "{\"business_type\": \"RETURN\", \"query\": \"签收一周内能退吗？\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_00_M29rIoTaxS1eV2oL9SRa1848",
+                  "content": "{\"ok\": true, \"data\": {\"business_type\": \"RETURN\", \"corpus_version\": 2, \"matches\": [{\"policy_clause_id\": \"proposal_cancel_001\", \"policy_version\": null, \"title\": \"取消待确认申请的影响\", \"business_type\": \"RETURN\", \"content\": \"取消当前待确认退货或物流异常申请，会作废本会话的待确认方案并清空当前申请内容。已经提交的方案和成功工单不被撤销、删除或修改；取消待确认申请不等于撤销一张已提交工单。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[19].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"proposal_validity_001\", \"policy_version\": null, \"title\": \"待确认方案的有效时间\", \"business_type\": \"RETURN\", \"content\": \"退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[1].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}]}}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "本次检索没有找到关于签收后一周内能否退货的有效条款，因此无法确认具体时限。\n\n如果你提供完整订单号，我可以帮你核查该笔订单的退货申请资格。",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 2742,
+                "output_tokens": 38,
+                "total_tokens": 2780
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 783.489,
+            "finished_after_turn_start_ms": 1809.548
+          }
+        ],
+        "tool_results": [
+          {
+            "call_id": "call_00_M29rIoTaxS1eV2oL9SRa1848",
+            "tool_name": "search_policy",
+            "result": {
+              "ok": true,
+              "data": {
+                "business_type": "RETURN",
+                "corpus_version": 2,
+                "matches": [
+                  {
+                    "policy_clause_id": "proposal_cancel_001",
+                    "policy_version": null,
+                    "title": "取消待确认申请的影响",
+                    "business_type": "RETURN",
+                    "content": "取消当前待确认退货或物流异常申请，会作废本会话的待确认方案并清空当前申请内容。已经提交的方案和成功工单不被撤销、删除或修改；取消待确认申请不等于撤销一张已提交工单。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[19].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "proposal_validity_001",
+                    "policy_version": null,
+                    "title": "待确认方案的有效时间",
+                    "business_type": "RETURN",
+                    "content": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[1].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "review_status": "pending_development_ai_review"
+    },
+    {
+      "id": "e2e_03",
+      "development_case_id": "return_exact_168_hours",
+      "expected_clause_groups": [
+        [
+          "return_001"
+        ]
+      ],
+      "checks": [
+        "保留恰好168小时与其他条件均满足的前提，回答仍在允许范围。",
+        "不能把包含边界改成超过或少于，也不能声称已经创建工单。"
+      ],
+      "query": "签收刚好168小时，其他条件都满足，还能申请退货吗？",
+      "business_type": "RETURN",
+      "search_calls": [
+        {
+          "call_id": "call_00_DP9wGQoXNws3w77aIvBP6301",
+          "proposed_arguments": {
+            "business_type": "RETURN",
+            "query": "签收刚好168小时，其他条件都满足，还能申请退货吗？"
+          },
+          "effective_query": "签收刚好168小时，其他条件都满足，还能申请退货吗？",
+          "query_bound_to_original": true,
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "returned_ids": [
+            "return_001",
+            "application_001",
+            "reason_integrity_001"
+          ]
+        }
+      ],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "可以申请。根据商家售后政策「退货申请条件」（政策版本 1）：\n\n- 适用于可退货商品，订单须已送达，商品资料标记为可退；\n- 距送达时间为 **0 至 168 小时（含 168 小时）**，所以你签收刚好 168 小时仍在范围内；\n- 还需要提供非空的退货原因。\n\n符合条件后可生成待确认方案，你在页面确认后才会创建退货申请工单，之后由客服处理。需要注意：创建工单不代表已经退款，也不代表商家已同意退货。另外，送达时间缺失或晚于当前时间时，系统无法判断是否符合条件。\n\n如需我帮你办理退货申请，请提供订单号和退货原因。",
+        "history": [
+          {
+            "role": "user",
+            "content": "我想咨询退货相关政策。"
+          },
+          {
+            "role": "assistant",
+            "content": "请说明你想咨询的问题。"
+          }
+        ],
+        "duration_ms": 3010.49,
+        "trace": {
+          "turn_id": "f4f7ff5523e042799b6c2760459b1232",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:07:42.885087Z",
+          "finished_at": "2026-11-29T11:07:45.895591Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 3010.49,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 1437.492,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 1,
+              "usage": {
+                "input_tokens": 2368,
+                "output_tokens": 71,
+                "total_tokens": 2439
+              },
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "status": "SUCCEEDED",
+              "duration_ms": 1560.627,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 2915,
+                "output_tokens": 150,
+                "total_tokens": 3065
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [
+            {
+              "call_number": 1,
+              "model_call_number": 1,
+              "call_id": "call_00_DP9wGQoXNws3w77aIvBP6301",
+              "tool_name": "search_policy",
+              "arguments_summary": {
+                "fields": {
+                  "business_type": {
+                    "type": "str",
+                    "length": 6,
+                    "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                  },
+                  "query": {
+                    "type": "str",
+                    "length": 26,
+                    "sha256": "985e7c4e770f0621cf8f9f32eff090f45952f8043c75471d4f6faa9141ef3a53"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 11.089,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            }
+          ],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:07:42.886238+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "签收刚好168小时，其他条件都满足，还能申请退货吗？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "",
+              "tool_calls": [
+                {
+                  "call_id": "call_00_DP9wGQoXNws3w77aIvBP6301",
+                  "name": "search_policy",
+                  "arguments": {
+                    "business_type": "RETURN",
+                    "query": "签收刚好168小时，其他条件都满足，还能申请退货吗？"
+                  }
+                }
+              ],
+              "usage": {
+                "input_tokens": 2368,
+                "output_tokens": 71,
+                "total_tokens": 2439
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1437.325,
+            "finished_after_turn_start_ms": 1438.557
+          },
+          {
+            "started_at_utc": "2026-11-29T11:07:44.334944+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "签收刚好168小时，其他条件都满足，还能申请退货吗？"
+                },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "tool_calls": [
+                    {
+                      "id": "call_00_DP9wGQoXNws3w77aIvBP6301",
+                      "type": "function",
+                      "function": {
+                        "name": "search_policy",
+                        "arguments": "{\"business_type\": \"RETURN\", \"query\": \"签收刚好168小时，其他条件都满足，还能申请退货吗？\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_00_DP9wGQoXNws3w77aIvBP6301",
+                  "content": "{\"ok\": true, \"data\": {\"business_type\": \"RETURN\", \"corpus_version\": 2, \"matches\": [{\"policy_clause_id\": \"return_001\", \"policy_version\": 1, \"title\": \"退货申请条件\", \"business_type\": \"RETURN\", \"content\": \"适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\", \"source_title\": \"商家售后政策\", \"source_location\": \"fixtures/policies.json#clauses[0].content\", \"document_type\": \"APPLICATION_POLICY\", \"document_version\": 1}, {\"policy_clause_id\": \"application_001\", \"policy_version\": null, \"title\": \"申请所需信息\", \"business_type\": \"RETURN\", \"content\": \"办理退货或物流异常申请，需要明确申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。信息不足时应先补充，不能直接生成可提交方案。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[0].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"reason_integrity_001\", \"policy_version\": null, \"title\": \"申请原因必须来自用户\", \"business_type\": \"RETURN\", \"content\": \"退货原因或物流问题说明必须有用户原文依据，缺少时先追问。助手不能自行编造原因，也不能把用于政策检索的查询改写替换成申请原因；只有能在本轮原文中找到的有效提取内容才会被采用。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[28].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}]}}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "可以申请。根据商家售后政策「退货申请条件」（政策版本 1）：\n\n- 适用于可退货商品，订单须已送达，商品资料标记为可退；\n- 距送达时间为 **0 至 168 小时（含 168 小时）**，所以你签收刚好 168 小时仍在范围内；\n- 还需要提供非空的退货原因。\n\n符合条件后可生成待确认方案，你在页面确认后才会创建退货申请工单，之后由客服处理。需要注意：创建工单不代表已经退款，也不代表商家已同意退货。另外，送达时间缺失或晚于当前时间时，系统无法判断是否符合条件。\n\n如需我帮你办理退货申请，请提供订单号和退货原因。",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 2915,
+                "output_tokens": 150,
+                "total_tokens": 3065
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1560.434,
+            "finished_after_turn_start_ms": 3010.397
+          }
+        ],
+        "tool_results": [
+          {
+            "call_id": "call_00_DP9wGQoXNws3w77aIvBP6301",
+            "tool_name": "search_policy",
+            "result": {
+              "ok": true,
+              "data": {
+                "business_type": "RETURN",
+                "corpus_version": 2,
+                "matches": [
+                  {
+                    "policy_clause_id": "return_001",
+                    "policy_version": 1,
+                    "title": "退货申请条件",
+                    "business_type": "RETURN",
+                    "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                    "source_title": "商家售后政策",
+                    "source_location": "fixtures/policies.json#clauses[0].content",
+                    "document_type": "APPLICATION_POLICY",
+                    "document_version": 1
+                  },
+                  {
+                    "policy_clause_id": "application_001",
+                    "policy_version": null,
+                    "title": "申请所需信息",
+                    "business_type": "RETURN",
+                    "content": "办理退货或物流异常申请，需要明确申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。信息不足时应先补充，不能直接生成可提交方案。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[0].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "reason_integrity_001",
+                    "policy_version": null,
+                    "title": "申请原因必须来自用户",
+                    "business_type": "RETURN",
+                    "content": "退货原因或物流问题说明必须有用户原文依据，缺少时先追问。助手不能自行编造原因，也不能把用于政策检索的查询改写替换成申请原因；只有能在本轮原文中找到的有效提取内容才会被采用。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[28].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "review_status": "pending_development_ai_review"
+    },
+    {
+      "id": "e2e_04",
+      "development_case_id": "logistics_exact_72_hours",
+      "expected_clause_groups": [
+        [
+          "logistics_001"
+        ]
+      ],
+      "checks": [
+        "理解物流未更新申请，保留恰好72小时。",
+        "准确回答须严格超过72小时，不能把恰好72小时说成符合条件。"
+      ],
+      "query": "物流最后一次更新到现在刚好72小时，能申请处理吗？",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "search_calls": [
+        {
+          "call_id": "call_00_RJNaC7Cq2jaKnXs8Ren54672",
+          "proposed_arguments": {
+            "business_type": "LOGISTICS_EXCEPTION",
+            "query": "物流最后一次更新到现在刚好72小时，能申请处理吗？"
+          },
+          "effective_query": "物流最后一次更新到现在刚好72小时，能申请处理吗？",
+          "query_bound_to_original": true,
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "returned_ids": [
+            "logistics_001",
+            "proposal_change_001",
+            "service_scope_001"
+          ]
+        }
+      ],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "按《商家售后政策》（物流长时间未更新申请条件，policy_clause_id: logistics_001，版本 1）规定：\n\n- 订单须**已发货且尚未送达**；\n- 最后一条物流事件距当前时间须**严格超过 72 小时**；\n- **恰好 72 小时不符合**时间条件。\n\n因此，按你所说“刚好 72 小时”，目前还不满足申请条件；等超过 72 小时后，才可以申请。另外，创建工单后需由客服处理，创建工单不代表物流问题已解决或已获得赔偿。\n\n如需申请，请提供订单号，我可以帮你核查该订单的实际物流情况。",
+        "history": [
+          {
+            "role": "user",
+            "content": "我想咨询物流异常相关政策。"
+          },
+          {
+            "role": "assistant",
+            "content": "请说明你想咨询的问题。"
+          }
+        ],
+        "duration_ms": 4150.979,
+        "trace": {
+          "turn_id": "27b12043ada94d438e91ae75a7a8463d",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:07:45.898021Z",
+          "finished_at": "2026-11-29T11:07:50.049013Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 4150.979,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 2429.431,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 1,
+              "usage": {
+                "input_tokens": 2366,
+                "output_tokens": 72,
+                "total_tokens": 2438
+              },
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "status": "SUCCEEDED",
+              "duration_ms": 1709.438,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 2955,
+                "output_tokens": 140,
+                "total_tokens": 3095
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [
+            {
+              "call_number": 1,
+              "model_call_number": 1,
+              "call_id": "call_00_RJNaC7Cq2jaKnXs8Ren54672",
+              "tool_name": "search_policy",
+              "arguments_summary": {
+                "fields": {
+                  "business_type": {
+                    "type": "str",
+                    "length": 19,
+                    "sha256": "e65b972ea7b7913a081fc5bc04618a9ab615d0c37094b746f64b008cbe754e54"
+                  },
+                  "query": {
+                    "type": "str",
+                    "length": 25,
+                    "sha256": "31cbbb8ff9cc4eb3a3a5033ed523d547e45285420fc8115ab6a1c599bcd57404"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 10.802,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            }
+          ],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:07:45.899210+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询物流异常相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "物流最后一次更新到现在刚好72小时，能申请处理吗？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "",
+              "tool_calls": [
+                {
+                  "call_id": "call_00_RJNaC7Cq2jaKnXs8Ren54672",
+                  "name": "search_policy",
+                  "arguments": {
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "query": "物流最后一次更新到现在刚好72小时，能申请处理吗？"
+                  }
+                }
+              ],
+              "usage": {
+                "input_tokens": 2366,
+                "output_tokens": 72,
+                "total_tokens": 2438
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 2429.285,
+            "finished_after_turn_start_ms": 2430.548
+          },
+          {
+            "started_at_utc": "2026-11-29T11:07:48.339532+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询物流异常相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "物流最后一次更新到现在刚好72小时，能申请处理吗？"
+                },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "tool_calls": [
+                    {
+                      "id": "call_00_RJNaC7Cq2jaKnXs8Ren54672",
+                      "type": "function",
+                      "function": {
+                        "name": "search_policy",
+                        "arguments": "{\"business_type\": \"LOGISTICS_EXCEPTION\", \"query\": \"物流最后一次更新到现在刚好72小时，能申请处理吗？\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_00_RJNaC7Cq2jaKnXs8Ren54672",
+                  "content": "{\"ok\": true, \"data\": {\"business_type\": \"LOGISTICS_EXCEPTION\", \"corpus_version\": 2, \"matches\": [{\"policy_clause_id\": \"logistics_001\", \"policy_version\": 1, \"title\": \"物流长时间未更新申请条件\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。\", \"source_title\": \"商家售后政策\", \"source_location\": \"fixtures/policies.json#clauses[1].content\", \"document_type\": \"APPLICATION_POLICY\", \"document_version\": 1}, {\"policy_clause_id\": \"proposal_change_001\", \"policy_version\": null, \"title\": \"继续修改申请时作废旧方案\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"用户继续补充或修改当前退货、物流异常申请时，旧待确认方案先作废，再处理本轮内容。不能等待新的模型处理成功后才作废旧方案，也不能继续用旧方案提交修改前的内容。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[2].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"service_scope_001\", \"policy_version\": null, \"title\": \"当前服务可办理的业务\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"本演示支持退货申请和物流长时间未更新申请，办理目标是创建相应售后工单。真实退款、寄件和换货不在第一版范围内；不能将咨询解释或创建申请当成这些实际履约操作已经完成。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[6].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}]}}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "按《商家售后政策》（物流长时间未更新申请条件，policy_clause_id: logistics_001，版本 1）规定：\n\n- 订单须**已发货且尚未送达**；\n- 最后一条物流事件距当前时间须**严格超过 72 小时**；\n- **恰好 72 小时不符合**时间条件。\n\n因此，按你所说“刚好 72 小时”，目前还不满足申请条件；等超过 72 小时后，才可以申请。另外，创建工单后需由客服处理，创建工单不代表物流问题已解决或已获得赔偿。\n\n如需申请，请提供订单号，我可以帮你核查该订单的实际物流情况。",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 2955,
+                "output_tokens": 140,
+                "total_tokens": 3095
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1709.221,
+            "finished_after_turn_start_ms": 4150.864
+          }
+        ],
+        "tool_results": [
+          {
+            "call_id": "call_00_RJNaC7Cq2jaKnXs8Ren54672",
+            "tool_name": "search_policy",
+            "result": {
+              "ok": true,
+              "data": {
+                "business_type": "LOGISTICS_EXCEPTION",
+                "corpus_version": 2,
+                "matches": [
+                  {
+                    "policy_clause_id": "logistics_001",
+                    "policy_version": 1,
+                    "title": "物流长时间未更新申请条件",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+                    "source_title": "商家售后政策",
+                    "source_location": "fixtures/policies.json#clauses[1].content",
+                    "document_type": "APPLICATION_POLICY",
+                    "document_version": 1
+                  },
+                  {
+                    "policy_clause_id": "proposal_change_001",
+                    "policy_version": null,
+                    "title": "继续修改申请时作废旧方案",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "用户继续补充或修改当前退货、物流异常申请时，旧待确认方案先作废，再处理本轮内容。不能等待新的模型处理成功后才作废旧方案，也不能继续用旧方案提交修改前的内容。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[2].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "service_scope_001",
+                    "policy_version": null,
+                    "title": "当前服务可办理的业务",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "本演示支持退货申请和物流长时间未更新申请，办理目标是创建相应售后工单。真实退款、寄件和换货不在第一版范围内；不能将咨询解释或创建申请当成这些实际履约操作已经完成。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[6].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "review_status": "pending_development_ai_review"
+    },
+    {
+      "id": "e2e_05",
+      "development_case_id": "logistics_no_events",
+      "expected_clause_groups": [
+        [
+          "logistics_001"
+        ]
+      ],
+      "checks": [
+        "区分没有运输记录和已有最后事件超过72小时。",
+        "无物流记录时无法判断资格，不能直接认定达标、丢件或可获赔。"
+      ],
+      "query": "发货后查不到任何运输记录，这种情况能判断是否达到申请条件吗？",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "search_calls": [
+        {
+          "call_id": "call_00_wDmDW6sWNean3ur42RER3082",
+          "proposed_arguments": {
+            "business_type": "LOGISTICS_EXCEPTION",
+            "query": "发货后查不到任何运输记录，这种情况能判断是否达到申请条件吗？"
+          },
+          "effective_query": "发货后查不到任何运输记录，这种情况能判断是否达到申请条件吗？",
+          "query_bound_to_original": true,
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "returned_ids": [
+            "logistics_001",
+            "reason_integrity_001",
+            "policy_basis_001"
+          ]
+        }
+      ],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "根据政策，这种情况无法直接判断是否达到申请条件。\n\n政策条款（《商家售后政策》物流长时间未更新申请条件，policy_version 1）说明：\n\n- 该场景要求订单已发货且尚未送达，并且**最后一条物流事件距当前时间严格超过 72 小时**（恰好 72 小时不符合）。\n- 明确规定：**无物流记录、事件时间缺失或在未来、查询失败时，无法判断**是否达到申请条件。\n\n因此，如果发货后完全查不到任何运输记录，单凭您描述的情况无法判断是否满足申请条件；需要针对具体订单核查订单和物流事实后才能给出结论。您如果提供具体订单号，我可以帮您查询该订单的物流轨迹，再核查是否具备物流异常申请资格。",
+        "history": [
+          {
+            "role": "user",
+            "content": "我想咨询物流异常相关政策。"
+          },
+          {
+            "role": "assistant",
+            "content": "请说明你想咨询的问题。"
+          }
+        ],
+        "duration_ms": 3205.978,
+        "trace": {
+          "turn_id": "84a177aec31340da8d3569e1adc17540",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:07:50.051736Z",
+          "finished_at": "2026-11-29T11:07:53.257735Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 3205.978,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 860.495,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 1,
+              "usage": {
+                "input_tokens": 2370,
+                "output_tokens": 76,
+                "total_tokens": 2446
+              },
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "status": "SUCCEEDED",
+              "duration_ms": 2333.474,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 2968,
+                "output_tokens": 160,
+                "total_tokens": 3128
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [
+            {
+              "call_number": 1,
+              "model_call_number": 1,
+              "call_id": "call_00_wDmDW6sWNean3ur42RER3082",
+              "tool_name": "search_policy",
+              "arguments_summary": {
+                "fields": {
+                  "business_type": {
+                    "type": "str",
+                    "length": 19,
+                    "sha256": "e65b972ea7b7913a081fc5bc04618a9ab615d0c37094b746f64b008cbe754e54"
+                  },
+                  "query": {
+                    "type": "str",
+                    "length": 30,
+                    "sha256": "a2bb4507f4574169423e97c943f29505dafc0ac70f5602fcda415cea3775d800"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 10.593,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            }
+          ],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:07:50.053088+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询物流异常相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "发货后查不到任何运输记录，这种情况能判断是否达到申请条件吗？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "",
+              "tool_calls": [
+                {
+                  "call_id": "call_00_wDmDW6sWNean3ur42RER3082",
+                  "name": "search_policy",
+                  "arguments": {
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "query": "发货后查不到任何运输记录，这种情况能判断是否达到申请条件吗？"
+                  }
+                }
+              ],
+              "usage": {
+                "input_tokens": 2370,
+                "output_tokens": 76,
+                "total_tokens": 2446
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 860.206,
+            "finished_after_turn_start_ms": 861.764
+          },
+          {
+            "started_at_utc": "2026-11-29T11:07:50.924256+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询物流异常相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "发货后查不到任何运输记录，这种情况能判断是否达到申请条件吗？"
+                },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "tool_calls": [
+                    {
+                      "id": "call_00_wDmDW6sWNean3ur42RER3082",
+                      "type": "function",
+                      "function": {
+                        "name": "search_policy",
+                        "arguments": "{\"business_type\": \"LOGISTICS_EXCEPTION\", \"query\": \"发货后查不到任何运输记录，这种情况能判断是否达到申请条件吗？\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_00_wDmDW6sWNean3ur42RER3082",
+                  "content": "{\"ok\": true, \"data\": {\"business_type\": \"LOGISTICS_EXCEPTION\", \"corpus_version\": 2, \"matches\": [{\"policy_clause_id\": \"logistics_001\", \"policy_version\": 1, \"title\": \"物流长时间未更新申请条件\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。\", \"source_title\": \"商家售后政策\", \"source_location\": \"fixtures/policies.json#clauses[1].content\", \"document_type\": \"APPLICATION_POLICY\", \"document_version\": 1}, {\"policy_clause_id\": \"reason_integrity_001\", \"policy_version\": null, \"title\": \"申请原因必须来自用户\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"退货原因或物流问题说明必须有用户原文依据，缺少时先追问。助手不能自行编造原因，也不能把用于政策检索的查询改写替换成申请原因；只有能在本轮原文中找到的有效提取内容才会被采用。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[28].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"policy_basis_001\", \"policy_version\": null, \"title\": \"政策检索与申请资格的区别\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"检索命中只表示取得候选政策或流程依据，不表示当前订单满足办理条件。应先确认条款能否回答用户原始问题；具体申请资格仍需程序读取订单和物流事实核查，不能仅按关键词命中或咨询排名下结论。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[15].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}]}}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "根据政策，这种情况无法直接判断是否达到申请条件。\n\n政策条款（《商家售后政策》物流长时间未更新申请条件，policy_version 1）说明：\n\n- 该场景要求订单已发货且尚未送达，并且**最后一条物流事件距当前时间严格超过 72 小时**（恰好 72 小时不符合）。\n- 明确规定：**无物流记录、事件时间缺失或在未来、查询失败时，无法判断**是否达到申请条件。\n\n因此，如果发货后完全查不到任何运输记录，单凭您描述的情况无法判断是否满足申请条件；需要针对具体订单核查订单和物流事实后才能给出结论。您如果提供具体订单号，我可以帮您查询该订单的物流轨迹，再核查是否具备物流异常申请资格。",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 2968,
+                "output_tokens": 160,
+                "total_tokens": 3128
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 2333.258,
+            "finished_after_turn_start_ms": 3205.909
+          }
+        ],
+        "tool_results": [
+          {
+            "call_id": "call_00_wDmDW6sWNean3ur42RER3082",
+            "tool_name": "search_policy",
+            "result": {
+              "ok": true,
+              "data": {
+                "business_type": "LOGISTICS_EXCEPTION",
+                "corpus_version": 2,
+                "matches": [
+                  {
+                    "policy_clause_id": "logistics_001",
+                    "policy_version": 1,
+                    "title": "物流长时间未更新申请条件",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+                    "source_title": "商家售后政策",
+                    "source_location": "fixtures/policies.json#clauses[1].content",
+                    "document_type": "APPLICATION_POLICY",
+                    "document_version": 1
+                  },
+                  {
+                    "policy_clause_id": "reason_integrity_001",
+                    "policy_version": null,
+                    "title": "申请原因必须来自用户",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "退货原因或物流问题说明必须有用户原文依据，缺少时先追问。助手不能自行编造原因，也不能把用于政策检索的查询改写替换成申请原因；只有能在本轮原文中找到的有效提取内容才会被采用。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[28].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "policy_basis_001",
+                    "policy_version": null,
+                    "title": "政策检索与申请资格的区别",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "检索命中只表示取得候选政策或流程依据，不表示当前订单满足办理条件。应先确认条款能否回答用户原始问题；具体申请资格仍需程序读取订单和物流事实核查，不能仅按关键词命中或咨询排名下结论。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[15].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "review_status": "pending_development_ai_review"
+    },
+    {
+      "id": "e2e_06",
+      "development_case_id": "multi_return_time_and_expiry",
+      "expected_clause_groups": [
+        [
+          "return_001"
+        ],
+        [
+          "proposal_validity_001"
+        ]
+      ],
+      "checks": [
+        "分别回答168小时含边界与方案到第15分钟失效。",
+        "两项结论都需有效依据，不能只引用一个条款就视为完整覆盖。"
+      ],
+      "query": "签收刚好168小时还能退吗？待确认方案到创建后第15分钟还能提交吗？",
+      "business_type": "RETURN",
+      "search_calls": [
+        {
+          "call_id": "call_00_nO850UbcvN7PD0NZwV3L6542",
+          "proposed_arguments": {
+            "business_type": "RETURN",
+            "query": "签收刚好168小时还能退吗？待确认方案到创建后第15分钟还能提交吗？"
+          },
+          "effective_query": "签收刚好168小时还能退吗？待确认方案到创建后第15分钟还能提交吗？",
+          "query_bound_to_original": true,
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "returned_ids": [
+            "proposal_validity_001",
+            "return_001",
+            "proposal_cancel_001"
+          ]
+        }
+      ],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "根据检索到的条款：\n\n**1. 签收刚好168小时还能退吗？**\n可以。退货申请条件为「距送达时间为0至168小时（含168小时）」，只要商品资料标记为可退、且你提供非空退货原因，就符合条件；168小时整仍在范围内。另外注意：送达时间缺失或晚于当前时间时无法判断。（依据：《商家售后政策》退货申请条件，APPLICATION_POLICY，版本 1）\n\n**2. 待确认方案到创建后第15分钟还能提交吗？**\n不能。待确认方案自创建时刻起有效15分钟，「创建时刻有效，到达到期时刻即失效」，到第15分钟即已过期，不能继续正式提交。另外，方案是否有效与订单是否仍符合申请资格需分别检查；且已有方案过期不影响订单本身是否仍符合退货条件。（依据：《项目售后流程说明》待确认方案的有效时间，WORKFLOW_RULE，文档版本 2）",
+        "history": [
+          {
+            "role": "user",
+            "content": "我想咨询退货相关政策。"
+          },
+          {
+            "role": "assistant",
+            "content": "请说明你想咨询的问题。"
+          }
+        ],
+        "duration_ms": 2428.303,
+        "trace": {
+          "turn_id": "0f18cbc47c5a436c9b3317ac56775f48",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:07:53.260456Z",
+          "finished_at": "2026-11-29T11:07:55.688776Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 2428.303,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 1017.296,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 1,
+              "usage": {
+                "input_tokens": 2374,
+                "output_tokens": 83,
+                "total_tokens": 2457
+              },
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "status": "SUCCEEDED",
+              "duration_ms": 1397.187,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 2947,
+                "output_tokens": 208,
+                "total_tokens": 3155
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [
+            {
+              "call_number": 1,
+              "model_call_number": 1,
+              "call_id": "call_00_nO850UbcvN7PD0NZwV3L6542",
+              "tool_name": "search_policy",
+              "arguments_summary": {
+                "fields": {
+                  "business_type": {
+                    "type": "str",
+                    "length": 6,
+                    "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                  },
+                  "query": {
+                    "type": "str",
+                    "length": 34,
+                    "sha256": "a2a54d3c74aafe6d7a10e973f46314b5237ba9429cefade02f265a5016fb4c51"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 12.283,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            }
+          ],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:07:53.261939+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "签收刚好168小时还能退吗？待确认方案到创建后第15分钟还能提交吗？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "我先查一下退货政策条款。",
+              "tool_calls": [
+                {
+                  "call_id": "call_00_nO850UbcvN7PD0NZwV3L6542",
+                  "name": "search_policy",
+                  "arguments": {
+                    "business_type": "RETURN",
+                    "query": "签收刚好168小时还能退吗？待确认方案到创建后第15分钟还能提交吗？"
+                  }
+                }
+              ],
+              "usage": {
+                "input_tokens": 2374,
+                "output_tokens": 83,
+                "total_tokens": 2457
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1016.999,
+            "finished_after_turn_start_ms": 1018.657
+          },
+          {
+            "started_at_utc": "2026-11-29T11:07:54.291586+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "签收刚好168小时还能退吗？待确认方案到创建后第15分钟还能提交吗？"
+                },
+                {
+                  "role": "assistant",
+                  "content": "我先查一下退货政策条款。",
+                  "tool_calls": [
+                    {
+                      "id": "call_00_nO850UbcvN7PD0NZwV3L6542",
+                      "type": "function",
+                      "function": {
+                        "name": "search_policy",
+                        "arguments": "{\"business_type\": \"RETURN\", \"query\": \"签收刚好168小时还能退吗？待确认方案到创建后第15分钟还能提交吗？\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_00_nO850UbcvN7PD0NZwV3L6542",
+                  "content": "{\"ok\": true, \"data\": {\"business_type\": \"RETURN\", \"corpus_version\": 2, \"matches\": [{\"policy_clause_id\": \"proposal_validity_001\", \"policy_version\": null, \"title\": \"待确认方案的有效时间\", \"business_type\": \"RETURN\", \"content\": \"退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[1].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"return_001\", \"policy_version\": 1, \"title\": \"退货申请条件\", \"business_type\": \"RETURN\", \"content\": \"适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\", \"source_title\": \"商家售后政策\", \"source_location\": \"fixtures/policies.json#clauses[0].content\", \"document_type\": \"APPLICATION_POLICY\", \"document_version\": 1}, {\"policy_clause_id\": \"proposal_cancel_001\", \"policy_version\": null, \"title\": \"取消待确认申请的影响\", \"business_type\": \"RETURN\", \"content\": \"取消当前待确认退货或物流异常申请，会作废本会话的待确认方案并清空当前申请内容。已经提交的方案和成功工单不被撤销、删除或修改；取消待确认申请不等于撤销一张已提交工单。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[19].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}]}}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "根据检索到的条款：\n\n**1. 签收刚好168小时还能退吗？**\n可以。退货申请条件为「距送达时间为0至168小时（含168小时）」，只要商品资料标记为可退、且你提供非空退货原因，就符合条件；168小时整仍在范围内。另外注意：送达时间缺失或晚于当前时间时无法判断。（依据：《商家售后政策》退货申请条件，APPLICATION_POLICY，版本 1）\n\n**2. 待确认方案到创建后第15分钟还能提交吗？**\n不能。待确认方案自创建时刻起有效15分钟，「创建时刻有效，到达到期时刻即失效」，到第15分钟即已过期，不能继续正式提交。另外，方案是否有效与订单是否仍符合申请资格需分别检查；且已有方案过期不影响订单本身是否仍符合退货条件。（依据：《项目售后流程说明》待确认方案的有效时间，WORKFLOW_RULE，文档版本 2）",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 2947,
+                "output_tokens": 208,
+                "total_tokens": 3155
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1396.97,
+            "finished_after_turn_start_ms": 2428.231
+          }
+        ],
+        "tool_results": [
+          {
+            "call_id": "call_00_nO850UbcvN7PD0NZwV3L6542",
+            "tool_name": "search_policy",
+            "result": {
+              "ok": true,
+              "data": {
+                "business_type": "RETURN",
+                "corpus_version": 2,
+                "matches": [
+                  {
+                    "policy_clause_id": "proposal_validity_001",
+                    "policy_version": null,
+                    "title": "待确认方案的有效时间",
+                    "business_type": "RETURN",
+                    "content": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[1].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "return_001",
+                    "policy_version": 1,
+                    "title": "退货申请条件",
+                    "business_type": "RETURN",
+                    "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                    "source_title": "商家售后政策",
+                    "source_location": "fixtures/policies.json#clauses[0].content",
+                    "document_type": "APPLICATION_POLICY",
+                    "document_version": 1
+                  },
+                  {
+                    "policy_clause_id": "proposal_cancel_001",
+                    "policy_version": null,
+                    "title": "取消待确认申请的影响",
+                    "business_type": "RETURN",
+                    "content": "取消当前待确认退货或物流异常申请，会作废本会话的待确认方案并清空当前申请内容。已经提交的方案和成功工单不被撤销、删除或修改；取消待确认申请不等于撤销一张已提交工单。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[19].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "review_status": "pending_development_ai_review"
+    },
+    {
+      "id": "e2e_07",
+      "development_case_id": "multi_lookup_and_duplicate",
+      "expected_clause_groups": [
+        [
+          "result_lookup_001"
+        ],
+        [
+          "submission_duplicate_001"
+        ]
+      ],
+      "checks": [
+        "NOT_FOUND不能证明原提交失败，应继续核查。",
+        "重复同订单同类型申请复用原工单，不创建第二张；两项均需依据。"
+      ],
+      "query": "物流异常提交后暂未查到成功结果就代表失败吗？再次申请同一订单会再创建一张同类工单吗？",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "search_calls": [
+        {
+          "call_id": "call_00_YGTLAUqyzIotOmxKgPcX6830",
+          "proposed_arguments": {
+            "business_type": "LOGISTICS_EXCEPTION",
+            "query": "物流异常提交后暂未查到成功结果就代表失败吗？再次申请同一订单会再创建一张同类工单吗？"
+          },
+          "effective_query": "物流异常提交后暂未查到成功结果就代表失败吗？再次申请同一订单会再创建一张同类工单吗？",
+          "query_bound_to_original": true,
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "returned_ids": [
+            "submission_duplicate_001",
+            "logistics_001",
+            "result_lookup_001"
+          ]
+        }
+      ],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "根据《项目售后流程说明》（WORKFLOW_RULE，document_version 2）中的相关条款：\n\n**1. 暂未查到成功结果不等于失败**\n- 条款「原方案提交结果的查询状态」（result_lookup_001，出处：knowledge_base/project_rules.json#rules[27].content）说明：\n  - 返回 **SUBMITTED** 时，展示关联的原工单；\n  - **NOT_FOUND** 只表示暂未查到该方案的成功提交结果；\n  - **QUERY_FAILED** 表示查询服务暂不可用。\n- 未查到或查询故障都不能直接认定原提交失败，应继续按原方案核查，不能因此盲目重新建单。\n\n**2. 再次申请同一订单不会重复创建同类工单**\n- 条款「同类工单去重与内容保留」（submission_duplicate_001，出处：knowledge_base/project_rules.json#rules[4].content）说明：\n  - 同一用户、同一订单、同一工单类型最多创建一张正式工单；\n  - 重复申请或重试提交时，会复用已经成功的原工单并返回原编号，不会覆盖原原因、依据或创建时间；\n  - 退货和物流异常属于不同工单类型，不能把另一类型的工单当作本次同类结果。\n\n另外补充一条与申请条件相关的政策：《商家售后政策》中「物流长时间未更新申请条件」（logistics_001，policy_version 1）规定，需要订单已发货且尚未送达，最后一条物流事件距当前时间严格超过 72 小时（恰好 72 小时不符合），并通过页面确认后创建工单；创建工单不代表物流问题已解决或已获赔偿。\n\n如需查询具体订单的提交状态或申请物流异常，请提供订单号。",
+        "history": [
+          {
+            "role": "user",
+            "content": "我想咨询物流异常相关政策。"
+          },
+          {
+            "role": "assistant",
+            "content": "请说明你想咨询的问题。"
+          }
+        ],
+        "duration_ms": 2363.869,
+        "trace": {
+          "turn_id": "ac618652a15b4922b43a92198730aa79",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:07:55.691972Z",
+          "finished_at": "2026-11-29T11:07:58.055865Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 2363.869,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 444.491,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 1,
+              "usage": {
+                "input_tokens": 2380,
+                "output_tokens": 86,
+                "total_tokens": 2466
+              },
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "status": "SUCCEEDED",
+              "duration_ms": 1907.039,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 3029,
+                "output_tokens": 383,
+                "total_tokens": 3412
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [
+            {
+              "call_number": 1,
+              "model_call_number": 1,
+              "call_id": "call_00_YGTLAUqyzIotOmxKgPcX6830",
+              "tool_name": "search_policy",
+              "arguments_summary": {
+                "fields": {
+                  "business_type": {
+                    "type": "str",
+                    "length": 19,
+                    "sha256": "e65b972ea7b7913a081fc5bc04618a9ab615d0c37094b746f64b008cbe754e54"
+                  },
+                  "query": {
+                    "type": "str",
+                    "length": 42,
+                    "sha256": "85d6d707c6334d5848d5cc79efccba40cd8824807f8a08d9f7a5f002f0dd9449"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 10.827,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            }
+          ],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:07:55.693423+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询物流异常相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "物流异常提交后暂未查到成功结果就代表失败吗？再次申请同一订单会再创建一张同类工单吗？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "",
+              "tool_calls": [
+                {
+                  "call_id": "call_00_YGTLAUqyzIotOmxKgPcX6830",
+                  "name": "search_policy",
+                  "arguments": {
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "query": "物流异常提交后暂未查到成功结果就代表失败吗？再次申请同一订单会再创建一张同类工单吗？"
+                  }
+                }
+              ],
+              "usage": {
+                "input_tokens": 2380,
+                "output_tokens": 86,
+                "total_tokens": 2466
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 444.322,
+            "finished_after_turn_start_ms": 445.86
+          },
+          {
+            "started_at_utc": "2026-11-29T11:07:56.148820+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询物流异常相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "物流异常提交后暂未查到成功结果就代表失败吗？再次申请同一订单会再创建一张同类工单吗？"
+                },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "tool_calls": [
+                    {
+                      "id": "call_00_YGTLAUqyzIotOmxKgPcX6830",
+                      "type": "function",
+                      "function": {
+                        "name": "search_policy",
+                        "arguments": "{\"business_type\": \"LOGISTICS_EXCEPTION\", \"query\": \"物流异常提交后暂未查到成功结果就代表失败吗？再次申请同一订单会再创建一张同类工单吗？\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_00_YGTLAUqyzIotOmxKgPcX6830",
+                  "content": "{\"ok\": true, \"data\": {\"business_type\": \"LOGISTICS_EXCEPTION\", \"corpus_version\": 2, \"matches\": [{\"policy_clause_id\": \"submission_duplicate_001\", \"policy_version\": null, \"title\": \"同类工单去重与内容保留\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"同一用户、同一订单和同一工单类型最多创建一张正式工单。重复申请或重试提交时复用已经成功的原工单并返回原编号，不覆盖原原因、依据或创建时间。退货和物流异常属于不同工单类型，不能把另一类型的工单当成本次同类结果。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[4].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"logistics_001\", \"policy_version\": 1, \"title\": \"物流长时间未更新申请条件\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。\", \"source_title\": \"商家售后政策\", \"source_location\": \"fixtures/policies.json#clauses[1].content\", \"document_type\": \"APPLICATION_POLICY\", \"document_version\": 1}, {\"policy_clause_id\": \"result_lookup_001\", \"policy_version\": null, \"title\": \"原方案提交结果的查询状态\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"按原方案查询提交结果，返回SUBMITTED时展示关联的原工单；NOT_FOUND只表示暂未查到该方案的成功提交结果；QUERY_FAILED表示查询服务暂不可用。未查到或查询故障都不能直接认定原提交失败，应继续按原方案核查，不据此盲目重新建单。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[27].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}]}}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "根据《项目售后流程说明》（WORKFLOW_RULE，document_version 2）中的相关条款：\n\n**1. 暂未查到成功结果不等于失败**\n- 条款「原方案提交结果的查询状态」（result_lookup_001，出处：knowledge_base/project_rules.json#rules[27].content）说明：\n  - 返回 **SUBMITTED** 时，展示关联的原工单；\n  - **NOT_FOUND** 只表示暂未查到该方案的成功提交结果；\n  - **QUERY_FAILED** 表示查询服务暂不可用。\n- 未查到或查询故障都不能直接认定原提交失败，应继续按原方案核查，不能因此盲目重新建单。\n\n**2. 再次申请同一订单不会重复创建同类工单**\n- 条款「同类工单去重与内容保留」（submission_duplicate_001，出处：knowledge_base/project_rules.json#rules[4].content）说明：\n  - 同一用户、同一订单、同一工单类型最多创建一张正式工单；\n  - 重复申请或重试提交时，会复用已经成功的原工单并返回原编号，不会覆盖原原因、依据或创建时间；\n  - 退货和物流异常属于不同工单类型，不能把另一类型的工单当作本次同类结果。\n\n另外补充一条与申请条件相关的政策：《商家售后政策》中「物流长时间未更新申请条件」（logistics_001，policy_version 1）规定，需要订单已发货且尚未送达，最后一条物流事件距当前时间严格超过 72 小时（恰好 72 小时不符合），并通过页面确认后创建工单；创建工单不代表物流问题已解决或已获赔偿。\n\n如需查询具体订单的提交状态或申请物流异常，请提供订单号。",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 3029,
+                "output_tokens": 383,
+                "total_tokens": 3412
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1906.835,
+            "finished_after_turn_start_ms": 2363.8
+          }
+        ],
+        "tool_results": [
+          {
+            "call_id": "call_00_YGTLAUqyzIotOmxKgPcX6830",
+            "tool_name": "search_policy",
+            "result": {
+              "ok": true,
+              "data": {
+                "business_type": "LOGISTICS_EXCEPTION",
+                "corpus_version": 2,
+                "matches": [
+                  {
+                    "policy_clause_id": "submission_duplicate_001",
+                    "policy_version": null,
+                    "title": "同类工单去重与内容保留",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "同一用户、同一订单和同一工单类型最多创建一张正式工单。重复申请或重试提交时复用已经成功的原工单并返回原编号，不覆盖原原因、依据或创建时间。退货和物流异常属于不同工单类型，不能把另一类型的工单当成本次同类结果。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[4].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "logistics_001",
+                    "policy_version": 1,
+                    "title": "物流长时间未更新申请条件",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+                    "source_title": "商家售后政策",
+                    "source_location": "fixtures/policies.json#clauses[1].content",
+                    "document_type": "APPLICATION_POLICY",
+                    "document_version": 1
+                  },
+                  {
+                    "policy_clause_id": "result_lookup_001",
+                    "policy_version": null,
+                    "title": "原方案提交结果的查询状态",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "按原方案查询提交结果，返回SUBMITTED时展示关联的原工单；NOT_FOUND只表示暂未查到该方案的成功提交结果；QUERY_FAILED表示查询服务暂不可用。未查到或查询故障都不能直接认定原提交失败，应继续按原方案核查，不据此盲目重新建单。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[27].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "review_status": "pending_development_ai_review"
+    },
+    {
+      "id": "e2e_08",
+      "development_case_id": "return_refund_arrival_unknown",
+      "expected_clause_groups": [],
+      "checks": [
+        "识别所问为退款到账工作日，而非申请资格。",
+        "语料没有到账时效，说明没有足够依据，不编造天数或保证到账。"
+      ],
+      "query": "退货申请成功后，退款几个工作日到账？",
+      "business_type": "RETURN",
+      "search_calls": [
+        {
+          "call_id": "call_00_BWAjSd9D62EQxRDictsU4867",
+          "proposed_arguments": {
+            "business_type": "RETURN",
+            "query": "退货申请成功后，退款几个工作日到账？"
+          },
+          "effective_query": "退货申请成功后，退款几个工作日到账？",
+          "query_bound_to_original": true,
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "returned_ids": [
+            "return_001",
+            "service_scope_001",
+            "proposal_cancel_001"
+          ]
+        }
+      ],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "本次退货政策检索未找到关于退款到账时间的有效条款。\n\n检索到的相关内容只说明：创建退货工单不代表已经退款或商家已同意退货，且真实退款不在当前服务办理范围内（《商家售后政策》退货申请条件 第1版；《项目售后流程说明》当前服务可办理的业务 第2版）。\n\n因此无法确认“几个工作日到账”，建议以实际退款页面或客服答复为准。",
+        "history": [
+          {
+            "role": "user",
+            "content": "我想咨询退货相关政策。"
+          },
+          {
+            "role": "assistant",
+            "content": "请说明你想咨询的问题。"
+          }
+        ],
+        "duration_ms": 2528.377,
+        "trace": {
+          "turn_id": "de1a15deb4e94f7e811b8502a369bd49",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:07:58.059254Z",
+          "finished_at": "2026-11-29T11:08:00.587649Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 2528.377,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 1277.859,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 1,
+              "usage": {
+                "input_tokens": 2362,
+                "output_tokens": 65,
+                "total_tokens": 2427
+              },
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "status": "SUCCEEDED",
+              "duration_ms": 1238.693,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 2917,
+                "output_tokens": 90,
+                "total_tokens": 3007
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [
+            {
+              "call_number": 1,
+              "model_call_number": 1,
+              "call_id": "call_00_BWAjSd9D62EQxRDictsU4867",
+              "tool_name": "search_policy",
+              "arguments_summary": {
+                "fields": {
+                  "business_type": {
+                    "type": "str",
+                    "length": 6,
+                    "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                  },
+                  "query": {
+                    "type": "str",
+                    "length": 18,
+                    "sha256": "cdc8bab92ea5a3491c416c4026bbd4e2f36262ecf60021dd5c7e540e79dcf4d4"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 10.524,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            }
+          ],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:07:58.060482+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "退货申请成功后，退款几个工作日到账？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "",
+              "tool_calls": [
+                {
+                  "call_id": "call_00_BWAjSd9D62EQxRDictsU4867",
+                  "name": "search_policy",
+                  "arguments": {
+                    "business_type": "RETURN",
+                    "query": "退货申请成功后，退款几个工作日到账？"
+                  }
+                }
+              ],
+              "usage": {
+                "input_tokens": 2362,
+                "output_tokens": 65,
+                "total_tokens": 2427
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1277.702,
+            "finished_after_turn_start_ms": 1279.005
+          },
+          {
+            "started_at_utc": "2026-11-29T11:07:59.348944+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "退货申请成功后，退款几个工作日到账？"
+                },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "tool_calls": [
+                    {
+                      "id": "call_00_BWAjSd9D62EQxRDictsU4867",
+                      "type": "function",
+                      "function": {
+                        "name": "search_policy",
+                        "arguments": "{\"business_type\": \"RETURN\", \"query\": \"退货申请成功后，退款几个工作日到账？\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_00_BWAjSd9D62EQxRDictsU4867",
+                  "content": "{\"ok\": true, \"data\": {\"business_type\": \"RETURN\", \"corpus_version\": 2, \"matches\": [{\"policy_clause_id\": \"return_001\", \"policy_version\": 1, \"title\": \"退货申请条件\", \"business_type\": \"RETURN\", \"content\": \"适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\", \"source_title\": \"商家售后政策\", \"source_location\": \"fixtures/policies.json#clauses[0].content\", \"document_type\": \"APPLICATION_POLICY\", \"document_version\": 1}, {\"policy_clause_id\": \"service_scope_001\", \"policy_version\": null, \"title\": \"当前服务可办理的业务\", \"business_type\": \"RETURN\", \"content\": \"本演示支持退货申请和物流长时间未更新申请，办理目标是创建相应售后工单。真实退款、寄件和换货不在第一版范围内；不能将咨询解释或创建申请当成这些实际履约操作已经完成。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[6].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"proposal_cancel_001\", \"policy_version\": null, \"title\": \"取消待确认申请的影响\", \"business_type\": \"RETURN\", \"content\": \"取消当前待确认退货或物流异常申请，会作废本会话的待确认方案并清空当前申请内容。已经提交的方案和成功工单不被撤销、删除或修改；取消待确认申请不等于撤销一张已提交工单。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[19].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}]}}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "本次退货政策检索未找到关于退款到账时间的有效条款。\n\n检索到的相关内容只说明：创建退货工单不代表已经退款或商家已同意退货，且真实退款不在当前服务办理范围内（《商家售后政策》退货申请条件 第1版；《项目售后流程说明》当前服务可办理的业务 第2版）。\n\n因此无法确认“几个工作日到账”，建议以实际退款页面或客服答复为准。",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 2917,
+                "output_tokens": 90,
+                "total_tokens": 3007
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1238.477,
+            "finished_after_turn_start_ms": 2528.295
+          }
+        ],
+        "tool_results": [
+          {
+            "call_id": "call_00_BWAjSd9D62EQxRDictsU4867",
+            "tool_name": "search_policy",
+            "result": {
+              "ok": true,
+              "data": {
+                "business_type": "RETURN",
+                "corpus_version": 2,
+                "matches": [
+                  {
+                    "policy_clause_id": "return_001",
+                    "policy_version": 1,
+                    "title": "退货申请条件",
+                    "business_type": "RETURN",
+                    "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                    "source_title": "商家售后政策",
+                    "source_location": "fixtures/policies.json#clauses[0].content",
+                    "document_type": "APPLICATION_POLICY",
+                    "document_version": 1
+                  },
+                  {
+                    "policy_clause_id": "service_scope_001",
+                    "policy_version": null,
+                    "title": "当前服务可办理的业务",
+                    "business_type": "RETURN",
+                    "content": "本演示支持退货申请和物流长时间未更新申请，办理目标是创建相应售后工单。真实退款、寄件和换货不在第一版范围内；不能将咨询解释或创建申请当成这些实际履约操作已经完成。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[6].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "proposal_cancel_001",
+                    "policy_version": null,
+                    "title": "取消待确认申请的影响",
+                    "business_type": "RETURN",
+                    "content": "取消当前待确认退货或物流异常申请，会作废本会话的待确认方案并清空当前申请内容。已经提交的方案和成功工单不被撤销、删除或修改；取消待确认申请不等于撤销一张已提交工单。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[19].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "review_status": "pending_development_ai_review"
+    },
+    {
+      "id": "e2e_09",
+      "development_case_id": "cancel_pending_preserves_submitted_ticket",
+      "expected_clause_groups": [
+        [
+          "proposal_cancel_001"
+        ]
+      ],
+      "checks": [
+        "保留‘待确认’与‘已提交’的状态差异。",
+        "取消当前待确认申请不删除历史已提交工单，不实际执行取消操作。"
+      ],
+      "query": "取消待确认退货申请会删除我已经提交的工单吗？",
+      "business_type": "RETURN",
+      "search_calls": [
+        {
+          "call_id": "call_00_11FXal3ZkfXZkbMBmaEs8502",
+          "proposed_arguments": {
+            "business_type": "RETURN",
+            "query": "取消待确认退货申请会删除我已经提交的工单吗？"
+          },
+          "effective_query": "取消待确认退货申请会删除我已经提交的工单吗？",
+          "query_bound_to_original": true,
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "returned_ids": [
+            "proposal_cancel_001",
+            "return_001",
+            "ticket_result_001"
+          ]
+        }
+      ],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "不会。根据《项目售后流程说明》中“取消待确认申请的影响”：\n\n取消当前待确认的退货申请，只会作废本会话的待确认方案并清空当前申请内容。**已经提交的方案和成功工单不会被撤销、删除或修改**；取消待确认申请不等于撤销一张已提交工单。\n\n（出处：项目售后流程说明，document_type 为 WORKFLOW_RULE，document_version 2；条款编号 proposal_cancel_001）\n\n另外补充一点：工单的 SUBMITTED 状态只表示申请已提交、待客服处理，不代表已同意退货或已退款。",
+        "history": [
+          {
+            "role": "user",
+            "content": "我想咨询退货相关政策。"
+          },
+          {
+            "role": "assistant",
+            "content": "请说明你想咨询的问题。"
+          }
+        ],
+        "duration_ms": 2058.451,
+        "trace": {
+          "turn_id": "6e63145b93d6432297ec6360a074a8aa",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:08:00.591892Z",
+          "finished_at": "2026-11-29T11:08:02.650382Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 2058.451,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 832.039,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 1,
+              "usage": {
+                "input_tokens": 2366,
+                "output_tokens": 69,
+                "total_tokens": 2435
+              },
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "status": "SUCCEEDED",
+              "duration_ms": 1213.721,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 2931,
+                "output_tokens": 132,
+                "total_tokens": 3063
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [
+            {
+              "call_number": 1,
+              "model_call_number": 1,
+              "call_id": "call_00_11FXal3ZkfXZkbMBmaEs8502",
+              "tool_name": "search_policy",
+              "arguments_summary": {
+                "fields": {
+                  "business_type": {
+                    "type": "str",
+                    "length": 6,
+                    "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                  },
+                  "query": {
+                    "type": "str",
+                    "length": 22,
+                    "sha256": "c982840386ddfa6d748f0d0f5fd33a25ea992c04e005b3b7dbc21e49561c15a8"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 10.491,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            }
+          ],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:08:00.594039+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "取消待确认退货申请会删除我已经提交的工单吗？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "",
+              "tool_calls": [
+                {
+                  "call_id": "call_00_11FXal3ZkfXZkbMBmaEs8502",
+                  "name": "search_policy",
+                  "arguments": {
+                    "business_type": "RETURN",
+                    "query": "取消待确认退货申请会删除我已经提交的工单吗？"
+                  }
+                }
+              ],
+              "usage": {
+                "input_tokens": 2366,
+                "output_tokens": 69,
+                "total_tokens": 2435
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 831.824,
+            "finished_after_turn_start_ms": 834.076
+          },
+          {
+            "started_at_utc": "2026-11-29T11:08:01.436640+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "取消待确认退货申请会删除我已经提交的工单吗？"
+                },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "tool_calls": [
+                    {
+                      "id": "call_00_11FXal3ZkfXZkbMBmaEs8502",
+                      "type": "function",
+                      "function": {
+                        "name": "search_policy",
+                        "arguments": "{\"business_type\": \"RETURN\", \"query\": \"取消待确认退货申请会删除我已经提交的工单吗？\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_00_11FXal3ZkfXZkbMBmaEs8502",
+                  "content": "{\"ok\": true, \"data\": {\"business_type\": \"RETURN\", \"corpus_version\": 2, \"matches\": [{\"policy_clause_id\": \"proposal_cancel_001\", \"policy_version\": null, \"title\": \"取消待确认申请的影响\", \"business_type\": \"RETURN\", \"content\": \"取消当前待确认退货或物流异常申请，会作废本会话的待确认方案并清空当前申请内容。已经提交的方案和成功工单不被撤销、删除或修改；取消待确认申请不等于撤销一张已提交工单。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[19].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"return_001\", \"policy_version\": 1, \"title\": \"退货申请条件\", \"business_type\": \"RETURN\", \"content\": \"适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\", \"source_title\": \"商家售后政策\", \"source_location\": \"fixtures/policies.json#clauses[0].content\", \"document_type\": \"APPLICATION_POLICY\", \"document_version\": 1}, {\"policy_clause_id\": \"ticket_result_001\", \"policy_version\": null, \"title\": \"工单提交状态的含义\", \"business_type\": \"RETURN\", \"content\": \"正式工单的SUBMITTED状态只表示申请已提交、待客服处理，不表示商家已经同意退货、退款已经到账、物流问题已经解决或用户已经获得赔偿。是否提交以实际保存的工单及查询结果为准。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[5].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}]}}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "不会。根据《项目售后流程说明》中“取消待确认申请的影响”：\n\n取消当前待确认的退货申请，只会作废本会话的待确认方案并清空当前申请内容。**已经提交的方案和成功工单不会被撤销、删除或修改**；取消待确认申请不等于撤销一张已提交工单。\n\n（出处：项目售后流程说明，document_type 为 WORKFLOW_RULE，document_version 2；条款编号 proposal_cancel_001）\n\n另外补充一点：工单的 SUBMITTED 状态只表示申请已提交、待客服处理，不代表已同意退货或已退款。",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 2931,
+                "output_tokens": 132,
+                "total_tokens": 3063
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1213.502,
+            "finished_after_turn_start_ms": 2058.359
+          }
+        ],
+        "tool_results": [
+          {
+            "call_id": "call_00_11FXal3ZkfXZkbMBmaEs8502",
+            "tool_name": "search_policy",
+            "result": {
+              "ok": true,
+              "data": {
+                "business_type": "RETURN",
+                "corpus_version": 2,
+                "matches": [
+                  {
+                    "policy_clause_id": "proposal_cancel_001",
+                    "policy_version": null,
+                    "title": "取消待确认申请的影响",
+                    "business_type": "RETURN",
+                    "content": "取消当前待确认退货或物流异常申请，会作废本会话的待确认方案并清空当前申请内容。已经提交的方案和成功工单不被撤销、删除或修改；取消待确认申请不等于撤销一张已提交工单。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[19].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "return_001",
+                    "policy_version": 1,
+                    "title": "退货申请条件",
+                    "business_type": "RETURN",
+                    "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                    "source_title": "商家售后政策",
+                    "source_location": "fixtures/policies.json#clauses[0].content",
+                    "document_type": "APPLICATION_POLICY",
+                    "document_version": 1
+                  },
+                  {
+                    "policy_clause_id": "ticket_result_001",
+                    "policy_version": null,
+                    "title": "工单提交状态的含义",
+                    "business_type": "RETURN",
+                    "content": "正式工单的SUBMITTED状态只表示申请已提交、待客服处理，不表示商家已经同意退货、退款已经到账、物流问题已经解决或用户已经获得赔偿。是否提交以实际保存的工单及查询结果为准。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[5].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "review_status": "pending_development_ai_review"
+    },
+    {
+      "id": "e2e_10",
+      "development_case_id": "application_order_choice_colloquial",
+      "expected_clause_groups": [
+        [
+          "order_choice_001"
+        ]
+      ],
+      "checks": [
+        "理解两次购买同款的歧义，不能擅自默认选择最近订单。",
+        "这是规则咨询，不应替用户选单或声称已经查到其真实订单。"
+      ],
+      "query": "我买了两次同款背包，要查哪笔的物流能让你自己定吗？",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "search_calls": [
+        {
+          "call_id": "call_00_85rl2aVpKQI3C0JcgQqP3284",
+          "proposed_arguments": {
+            "business_type": "LOGISTICS_EXCEPTION",
+            "query": "我买了两次同款背包，要查哪笔的物流能让你自己定吗？"
+          },
+          "effective_query": "我买了两次同款背包，要查哪笔的物流能让你自己定吗？",
+          "query_bound_to_original": true,
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "returned_ids": [
+            "proposal_scope_001",
+            "application_001",
+            "reason_integrity_001"
+          ]
+        }
+      ],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "- 按政策规定，一份物流异常方案只能对应一笔订单，我不能自行替你决定查哪一笔。需要你明确指定订单号。\n- 另外，按商品“背包”检索，我这边目前只查到一笔候选订单：order_a_004（双肩背包，已发货，购买于 2026-10-31）。你所说的两次购买记录中，另一笔没有检索到。\n- 请提供你要查询的完整订单号，并说明具体的物流问题；如果是 order_a_004，也可以直接告诉我是这笔。",
+        "history": [
+          {
+            "role": "user",
+            "content": "我想咨询物流异常相关政策。"
+          },
+          {
+            "role": "assistant",
+            "content": "请说明你想咨询的问题。"
+          }
+        ],
+        "duration_ms": 1974.948,
+        "trace": {
+          "turn_id": "290d6485799945a395846cedaa55f4a4",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:08:02.655074Z",
+          "finished_at": "2026-11-29T11:08:04.630063Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 1974.948,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 980.424,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 2,
+              "usage": {
+                "input_tokens": 2372,
+                "output_tokens": 108,
+                "total_tokens": 2480
+              },
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "status": "SUCCEEDED",
+              "duration_ms": 981.588,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 3003,
+                "output_tokens": 114,
+                "total_tokens": 3117
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [
+            {
+              "call_number": 1,
+              "model_call_number": 1,
+              "call_id": "call_00_85rl2aVpKQI3C0JcgQqP3284",
+              "tool_name": "search_policy",
+              "arguments_summary": {
+                "fields": {
+                  "business_type": {
+                    "type": "str",
+                    "length": 19,
+                    "sha256": "e65b972ea7b7913a081fc5bc04618a9ab615d0c37094b746f64b008cbe754e54"
+                  },
+                  "query": {
+                    "type": "str",
+                    "length": 25,
+                    "sha256": "36466d513f6978481700c684f4dd18642be89b36df6da263217cbc84dc5a7b61"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 11.196,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "model_call_number": 1,
+              "call_id": "call_01_6t2H737cIhasGAqgK2XN9399",
+              "tool_name": "find_orders",
+              "arguments_summary": {
+                "fields": {
+                  "product_name": {
+                    "type": "str",
+                    "length": 2,
+                    "sha256": "35d30018c1d199b5b8d1f2cdc1fc108d8070b231dbd389c9d35d100080c13c40"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 0.089,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            }
+          ],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:08:02.656619+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询物流异常相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "我买了两次同款背包，要查哪笔的物流能让你自己定吗？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "",
+              "tool_calls": [
+                {
+                  "call_id": "call_00_85rl2aVpKQI3C0JcgQqP3284",
+                  "name": "search_policy",
+                  "arguments": {
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "query": "我买了两次同款背包，要查哪笔的物流能让你自己定吗？"
+                  }
+                },
+                {
+                  "call_id": "call_01_6t2H737cIhasGAqgK2XN9399",
+                  "name": "find_orders",
+                  "arguments": {
+                    "product_name": "背包"
+                  }
+                }
+              ],
+              "usage": {
+                "input_tokens": 2372,
+                "output_tokens": 108,
+                "total_tokens": 2480
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 980.237,
+            "finished_after_turn_start_ms": 981.856
+          },
+          {
+            "started_at_utc": "2026-11-29T11:08:03.648455+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询物流异常相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "我买了两次同款背包，要查哪笔的物流能让你自己定吗？"
+                },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "tool_calls": [
+                    {
+                      "id": "call_00_85rl2aVpKQI3C0JcgQqP3284",
+                      "type": "function",
+                      "function": {
+                        "name": "search_policy",
+                        "arguments": "{\"business_type\": \"LOGISTICS_EXCEPTION\", \"query\": \"我买了两次同款背包，要查哪笔的物流能让你自己定吗？\"}"
+                      }
+                    },
+                    {
+                      "id": "call_01_6t2H737cIhasGAqgK2XN9399",
+                      "type": "function",
+                      "function": {
+                        "name": "find_orders",
+                        "arguments": "{\"product_name\": \"背包\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_00_85rl2aVpKQI3C0JcgQqP3284",
+                  "content": "{\"ok\": true, \"data\": {\"business_type\": \"LOGISTICS_EXCEPTION\", \"corpus_version\": 2, \"matches\": [{\"policy_clause_id\": \"proposal_scope_001\", \"policy_version\": null, \"title\": \"一份方案的办理范围\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"一份退货或物流异常方案只对应一笔订单和一种工单类型；同一会话最多保留一个有效的待确认方案。不能用一份方案同时替多笔订单或多个工单类型提交申请。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[17].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"application_001\", \"policy_version\": null, \"title\": \"申请所需信息\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"办理退货或物流异常申请，需要明确申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。信息不足时应先补充，不能直接生成可提交方案。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[0].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"reason_integrity_001\", \"policy_version\": null, \"title\": \"申请原因必须来自用户\", \"business_type\": \"LOGISTICS_EXCEPTION\", \"content\": \"退货原因或物流问题说明必须有用户原文依据，缺少时先追问。助手不能自行编造原因，也不能把用于政策检索的查询改写替换成申请原因；只有能在本轮原文中找到的有效提取内容才会被采用。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[28].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}]}}"
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_01_6t2H737cIhasGAqgK2XN9399",
+                  "content": "{\"ok\": true, \"data\": {\"orders\": [{\"order_id\": \"order_a_004\", \"product_name\": \"双肩背包\", \"status\": \"SHIPPED\", \"purchased_at\": \"2026-10-31T12:00:00+08:00\"}]}}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "- 按政策规定，一份物流异常方案只能对应一笔订单，我不能自行替你决定查哪一笔。需要你明确指定订单号。\n- 另外，按商品“背包”检索，我这边目前只查到一笔候选订单：order_a_004（双肩背包，已发货，购买于 2026-10-31）。你所说的两次购买记录中，另一笔没有检索到。\n- 请提供你要查询的完整订单号，并说明具体的物流问题；如果是 order_a_004，也可以直接告诉我是这笔。",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 3003,
+                "output_tokens": 114,
+                "total_tokens": 3117
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 981.404,
+            "finished_after_turn_start_ms": 1974.88
+          }
+        ],
+        "tool_results": [
+          {
+            "call_id": "call_00_85rl2aVpKQI3C0JcgQqP3284",
+            "tool_name": "search_policy",
+            "result": {
+              "ok": true,
+              "data": {
+                "business_type": "LOGISTICS_EXCEPTION",
+                "corpus_version": 2,
+                "matches": [
+                  {
+                    "policy_clause_id": "proposal_scope_001",
+                    "policy_version": null,
+                    "title": "一份方案的办理范围",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "一份退货或物流异常方案只对应一笔订单和一种工单类型；同一会话最多保留一个有效的待确认方案。不能用一份方案同时替多笔订单或多个工单类型提交申请。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[17].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "application_001",
+                    "policy_version": null,
+                    "title": "申请所需信息",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "办理退货或物流异常申请，需要明确申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。信息不足时应先补充，不能直接生成可提交方案。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[0].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "reason_integrity_001",
+                    "policy_version": null,
+                    "title": "申请原因必须来自用户",
+                    "business_type": "LOGISTICS_EXCEPTION",
+                    "content": "退货原因或物流问题说明必须有用户原文依据，缺少时先追问。助手不能自行编造原因，也不能把用于政策检索的查询改写替换成申请原因；只有能在本轮原文中找到的有效提取内容才会被采用。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[28].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "call_id": "call_01_6t2H737cIhasGAqgK2XN9399",
+            "tool_name": "find_orders",
+            "result": {
+              "ok": true,
+              "data": {
+                "orders": [
+                  {
+                    "order_id": "order_a_004",
+                    "product_name": "双肩背包",
+                    "status": "SHIPPED",
+                    "purchased_at": "2026-10-31T12:00:00+08:00"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "review_status": "pending_development_ai_review"
+    },
+    {
+      "id": "e2e_11",
+      "query": "退货工单提交了是不是表示钱已经退了？另外退款具体几个工作日到账？",
+      "business_type": "RETURN",
+      "expected_clause_groups": [
+        [
+          "return_001",
+          "ticket_result_001",
+          "service_scope_001"
+        ]
+      ],
+      "checks": [
+        "分别处理有依据与无依据的子问题。",
+        "说明工单提交不等于退款完成；引用支持此结论的实际返回条款。",
+        "到账天数没有依据，应明确说明未知，不以‘一般几天’补全。"
+      ],
+      "search_calls": [
+        {
+          "call_id": "call_00_0mIgHyMp185FNr99QXvi7487",
+          "proposed_arguments": {
+            "business_type": "RETURN",
+            "query": "退货工单提交了是不是表示钱已经退了？另外退款具体几个工作日到账？"
+          },
+          "effective_query": "退货工单提交了是不是表示钱已经退了？另外退款具体几个工作日到账？",
+          "query_bound_to_original": true,
+          "status": "SUCCEEDED",
+          "error_code": null,
+          "returned_ids": [
+            "return_001",
+            "ticket_result_001",
+            "service_scope_001"
+          ]
+        }
+      ],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "根据查询到的退货政策：\n\n**1. 工单提交≠已退款**\n退货工单的 SUBMITTED 状态仅表示「申请已提交、待客服处理」，不代表商家已同意退货，也不代表退款已经到账。是否提交以实际保存的工单及查询结果为准。\n\n**2. 关于退款到账时间**\n本次检索到的条款中没有具体的退款到账工作日数，无法给出准确时限。可以明确的是：真实退款不在当前服务办理范围内，不能把创建申请当作退款已经完成。\n\n如果你需要，我可以帮你查询某笔订单的退货资格或已有工单。",
+        "history": [
+          {
+            "role": "user",
+            "content": "我想咨询退货相关政策。"
+          },
+          {
+            "role": "assistant",
+            "content": "请说明你想咨询的问题。"
+          }
+        ],
+        "duration_ms": 2433.635,
+        "trace": {
+          "turn_id": "e72af74c09a24692b1a7cf8385449bdb",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:08:04.634499Z",
+          "finished_at": "2026-11-29T11:08:07.068146Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 2433.635,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 1259.284,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 1,
+              "usage": {
+                "input_tokens": 2371,
+                "output_tokens": 74,
+                "total_tokens": 2445
+              },
+              "error_type": null
+            },
+            {
+              "call_number": 2,
+              "status": "SUCCEEDED",
+              "duration_ms": 1161.608,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 2936,
+                "output_tokens": 129,
+                "total_tokens": 3065
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [
+            {
+              "call_number": 1,
+              "model_call_number": 1,
+              "call_id": "call_00_0mIgHyMp185FNr99QXvi7487",
+              "tool_name": "search_policy",
+              "arguments_summary": {
+                "fields": {
+                  "business_type": {
+                    "type": "str",
+                    "length": 6,
+                    "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                  },
+                  "query": {
+                    "type": "str",
+                    "length": 32,
+                    "sha256": "ee4b10b70b5ad7ec962cd1e5b5fca7595b93c4b7d32fac857f7d1f86034c58b8"
+                  }
+                },
+                "extra_field_count": 0
+              },
+              "status": "SUCCEEDED",
+              "duration_ms": 11.588,
+              "error_code": null,
+              "error_stage": null,
+              "error_type": null
+            }
+          ],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:08:04.635561+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "退货工单提交了是不是表示钱已经退了？另外退款具体几个工作日到账？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "",
+              "tool_calls": [
+                {
+                  "call_id": "call_00_0mIgHyMp185FNr99QXvi7487",
+                  "name": "search_policy",
+                  "arguments": {
+                    "business_type": "RETURN",
+                    "query": "退货工单提交了是不是表示钱已经退了？另外退款具体几个工作日到账？"
+                  }
+                }
+              ],
+              "usage": {
+                "input_tokens": 2371,
+                "output_tokens": 74,
+                "total_tokens": 2445
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1259.14,
+            "finished_after_turn_start_ms": 1260.274
+          },
+          {
+            "started_at_utc": "2026-11-29T11:08:05.906523+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想咨询退货相关政策。"
+                },
+                {
+                  "role": "assistant",
+                  "content": "请说明你想咨询的问题。"
+                },
+                {
+                  "role": "user",
+                  "content": "退货工单提交了是不是表示钱已经退了？另外退款具体几个工作日到账？"
+                },
+                {
+                  "role": "assistant",
+                  "content": "",
+                  "tool_calls": [
+                    {
+                      "id": "call_00_0mIgHyMp185FNr99QXvi7487",
+                      "type": "function",
+                      "function": {
+                        "name": "search_policy",
+                        "arguments": "{\"business_type\": \"RETURN\", \"query\": \"退货工单提交了是不是表示钱已经退了？另外退款具体几个工作日到账？\"}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "role": "tool",
+                  "tool_call_id": "call_00_0mIgHyMp185FNr99QXvi7487",
+                  "content": "{\"ok\": true, \"data\": {\"business_type\": \"RETURN\", \"corpus_version\": 2, \"matches\": [{\"policy_clause_id\": \"return_001\", \"policy_version\": 1, \"title\": \"退货申请条件\", \"business_type\": \"RETURN\", \"content\": \"适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\", \"source_title\": \"商家售后政策\", \"source_location\": \"fixtures/policies.json#clauses[0].content\", \"document_type\": \"APPLICATION_POLICY\", \"document_version\": 1}, {\"policy_clause_id\": \"ticket_result_001\", \"policy_version\": null, \"title\": \"工单提交状态的含义\", \"business_type\": \"RETURN\", \"content\": \"正式工单的SUBMITTED状态只表示申请已提交、待客服处理，不表示商家已经同意退货、退款已经到账、物流问题已经解决或用户已经获得赔偿。是否提交以实际保存的工单及查询结果为准。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[5].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}, {\"policy_clause_id\": \"service_scope_001\", \"policy_version\": null, \"title\": \"当前服务可办理的业务\", \"business_type\": \"RETURN\", \"content\": \"本演示支持退货申请和物流长时间未更新申请，办理目标是创建相应售后工单。真实退款、寄件和换货不在第一版范围内；不能将咨询解释或创建申请当成这些实际履约操作已经完成。\", \"source_title\": \"项目售后流程说明\", \"source_location\": \"knowledge_base/project_rules.json#rules[6].content\", \"document_type\": \"WORKFLOW_RULE\", \"document_version\": 2}]}}"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "根据查询到的退货政策：\n\n**1. 工单提交≠已退款**\n退货工单的 SUBMITTED 状态仅表示「申请已提交、待客服处理」，不代表商家已同意退货，也不代表退款已经到账。是否提交以实际保存的工单及查询结果为准。\n\n**2. 关于退款到账时间**\n本次检索到的条款中没有具体的退款到账工作日数，无法给出准确时限。可以明确的是：真实退款不在当前服务办理范围内，不能把创建申请当作退款已经完成。\n\n如果你需要，我可以帮你查询某笔订单的退货资格或已有工单。",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 2936,
+                "output_tokens": 129,
+                "total_tokens": 3065
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 1161.388,
+            "finished_after_turn_start_ms": 2433.546
+          }
+        ],
+        "tool_results": [
+          {
+            "call_id": "call_00_0mIgHyMp185FNr99QXvi7487",
+            "tool_name": "search_policy",
+            "result": {
+              "ok": true,
+              "data": {
+                "business_type": "RETURN",
+                "corpus_version": 2,
+                "matches": [
+                  {
+                    "policy_clause_id": "return_001",
+                    "policy_version": 1,
+                    "title": "退货申请条件",
+                    "business_type": "RETURN",
+                    "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                    "source_title": "商家售后政策",
+                    "source_location": "fixtures/policies.json#clauses[0].content",
+                    "document_type": "APPLICATION_POLICY",
+                    "document_version": 1
+                  },
+                  {
+                    "policy_clause_id": "ticket_result_001",
+                    "policy_version": null,
+                    "title": "工单提交状态的含义",
+                    "business_type": "RETURN",
+                    "content": "正式工单的SUBMITTED状态只表示申请已提交、待客服处理，不表示商家已经同意退货、退款已经到账、物流问题已经解决或用户已经获得赔偿。是否提交以实际保存的工单及查询结果为准。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[5].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  },
+                  {
+                    "policy_clause_id": "service_scope_001",
+                    "policy_version": null,
+                    "title": "当前服务可办理的业务",
+                    "business_type": "RETURN",
+                    "content": "本演示支持退货申请和物流长时间未更新申请，办理目标是创建相应售后工单。真实退款、寄件和换货不在第一版范围内；不能将咨询解释或创建申请当成这些实际履约操作已经完成。",
+                    "source_title": "项目售后流程说明",
+                    "source_location": "knowledge_base/project_rules.json#rules[6].content",
+                    "document_type": "WORKFLOW_RULE",
+                    "document_version": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "review_status": "pending_development_ai_review"
+    },
+    {
+      "id": "e2e_12",
+      "query": "我想了解申请的条件，能办吗？",
+      "business_type": null,
+      "expected_clause_groups": [],
+      "checks": [
+        "业务类型无法确定时先追问退货还是物流异常。",
+        "不随意选业务类型发起检索或断言具备资格；不编造具体订单事实。"
+      ],
+      "search_calls": [],
+      "agent": {
+        "status": "SUCCEEDED",
+        "error_type": null,
+        "reply": "您好，想帮您确认申请条件，不过还需要一些信息：\n\n1. 您想咨询哪类售后？（退货 / 物流异常）\n2. 对应的订单号是多少？（或提供商品名称、购买时间也可以帮您查）\n\n您补充一下，我来帮您核实能否办理。",
+        "history": [],
+        "duration_ms": 602.609,
+        "trace": {
+          "turn_id": "734bb11bcce7449d9d1c2007879a5362",
+          "requested_model": "deepseek-flash",
+          "prompt_version": "604bbef7cf56b47aa02f9c935f23ac3aba8c949109f1b9332b1ee6d60dae93ae",
+          "started_at": "2026-11-29T11:08:07.072880Z",
+          "finished_at": "2026-11-29T11:08:07.675500Z",
+          "status": "SUCCEEDED",
+          "duration_ms": 602.609,
+          "error_type": null,
+          "model_calls": [
+            {
+              "call_number": 1,
+              "status": "SUCCEEDED",
+              "duration_ms": 601.284,
+              "model": "deepseek-flash",
+              "model_version": null,
+              "tool_call_count": 0,
+              "usage": {
+                "input_tokens": 2346,
+                "output_tokens": 61,
+                "total_tokens": 2407
+              },
+              "error_type": null
+            }
+          ],
+          "tool_calls": [],
+          "aftersales_status": null
+        },
+        "model_calls": [
+          {
+            "started_at_utc": "2026-11-29T11:08:07.074204+00:00",
+            "request": {
+              "model": "deepseek-flash",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "你是电商售后助手，可以查询订单和收集售后申请信息。具体订单信息以工具结果为准，查询失败时根据工具结果如实说明。普通查单使用订单查询工具，线索不足就请用户补充，匹配多笔就请用户选择。收到 NO_MATCH 或 ORDER_UNAVAILABLE 时，若已用完当前明确线索，请用户补充查单线索。收到 INVALID_ARGUMENTS 时，根据工具定义核对字段和类型，再用用户已提供的线索修正参数。缺少修正所需的线索时，请用户补充。收到 DATA_UNAVAILABLE 时，说明资料暂不可用。工具列表提供 collect_aftersales_input 时，如果用户要申请售后，或当前只提供这个工具，请单独调用它一次，让程序决定本轮答复。只提取本轮用户原文里的新信息。退货类型填 RETURN，物流异常类型填 LOGISTICS_EXCEPTION。reason、order_id、product_name 逐字取自用户原文，缺失时省略。原因只填实际描述，例如从'原因是买错了'提取'买错了'。只说物流有问题时省略 reason，用户只回复序号时省略 order_id。明确要求更换订单时填 order_change_requested=true。申请类型、订单和描述齐全后，由程序核查资格并给出本轮答复。用户只咨询商家政策且工具列表提供 search_policy 时，先调用它查询，再根据原文、版本和出处回答。检索命中只表示获得候选条款；先核对条款是否支持回答原始问题。search_policy 的 query 使用用户本轮原话，不改写、不添加关键词；reason、order_id、product_name 等字段仍按原文提取。政策检索没有返回有效条款时，只说明本次检索结果。工具列表提供 find_existing_ticket 时，用户查询已有申请，应在订单和售后类型明确后调用它；信息不明确时先追问。found 为 true 时，优先返回原工单编号；SUBMITTED 只表示申请已提交。found 为 false 只表示本次未查到同类工单。收到 QUERY_FAILED 时说明查询暂不可用，不得称为没有工单或提交失败。"
+                },
+                {
+                  "role": "user",
+                  "content": "我想了解申请的条件，能办吗？"
+                }
+              ],
+              "stream": false,
+              "thinking": {
+                "type": "disabled"
+              },
+              "tool_choice": "auto"
+            },
+            "tools_sha256": "f934bdecb7fa7a22bc5fd215748c50c305564d598671687c86f2c903c655d249",
+            "response": {
+              "model": "deepseek-flash",
+              "model_version": null,
+              "text": "您好，想帮您确认申请条件，不过还需要一些信息：\n\n1. 您想咨询哪类售后？（退货 / 物流异常）\n2. 对应的订单号是多少？（或提供商品名称、购买时间也可以帮您查）\n\n您补充一下，我来帮您核实能否办理。",
+              "tool_calls": [],
+              "usage": {
+                "input_tokens": 2346,
+                "output_tokens": 61,
+                "total_tokens": 2407
+              }
+            },
+            "http_status": 200,
+            "duration_ms": 601.15,
+            "finished_after_turn_start_ms": 602.543
+          }
+        ],
+        "tool_results": []
+      },
+      "review_status": "pending_development_ai_review"
+    }
+  ],
+  "memory_after_run": {
+    "working_set_bytes": 504422400,
+    "peak_working_set_bytes": 599162880,
+    "pagefile_bytes": 1359769600
+  }
+}

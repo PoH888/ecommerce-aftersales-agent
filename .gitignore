@@ -11,3 +11,5 @@ __pycache__/
 !.env.example
 
 /logs/agent/
+
+/.cache/

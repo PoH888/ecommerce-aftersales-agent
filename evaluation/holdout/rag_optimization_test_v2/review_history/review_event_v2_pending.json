@@ -1,0 +1,10 @@
+{
+  "status": "pending_user_review",
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "dataset_sha256": "65e5588c1291ccfbe4f6d6b0542981080d34386858eba14b212ad8a28b32811f",
+  "authoring_record_sha256": "86094588e1705e7e6bee35dce1df802354b0a2c52bd23100cf0bf35e5ab61477",
+  "frozen_manifest_sha256": "238cc4eb26688ef52eaab0fedf33e13ed763bedd7a5179a9aa1c279d9d23819e",
+  "user_attested_not_used_for_tuning": false,
+  "note": "Only the user can attest human review; no formal retrieval has run on these new questions."
+}
