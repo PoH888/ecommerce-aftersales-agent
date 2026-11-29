@@ -1,0 +1,211 @@
+{
+  "draft_version": "project-rag-corpus-draft-v1",
+  "evidence_checks_passed": true,
+  "errors": [],
+  "document_count": 8,
+  "application_basis_count": 2,
+  "workflow_rule_count": 6,
+  "candidate_counts_if_integrated": {
+    "LOGISTICS_EXCEPTION": 7,
+    "RETURN": 7
+  },
+  "evidence_quote_count": 26,
+  "reviewed_existing_case_count": 20,
+  "baseline_source_fingerprints_unchanged": true,
+  "direct_replacement_compatible_with_current_loader": false,
+  "ranking_evaluation_ready_in_current_runtime": false,
+  "new_retrieval_metrics_computed": false,
+  "requires_user_review_and_scope_approval": true,
+  "checked_quotes": [
+    {
+      "document_id": "return_001",
+      "path": "fixtures/policies.json",
+      "symbol": null,
+      "line": 10,
+      "quote": "订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。"
+    },
+    {
+      "document_id": "logistics_001",
+      "path": "fixtures/policies.json",
+      "symbol": null,
+      "line": 16,
+      "quote": "最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。"
+    },
+    {
+      "document_id": "application_001",
+      "path": "app/agent/tools.py",
+      "symbol": "prepare_proposal",
+      "line": 416,
+      "quote": "if not order_id or business_type is None or not reason:"
+    },
+    {
+      "document_id": "application_001",
+      "path": "docs/优化版/README.md",
+      "symbol": null,
+      "line": 113,
+      "quote": "同名候选订单有多个时，必须让用户明确选择。"
+    },
+    {
+      "document_id": "application_001",
+      "path": "docs/优化版/README.md",
+      "symbol": null,
+      "line": 114,
+      "quote": "一个方案只对应一笔订单和一种工单类型。同一会话最多有一个有效待确认方案。"
+    },
+    {
+      "document_id": "proposal_validity_001",
+      "path": "app/services/proposal.py",
+      "symbol": null,
+      "line": 12,
+      "quote": "PROPOSAL_TTL = timedelta(minutes=15)"
+    },
+    {
+      "document_id": "proposal_validity_001",
+      "path": "app/services/proposal.py",
+      "symbol": "is_active",
+      "line": 70,
+      "quote": "self.created_at <= now < self.expires_at"
+    },
+    {
+      "document_id": "proposal_validity_001",
+      "path": "app/services/submit_service.py",
+      "symbol": "_recheck_submission_basis",
+      "line": 246,
+      "quote": "basis_matches = matches_current_basis("
+    },
+    {
+      "document_id": "proposal_change_001",
+      "path": "docs/优化版/README.md",
+      "symbol": null,
+      "line": 116,
+      "quote": "用户取消或继续修改申请内容时，旧方案先失效，再重新处理，不能等模型处理完才失效。"
+    },
+    {
+      "document_id": "proposal_change_001",
+      "path": "app/services/proposal_service.py",
+      "symbol": "begin_application_change",
+      "line": 371,
+      "quote": "await store.invalidate_waiting_proposals(conversation_id)"
+    },
+    {
+      "document_id": "proposal_change_001",
+      "path": "app/services/proposal_service.py",
+      "symbol": "cancel_application",
+      "line": 305,
+      "quote": "已提交方案不匹配更新条件，其状态和成功工单引用保持原样"
+    },
+    {
+      "document_id": "submission_recheck_001",
+      "path": "docs/优化版/README.md",
+      "symbol": null,
+      "line": 118,
+      "quote": "生成方案、查看方案、聊天说“确认”都不会创建工单。"
+    },
+    {
+      "document_id": "submission_recheck_001",
+      "path": "app/services/submit_service.py",
+      "symbol": "_check_waiting_proposal",
+      "line": 193,
+      "quote": "conversation.selected_order_id == proposal.order_id"
+    },
+    {
+      "document_id": "submission_recheck_001",
+      "path": "app/services/submit_service.py",
+      "symbol": "_recheck_submission_basis",
+      "line": 242,
+      "quote": "current_data = load_demo_data()"
+    },
+    {
+      "document_id": "submission_recheck_001",
+      "path": "app/services/proposal_service.py",
+      "symbol": "matches_current_basis",
+      "line": 178,
+      "quote": "chunk == proposal.policy"
+    },
+    {
+      "document_id": "submission_recheck_001",
+      "path": "app/services/submit_service.py",
+      "symbol": "_get_submitted_ticket",
+      "line": 146,
+      "quote": "后续有效期检查不再参与本次处理"
+    },
+    {
+      "document_id": "submission_duplicate_001",
+      "path": "docs/优化版/README.md",
+      "symbol": null,
+      "line": 117,
+      "quote": "每个“用户＋订单＋工单类型”最多创建一张工单。再次申请返回原记录，不修改原原因和原依据。"
+    },
+    {
+      "document_id": "submission_duplicate_001",
+      "path": "app/services/submit_service.py",
+      "symbol": "_write_submission",
+      "line": 303,
+      "quote": "ticket = existing_ticket"
+    },
+    {
+      "document_id": "submission_duplicate_001",
+      "path": "app/services/submit_service.py",
+      "symbol": "_write_submission",
+      "line": 305,
+      "quote": "已有工单直接跳过此段，保留原原因、依据和创建时间"
+    },
+    {
+      "document_id": "submission_duplicate_001",
+      "path": "app/db_models.py",
+      "symbol": null,
+      "line": 89,
+      "quote": "\"user_id\", \"order_id\", \"business_type\", name=\"uq_tickets_user_order_type\""
+    },
+    {
+      "document_id": "ticket_result_001",
+      "path": "fixtures/policies.json",
+      "symbol": null,
+      "line": 10,
+      "quote": "创建工单不代表已经退款或商家已经同意退货。"
+    },
+    {
+      "document_id": "ticket_result_001",
+      "path": "fixtures/policies.json",
+      "symbol": null,
+      "line": 16,
+      "quote": "创建工单不代表物流问题已经解决或用户已经获得赔偿。"
+    },
+    {
+      "document_id": "ticket_result_001",
+      "path": "app/services/ticket_query_service.py",
+      "symbol": "_to_ticket_info",
+      "line": 72,
+      "quote": "status=\"SUBMITTED\""
+    },
+    {
+      "document_id": "ticket_result_001",
+      "path": "app/services/ticket_query_service.py",
+      "symbol": "get_submission_result",
+      "line": 213,
+      "quote": "status=\"NOT_FOUND\""
+    },
+    {
+      "document_id": "ticket_result_001",
+      "path": "app/services/ticket_query_service.py",
+      "symbol": "get_submission_result",
+      "line": 230,
+      "quote": "status=\"QUERY_FAILED\""
+    },
+    {
+      "document_id": "ticket_result_001",
+      "path": "app/services/ticket_query_service.py",
+      "symbol": "get_submission_result",
+      "line": 233,
+      "quote": "结果查询暂不可用，请稍后按原方案重试查询。"
+    }
+  ],
+  "limitations": [
+    "原文存在、函数定位和指纹校验不证明改写内容完全正确，也不代替独立人工审核。",
+    "候选数仅按草案的适用范围计算；当前生产检索仍为每类一个候选。",
+    "四条多依据样例是公开设计素材，不能当作独立保留集。",
+    "本轮没有修改正式政策、业务代码或旧开发集，也没有运行新的检索性能对比。"
+  ],
+  "checked_at_utc": "2026-11-26T11:39:11.952164+00:00",
+  "draft_sha256": "7bed216ae58327977e8df7a96cda4ed92744e50f1cecd11d443deb8888e4d7d8"
+}

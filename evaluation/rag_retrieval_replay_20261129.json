@@ -1,0 +1,531 @@
+{
+  "checked_at_utc": "2026-11-29T08:49:31.456202+00:00",
+  "source_report": "evaluation/rag_comparison_20261129T083205Z_cc1c9655.json",
+  "source_report_sha256": "53b050e21f0cd13ce09f09ca3f8dc638f5d52242785536db4be6f02bc29efdeb",
+  "llm_called": false,
+  "replayed_retrieval_count": 74,
+  "unexecuted_experimental_queries_kept": 6,
+  "all_rankings_match": true,
+  "all_metrics_match": true,
+  "all_sources_valid": true,
+  "checks": [
+    {
+      "case_id": "return_standard",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_standard",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_rephrased",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_rephrased",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_short",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_short",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_rephrased",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_rephrased",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_colloquial",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_colloquial",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "refund_progress",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "refund_progress",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_under_return",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_under_return",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_under_logistics",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_under_logistics",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "unrelated",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_exact_168_hours",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_exact_168_hours",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_over_168_hours",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_over_168_hours",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_missing_delivery_time",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_missing_delivery_time",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_reason_colloquial",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_reason_colloquial",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_ticket_is_not_refund",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_exact_72_hours",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_exact_72_hours",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_no_events",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_no_events",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_delivered_not_received_scope",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_delivered_not_received_scope",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_shipping_fee_unknown",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_shipping_fee_unknown",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_refund_arrival_unknown",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "return_refund_arrival_unknown",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_compensation_amount_unknown",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_compensation_amount_unknown",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "application_order_choice",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "application_order_choice_colloquial",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "proposal_expiry_direct",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "proposal_expiry_direct",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "proposal_expiry_colloquial",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "proposal_expiry_colloquial",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "cancel_pending_preserves_submitted_ticket",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "cancel_pending_preserves_submitted_ticket",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "modified_application_old_proposal",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "modified_application_old_proposal",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "submission_recheck_direct",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "submission_recheck_direct",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "submission_basis_changed",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "submission_basis_changed",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "duplicate_submission_direct",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "duplicate_submission_direct",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "duplicate_submission_colloquial",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "submission_lookup_statuses",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "submission_lookup_colloquial",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "submission_lookup_colloquial",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "multi_return_time_and_expiry",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "multi_return_time_and_expiry",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "multi_logistics_time_and_expiry",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "multi_logistics_time_and_expiry",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "multi_cancel_and_duplicate",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "multi_cancel_and_duplicate",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "multi_lookup_and_duplicate",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "multi_lookup_and_duplicate",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "support_response_deadline_unknown",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "support_response_deadline_unknown",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "refund_coupon_calculation_unknown",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "refund_coupon_calculation_unknown",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_payment_channel_unknown",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "logistics_payment_channel_unknown",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "support_phone_unknown",
+      "side": "baseline",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    },
+    {
+      "case_id": "support_phone_unknown",
+      "side": "experimental",
+      "rankings_match": true,
+      "metrics_match": true,
+      "source_valid": true
+    }
+  ]
+}

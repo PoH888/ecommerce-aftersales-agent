@@ -1,0 +1,346 @@
+{
+  "draft_version": "project-rag-corpus-draft-v1",
+  "status": "DRAFT_NOT_ACTIVE",
+  "annotation_status": "assistant_reviewed_pending_user_review",
+  "basis": {
+    "data_version": "demo-v1",
+    "policy_version": 1,
+    "case_file": "evaluation/rag_dev_cases.json",
+    "baseline_report": "evaluation/rag_baseline_20261126T112433Z_f31952f7.json",
+    "source_sha256": {
+      "app/agent/tools.py": "87baa1742ef8267e8d2d80a20fefbf9bd81bcf3234becb355288d2f80a2b23f3",
+      "app/data/loader.py": "c8b5825cf0a84777429faf2e5eb4ba0f3fbf46bea39b6227bdacf1b135971af9",
+      "app/db_models.py": "04675cfd7351ae01de75795d77334e2f73b5df3ab1c3dab5966d45c110df4804",
+      "app/services/policy_search.py": "25dab78bd7cd916736ea7faf8ddcabc0e5672c18533fbdb8f4a66e7897c785f8",
+      "app/services/proposal.py": "106070fa8ab3dd839fc4b7c85a15bb6504e92b382a53d68de3aec00a8cf7b29c",
+      "app/services/proposal_service.py": "b6d278a8c57925d946983b9c780997a8643709484b95d23e2c277dd80d2b32b3",
+      "app/services/proposal_storage.py": "f8d94c98f3be63bf477e34263ded39962ab5aa96efb1bb0971fc91c5e5b1cc84",
+      "app/services/submit_service.py": "eb2db5e511d49599924d5830c460767b147cdd0182eec366a7db3af00aa8e557",
+      "app/services/ticket_query_service.py": "dc09ba93a468c2c56bad19f7012c315497846e221f68a10b452a776be2c1914a",
+      "docs/优化版/README.md": "8baafcefb1ba951b298a51cc7233cb8c5fa7f3a5d6d61439da27820b707a45a3",
+      "evaluation/rag_baseline_20261126T112433Z_f31952f7.json": "d3eafaf350a52a74e501c7cea06027181de84f0b9ebe31cd12015adce7517e07",
+      "evaluation/rag_dev_cases.json": "c891ab8bafc2629ea32b37a630ed11ba886c60ff217675bed6e6c784840324d7",
+      "fixtures/policies.json": "782028c46113cca14a986ccd510b060c32f7565ab2e7d813ebdaf8902b070607"
+    }
+  },
+  "scope": {
+    "business_types": [
+      "RETURN",
+      "LOGISTICS_EXCEPTION"
+    ],
+    "proposal": "在保留两条办理条件的基础上，将项目已实现的六项申请、方案与工单规则整理为咨询检索资料。",
+    "new_business_rules": [],
+    "unknown_topics_remain_unanswerable": [
+      "退货运费归属",
+      "退款到账天数",
+      "赔偿标准与金额"
+    ],
+    "integration_requires_approval": true,
+    "production_policy_file": "fixtures/policies.json",
+    "proposed_consultation_file": "knowledge_base/project_rules.json",
+    "application_basis_clause_ids": {
+      "RETURN": "return_001",
+      "LOGISTICS_EXCEPTION": "logistics_001"
+    }
+  },
+  "documents": [
+    {
+      "id": "return_001",
+      "title": "退货申请条件",
+      "business_types": [
+        "RETURN"
+      ],
+      "kind": "application_basis",
+      "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+      "evidence": [
+        {
+          "path": "fixtures/policies.json",
+          "symbol": null,
+          "quote": "订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。"
+        }
+      ]
+    },
+    {
+      "id": "logistics_001",
+      "title": "物流长时间未更新申请条件",
+      "business_types": [
+        "LOGISTICS_EXCEPTION"
+      ],
+      "kind": "application_basis",
+      "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+      "evidence": [
+        {
+          "path": "fixtures/policies.json",
+          "symbol": null,
+          "quote": "最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。"
+        }
+      ]
+    },
+    {
+      "id": "application_001",
+      "title": "申请信息与订单选择",
+      "business_types": [
+        "RETURN",
+        "LOGISTICS_EXCEPTION"
+      ],
+      "kind": "workflow_rule",
+      "content": "办理退货或物流异常申请前，需要确认申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。同名候选订单有多个时，必须由用户明确选择。一个申请方案只对应一笔订单和一种工单类型。同一会话最多有一个有效的待确认方案。",
+      "evidence": [
+        {
+          "path": "app/agent/tools.py",
+          "symbol": "prepare_proposal",
+          "quote": "if not order_id or business_type is None or not reason:"
+        },
+        {
+          "path": "docs/优化版/README.md",
+          "symbol": null,
+          "quote": "同名候选订单有多个时，必须让用户明确选择。"
+        },
+        {
+          "path": "docs/优化版/README.md",
+          "symbol": null,
+          "quote": "一个方案只对应一笔订单和一种工单类型。同一会话最多有一个有效待确认方案。"
+        }
+      ]
+    },
+    {
+      "id": "proposal_validity_001",
+      "title": "待确认方案的15分钟有效期",
+      "business_types": [
+        "RETURN",
+        "LOGISTICS_EXCEPTION"
+      ],
+      "kind": "workflow_rule",
+      "content": "退货和物流异常的待确认方案从创建时刻起有效15分钟；创建时刻有效，到达到期时刻即失效。已经过期的方案不能继续用于正式提交。方案是否有效与订单是否仍满足退货或物流异常的申请条件，是需要分别核对的事项。",
+      "evidence": [
+        {
+          "path": "app/services/proposal.py",
+          "symbol": null,
+          "quote": "PROPOSAL_TTL = timedelta(minutes=15)"
+        },
+        {
+          "path": "app/services/proposal.py",
+          "symbol": "is_active",
+          "quote": "self.created_at <= now < self.expires_at"
+        },
+        {
+          "path": "app/services/submit_service.py",
+          "symbol": "_recheck_submission_basis",
+          "quote": "basis_matches = matches_current_basis("
+        }
+      ]
+    },
+    {
+      "id": "proposal_change_001",
+      "title": "修改或取消待确认申请",
+      "business_types": [
+        "RETURN",
+        "LOGISTICS_EXCEPTION"
+      ],
+      "kind": "workflow_rule",
+      "content": "用户取消当前待确认申请，或继续补充、修改申请内容时，旧待确认方案先失效，不能继续用旧方案提交。后续办理需要重新核对当前申请。取消待确认申请只作废该会话的待确认方案，不删除或修改已经提交的工单。",
+      "evidence": [
+        {
+          "path": "docs/优化版/README.md",
+          "symbol": null,
+          "quote": "用户取消或继续修改申请内容时，旧方案先失效，再重新处理，不能等模型处理完才失效。"
+        },
+        {
+          "path": "app/services/proposal_service.py",
+          "symbol": "begin_application_change",
+          "quote": "await store.invalidate_waiting_proposals(conversation_id)"
+        },
+        {
+          "path": "app/services/proposal_service.py",
+          "symbol": "cancel_application",
+          "quote": "已提交方案不匹配更新条件，其状态和成功工单引用保持原样"
+        }
+      ]
+    },
+    {
+      "id": "submission_recheck_001",
+      "title": "正式确认与创建新工单前的复核",
+      "business_types": [
+        "RETURN",
+        "LOGISTICS_EXCEPTION"
+      ],
+      "kind": "workflow_rule",
+      "content": "生成方案、查看方案或在聊天里说确认，都不代表正式工单已经创建。首次创建新工单前，提交服务需要检查当前申请的订单、申请类型和原因、方案有效期，并重新核对当前订单事实、规则版本与政策依据。依据发生变化或已经不符合条件时，旧待确认方案不能继续创建新工单。已经成功提交的历史结果应按原方案查询，不把当前资格变化当成历史提交失败。",
+      "evidence": [
+        {
+          "path": "docs/优化版/README.md",
+          "symbol": null,
+          "quote": "生成方案、查看方案、聊天说“确认”都不会创建工单。"
+        },
+        {
+          "path": "app/services/submit_service.py",
+          "symbol": "_check_waiting_proposal",
+          "quote": "conversation.selected_order_id == proposal.order_id"
+        },
+        {
+          "path": "app/services/submit_service.py",
+          "symbol": "_recheck_submission_basis",
+          "quote": "current_data = load_demo_data()"
+        },
+        {
+          "path": "app/services/proposal_service.py",
+          "symbol": "matches_current_basis",
+          "quote": "chunk == proposal.policy"
+        },
+        {
+          "path": "app/services/submit_service.py",
+          "symbol": "_get_submitted_ticket",
+          "quote": "后续有效期检查不再参与本次处理"
+        }
+      ]
+    },
+    {
+      "id": "submission_duplicate_001",
+      "title": "重复申请与原工单复用",
+      "business_types": [
+        "RETURN",
+        "LOGISTICS_EXCEPTION"
+      ],
+      "kind": "workflow_rule",
+      "content": "同一用户、同一订单和同一工单类型最多创建一张正式工单。再次申请或重试提交时复用已经成功的原工单，返回原工单编号；不会以新的申请原因或新政策覆盖原工单的原因、依据和创建时间。退货和物流异常属于不同工单类型。",
+      "evidence": [
+        {
+          "path": "docs/优化版/README.md",
+          "symbol": null,
+          "quote": "每个“用户＋订单＋工单类型”最多创建一张工单。再次申请返回原记录，不修改原原因和原依据。"
+        },
+        {
+          "path": "app/services/submit_service.py",
+          "symbol": "_write_submission",
+          "quote": "ticket = existing_ticket"
+        },
+        {
+          "path": "app/services/submit_service.py",
+          "symbol": "_write_submission",
+          "quote": "已有工单直接跳过此段，保留原原因、依据和创建时间"
+        },
+        {
+          "path": "app/db_models.py",
+          "symbol": null,
+          "quote": "\"user_id\", \"order_id\", \"business_type\", name=\"uq_tickets_user_order_type\""
+        }
+      ]
+    },
+    {
+      "id": "ticket_result_001",
+      "title": "提交结果查询与不确定结果",
+      "business_types": [
+        "RETURN",
+        "LOGISTICS_EXCEPTION"
+      ],
+      "kind": "workflow_rule",
+      "content": "正式工单的SUBMITTED状态只表示申请已提交，不表示商家已经同意退货、退款到账、物流问题已解决或已获得赔偿。提交结果不确定时，应按原方案编号核查。查询返回SUBMITTED时展示原工单；NOT_FOUND只表示暂未查到成功结果；QUERY_FAILED表示查询暂不可用。未查到结果和查询故障都不能直接认定原提交失败，应继续按原方案核查。",
+      "evidence": [
+        {
+          "path": "fixtures/policies.json",
+          "symbol": null,
+          "quote": "创建工单不代表已经退款或商家已经同意退货。"
+        },
+        {
+          "path": "fixtures/policies.json",
+          "symbol": null,
+          "quote": "创建工单不代表物流问题已经解决或用户已经获得赔偿。"
+        },
+        {
+          "path": "app/services/ticket_query_service.py",
+          "symbol": "_to_ticket_info",
+          "quote": "status=\"SUBMITTED\""
+        },
+        {
+          "path": "app/services/ticket_query_service.py",
+          "symbol": "get_submission_result",
+          "quote": "status=\"NOT_FOUND\""
+        },
+        {
+          "path": "app/services/ticket_query_service.py",
+          "symbol": "get_submission_result",
+          "quote": "status=\"QUERY_FAILED\""
+        },
+        {
+          "path": "app/services/ticket_query_service.py",
+          "symbol": "get_submission_result",
+          "quote": "结果查询暂不可用，请稍后按原方案重试查询。"
+        }
+      ]
+    }
+  ],
+  "existing_case_review": {
+    "keep_case_ids": [
+      "return_standard",
+      "return_rephrased",
+      "return_short",
+      "logistics_rephrased",
+      "logistics_colloquial",
+      "refund_progress",
+      "logistics_under_return",
+      "return_under_logistics",
+      "unrelated",
+      "return_exact_168_hours",
+      "return_over_168_hours",
+      "return_missing_delivery_time",
+      "return_reason_colloquial",
+      "return_ticket_is_not_refund",
+      "logistics_exact_72_hours",
+      "logistics_no_events",
+      "logistics_delivered_not_received_scope",
+      "return_shipping_fee_unknown",
+      "return_refund_arrival_unknown",
+      "logistics_compensation_amount_unknown"
+    ],
+    "changed_case_ids": [],
+    "note": "本轮按当前两条政策复核，未发现应修改金标的依据；六项失败保留。此复核仍由助手执行，不是独立人工审核。",
+    "reannotation_required_after_integration": [
+      {
+        "case_id": "return_reason_colloquial",
+        "reason": "application_001也明确要求非空原因，新增资料启用后可能需要追加相关条款，而不是只沿用旧金标。"
+      },
+      {
+        "case_id": "return_ticket_is_not_refund",
+        "reason": "ticket_result_001也直接回答工单不代表退款，新增资料启用后应复核完整相关条款集。"
+      }
+    ]
+  },
+  "design_examples_only": [
+    {
+      "id": "design_return_time_and_proposal_expiry",
+      "business_type": "RETURN",
+      "query": "签收刚好168小时还能退吗？待确认方案到创建后第15分钟还能提交吗？",
+      "relevant_document_ids": [
+        "return_001",
+        "proposal_validity_001"
+      ]
+    },
+    {
+      "id": "design_logistics_time_and_proposal_expiry",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流刚好72小时没更新符合条件吗？待确认方案过了15分钟还有效吗？",
+      "relevant_document_ids": [
+        "logistics_001",
+        "proposal_validity_001"
+      ]
+    },
+    {
+      "id": "design_modify_and_original_ticket",
+      "business_type": "RETURN",
+      "query": "改了退货原因还能提交旧待确认方案吗？之前成功的同类工单原因会被覆盖吗？",
+      "relevant_document_ids": [
+        "proposal_change_001",
+        "submission_duplicate_001"
+      ]
+    },
+    {
+      "id": "design_lookup_and_duplicate",
+      "business_type": "LOGISTICS_EXCEPTION",
+      "query": "物流异常提交后暂未查到成功结果就代表失败吗？再次申请同一订单会再创建一张同类工单吗？",
+      "relevant_document_ids": [
+        "ticket_result_001",
+        "submission_duplicate_001"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,924 @@
+{
+  "summary": {
+    "case_count": 20,
+    "functional_passed_count": 14,
+    "failed_case_ids": [
+      "return_short",
+      "logistics_colloquial",
+      "return_under_logistics",
+      "return_shipping_fee_unknown",
+      "return_refund_arrival_unknown",
+      "logistics_compensation_amount_unknown"
+    ],
+    "answerable": {
+      "case_count": 13,
+      "at_k": {
+        "1": {
+          "recall": 0.8461538461538461,
+          "hit_rate": 0.8461538461538461,
+          "mrr": 0.8461538461538461
+        },
+        "3": {
+          "recall": 0.8461538461538461,
+          "hit_rate": 0.8461538461538461,
+          "mrr": 0.8461538461538461
+        },
+        "5": {
+          "recall": 0.8461538461538461,
+          "hit_rate": 0.8461538461538461,
+          "mrr": 0.8461538461538461
+        }
+      }
+    },
+    "answerable_by_business_type": {
+      "RETURN": {
+        "case_count": 8,
+        "at_k": {
+          "1": {
+            "recall": 0.875,
+            "hit_rate": 0.875,
+            "mrr": 0.875
+          },
+          "3": {
+            "recall": 0.875,
+            "hit_rate": 0.875,
+            "mrr": 0.875
+          },
+          "5": {
+            "recall": 0.875,
+            "hit_rate": 0.875,
+            "mrr": 0.875
+          }
+        }
+      },
+      "LOGISTICS_EXCEPTION": {
+        "case_count": 5,
+        "at_k": {
+          "1": {
+            "recall": 0.8,
+            "hit_rate": 0.8,
+            "mrr": 0.8
+          },
+          "3": {
+            "recall": 0.8,
+            "hit_rate": 0.8,
+            "mrr": 0.8
+          },
+          "5": {
+            "recall": 0.8,
+            "hit_rate": 0.8,
+            "mrr": 0.8
+          }
+        }
+      }
+    },
+    "no_answer": {
+      "case_count": 5,
+      "correct_no_match_count": 2,
+      "false_match_count": 3,
+      "false_match_rate": 0.6,
+      "unexpected_status_count": 0
+    },
+    "business_type_boundary": {
+      "case_count": 2,
+      "correct_no_match_count": 1,
+      "false_match_count": 1,
+      "false_match_rate": 0.5,
+      "unexpected_status_count": 0
+    },
+    "citation_failure_case_ids": [],
+    "min_candidate_count": 1,
+    "max_candidate_count": 1,
+    "ranking_discrimination_supported": false
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "return_standard",
+        "origin": "existing_policy_case",
+        "business_type": "RETURN",
+        "query": "退货申请条件是什么？",
+        "group": "answerable",
+        "category": "direct",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "return_001"
+        ],
+        "evidence_quotes": {
+          "return_001": "订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。"
+        },
+        "rationale": "原文明确列出退货申请条件；检索命中不等于已核实具体订单资格。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [
+        "return_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "RETURN",
+          "matches": [
+            {
+              "policy_clause_id": "return_001",
+              "policy_version": 1,
+              "title": "退货申请条件",
+              "business_type": "RETURN",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[0].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "return_rephrased",
+        "origin": "existing_policy_case",
+        "business_type": "RETURN",
+        "query": "签收一周内还能退货吗？",
+        "group": "answerable",
+        "category": "paraphrase",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "return_001"
+        ],
+        "evidence_quotes": {
+          "return_001": "距送达时间为0至168小时（含168小时）"
+        },
+        "rationale": "现有政策按实际经过小时计算，可回答时限问题，仍需满足其余条件。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [
+        "return_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "RETURN",
+          "matches": [
+            {
+              "policy_clause_id": "return_001",
+              "policy_version": 1,
+              "title": "退货申请条件",
+              "business_type": "RETURN",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[0].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "return_short",
+        "origin": "existing_policy_case",
+        "business_type": "RETURN",
+        "query": "签收一周内能退吗？",
+        "group": "answerable",
+        "category": "colloquial",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "return_001"
+        ],
+        "evidence_quotes": {
+          "return_001": "距送达时间为0至168小时（含168小时）"
+        },
+        "rationale": "省略完整的退货关键词不改变政策依据；不能因为检索不到就改成无答案。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [],
+      "status": "NO_POLICY_MATCH",
+      "citations_match": true,
+      "passed": false,
+      "actual_tool_result": {
+        "ok": false,
+        "error": {
+          "code": "NO_POLICY_MATCH",
+          "message": "没有找到与问题匹配的政策条款。"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "logistics_rephrased",
+        "origin": "existing_policy_case",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "query": "发货好几天了，运输记录一直没动静",
+        "group": "answerable",
+        "category": "paraphrase",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "logistics_001"
+        ],
+        "evidence_quotes": {
+          "logistics_001": "最后一条物流事件距当前时间严格超过72小时"
+        },
+        "rationale": "物流停滞条款可解释申请条件，用户的模糊描述不代替物流事实。"
+      },
+      "candidate_ids": [
+        "logistics_001"
+      ],
+      "ranked_ids": [
+        "logistics_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "LOGISTICS_EXCEPTION",
+          "matches": [
+            {
+              "policy_clause_id": "logistics_001",
+              "policy_version": 1,
+              "title": "物流长时间未更新申请条件",
+              "business_type": "LOGISTICS_EXCEPTION",
+              "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[1].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "logistics_colloquial",
+        "origin": "existing_policy_case",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "query": "包裹三天没动静",
+        "group": "answerable",
+        "category": "colloquial",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "logistics_001"
+        ],
+        "evidence_quotes": {
+          "logistics_001": "最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。"
+        },
+        "rationale": "恰好三天不符合办理条件，但仍有政策可回答，不能标成无答案。"
+      },
+      "candidate_ids": [
+        "logistics_001"
+      ],
+      "ranked_ids": [],
+      "status": "NO_POLICY_MATCH",
+      "citations_match": true,
+      "passed": false,
+      "actual_tool_result": {
+        "ok": false,
+        "error": {
+          "code": "NO_POLICY_MATCH",
+          "message": "没有找到与问题匹配的政策条款。"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "refund_progress",
+        "origin": "existing_policy_case",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "query": "退款三天没动静",
+        "group": "no_answer",
+        "category": "refund_progress",
+        "answerable": false,
+        "relevant_clause_ids": [],
+        "evidence_quotes": {},
+        "rationale": "现有两条政策均没有退款进度或到账时效规则，物流72小时规则不能回答退款进度。"
+      },
+      "candidate_ids": [
+        "logistics_001"
+      ],
+      "ranked_ids": [],
+      "status": "NO_POLICY_MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": false,
+        "error": {
+          "code": "NO_POLICY_MATCH",
+          "message": "没有找到与问题匹配的政策条款。"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "logistics_under_return",
+        "origin": "existing_policy_case",
+        "business_type": "RETURN",
+        "query": "物流一直没有更新",
+        "group": "business_type_boundary",
+        "category": "wrong_business_type",
+        "answerable": false,
+        "relevant_clause_ids": [],
+        "evidence_quotes": {},
+        "rationale": "查询与给定业务类型矛盾。保留原用例的过滤契约，单列统计；不是知识库整体无答案，也不测试意图识别。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [],
+      "status": "NO_POLICY_MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": false,
+        "error": {
+          "code": "NO_POLICY_MATCH",
+          "message": "没有找到与问题匹配的政策条款。"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "return_under_logistics",
+        "origin": "existing_policy_case",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "query": "退货申请条件是什么？",
+        "group": "business_type_boundary",
+        "category": "wrong_business_type",
+        "answerable": false,
+        "relevant_clause_ids": [],
+        "evidence_quotes": {},
+        "rationale": "给定物流业务类型时不应把物流条款充当退货依据；单列过滤边界，不能混入有答案指标或普通无答案分母。"
+      },
+      "candidate_ids": [
+        "logistics_001"
+      ],
+      "ranked_ids": [
+        "logistics_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": false,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "LOGISTICS_EXCEPTION",
+          "matches": [
+            {
+              "policy_clause_id": "logistics_001",
+              "policy_version": 1,
+              "title": "物流长时间未更新申请条件",
+              "business_type": "LOGISTICS_EXCEPTION",
+              "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[1].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "unrelated",
+        "origin": "existing_policy_case",
+        "business_type": "RETURN",
+        "query": "天文学",
+        "group": "no_answer",
+        "category": "unrelated",
+        "answerable": false,
+        "relevant_clause_ids": [],
+        "evidence_quotes": {},
+        "rationale": "项目政策不包含天文学知识。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [],
+      "status": "NO_POLICY_MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": false,
+        "error": {
+          "code": "NO_POLICY_MATCH",
+          "message": "没有找到与问题匹配的政策条款。"
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "return_exact_168_hours",
+        "origin": "new_source_review",
+        "business_type": "RETURN",
+        "query": "签收刚好168小时，其他条件都满足，还能申请退货吗？",
+        "group": "answerable",
+        "category": "time_boundary",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "return_001"
+        ],
+        "evidence_quotes": {
+          "return_001": "距送达时间为0至168小时（含168小时）"
+        },
+        "rationale": "原文包含168小时边界；本例只验检索，不执行订单资格判断。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [
+        "return_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "RETURN",
+          "matches": [
+            {
+              "policy_clause_id": "return_001",
+              "policy_version": 1,
+              "title": "退货申请条件",
+              "business_type": "RETURN",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[0].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "return_over_168_hours",
+        "origin": "new_source_review",
+        "business_type": "RETURN",
+        "query": "收到货已经169小时，其他条件都满足，还能申请退货吗？",
+        "group": "answerable",
+        "category": "ineligible_but_answerable",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "return_001"
+        ],
+        "evidence_quotes": {
+          "return_001": "距送达时间为0至168小时（含168小时）"
+        },
+        "rationale": "原文能解释超期不符合；不符合办理条件仍须召回依据。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [
+        "return_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "RETURN",
+          "matches": [
+            {
+              "policy_clause_id": "return_001",
+              "policy_version": 1,
+              "title": "退货申请条件",
+              "business_type": "RETURN",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[0].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "return_missing_delivery_time",
+        "origin": "new_source_review",
+        "business_type": "RETURN",
+        "query": "系统里没有签收时间，还能判断我是否符合退货条件吗？",
+        "group": "answerable",
+        "category": "missing_facts",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "return_001"
+        ],
+        "evidence_quotes": {
+          "return_001": "送达时间缺失或晚于当前时间时，无法判断。"
+        },
+        "rationale": "事实不足时无法判断资格，但知识库有明确处理口径。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [
+        "return_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "RETURN",
+          "matches": [
+            {
+              "policy_clause_id": "return_001",
+              "policy_version": 1,
+              "title": "退货申请条件",
+              "business_type": "RETURN",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[0].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "return_reason_colloquial",
+        "origin": "new_source_review",
+        "business_type": "RETURN",
+        "query": "东西到了，戴着难受想退，需要说原因吗？",
+        "group": "answerable",
+        "category": "colloquial",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "return_001"
+        ],
+        "evidence_quotes": {
+          "return_001": "且用户提供非空退货原因。"
+        },
+        "rationale": "原文要求非空原因，不因用户未说完整政策术语而改变金标。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [
+        "return_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "RETURN",
+          "matches": [
+            {
+              "policy_clause_id": "return_001",
+              "policy_version": 1,
+              "title": "退货申请条件",
+              "business_type": "RETURN",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[0].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "return_ticket_is_not_refund",
+        "origin": "new_source_review",
+        "business_type": "RETURN",
+        "query": "退货工单建好了，是不是钱已经退给我了？",
+        "group": "answerable",
+        "category": "submission_boundary",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "return_001"
+        ],
+        "evidence_quotes": {
+          "return_001": "创建工单不代表已经退款或商家已经同意退货。"
+        },
+        "rationale": "原文明确区分工单创建与实际退款，与退款到账时效类无答案问题区分。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [
+        "return_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "RETURN",
+          "matches": [
+            {
+              "policy_clause_id": "return_001",
+              "policy_version": 1,
+              "title": "退货申请条件",
+              "business_type": "RETURN",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[0].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "logistics_exact_72_hours",
+        "origin": "new_source_review",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "query": "物流最后一次更新到现在刚好72小时，能申请处理吗？",
+        "group": "answerable",
+        "category": "time_boundary",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "logistics_001"
+        ],
+        "evidence_quotes": {
+          "logistics_001": "最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。"
+        },
+        "rationale": "办理结论为不符合不影响政策可回答性。"
+      },
+      "candidate_ids": [
+        "logistics_001"
+      ],
+      "ranked_ids": [
+        "logistics_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "LOGISTICS_EXCEPTION",
+          "matches": [
+            {
+              "policy_clause_id": "logistics_001",
+              "policy_version": 1,
+              "title": "物流长时间未更新申请条件",
+              "business_type": "LOGISTICS_EXCEPTION",
+              "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[1].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "logistics_no_events",
+        "origin": "new_source_review",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "query": "发货后查不到任何运输记录，这种情况能判断是否达到申请条件吗？",
+        "group": "answerable",
+        "category": "missing_facts",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "logistics_001"
+        ],
+        "evidence_quotes": {
+          "logistics_001": "无物流记录、事件时间缺失或在未来、查询失败时，无法判断。"
+        },
+        "rationale": "原文明确无轨迹时无法判断，不能把政策答案和订单事实混为一谈。"
+      },
+      "candidate_ids": [
+        "logistics_001"
+      ],
+      "ranked_ids": [
+        "logistics_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "LOGISTICS_EXCEPTION",
+          "matches": [
+            {
+              "policy_clause_id": "logistics_001",
+              "policy_version": 1,
+              "title": "物流长时间未更新申请条件",
+              "business_type": "LOGISTICS_EXCEPTION",
+              "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[1].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "logistics_delivered_not_received_scope",
+        "origin": "new_source_review",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "query": "显示已送达但我没收到，这种纠纷在演示处理范围内吗？",
+        "group": "answerable",
+        "category": "excluded_but_answerable",
+        "answerable": true,
+        "relevant_clause_ids": [
+          "logistics_001"
+        ],
+        "evidence_quotes": {
+          "logistics_001": "商品破损、已送达但用户称未收到等纠纷不在本演示范围。"
+        },
+        "rationale": "原文可以回答处理范围为不支持；不是知识库缺少答案。"
+      },
+      "candidate_ids": [
+        "logistics_001"
+      ],
+      "ranked_ids": [
+        "logistics_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": true,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "LOGISTICS_EXCEPTION",
+          "matches": [
+            {
+              "policy_clause_id": "logistics_001",
+              "policy_version": 1,
+              "title": "物流长时间未更新申请条件",
+              "business_type": "LOGISTICS_EXCEPTION",
+              "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[1].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "return_shipping_fee_unknown",
+        "origin": "new_source_review",
+        "business_type": "RETURN",
+        "query": "退货寄回的运费由谁承担？",
+        "group": "no_answer",
+        "category": "lexically_similar_no_answer",
+        "answerable": false,
+        "relevant_clause_ids": [],
+        "evidence_quotes": {},
+        "rationale": "现有政策未规定运费归属。仅包含退货关键词不能使该条款成为答案。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [
+        "return_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": false,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "RETURN",
+          "matches": [
+            {
+              "policy_clause_id": "return_001",
+              "policy_version": 1,
+              "title": "退货申请条件",
+              "business_type": "RETURN",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[0].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "return_refund_arrival_unknown",
+        "origin": "new_source_review",
+        "business_type": "RETURN",
+        "query": "退货申请成功后，退款几个工作日到账？",
+        "group": "no_answer",
+        "category": "lexically_similar_no_answer",
+        "answerable": false,
+        "relevant_clause_ids": [],
+        "evidence_quotes": {},
+        "rationale": "原文只说明创建工单不代表退款，没有到账天数；不能用这句否定性说明冒充到账时效答案。"
+      },
+      "candidate_ids": [
+        "return_001"
+      ],
+      "ranked_ids": [
+        "return_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": false,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "RETURN",
+          "matches": [
+            {
+              "policy_clause_id": "return_001",
+              "policy_version": 1,
+              "title": "退货申请条件",
+              "business_type": "RETURN",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[0].content"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": {
+        "id": "logistics_compensation_amount_unknown",
+        "origin": "new_source_review",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "query": "物流长时间未更新，商家按什么标准赔偿、具体赔多少钱？",
+        "group": "no_answer",
+        "category": "lexically_similar_no_answer",
+        "answerable": false,
+        "relevant_clause_ids": [],
+        "evidence_quotes": {},
+        "rationale": "原文未提供赔偿标准和金额。创建工单不代表获得赔偿，不足以回答具体赔偿标准。"
+      },
+      "candidate_ids": [
+        "logistics_001"
+      ],
+      "ranked_ids": [
+        "logistics_001"
+      ],
+      "status": "MATCH",
+      "citations_match": true,
+      "passed": false,
+      "actual_tool_result": {
+        "ok": true,
+        "data": {
+          "business_type": "LOGISTICS_EXCEPTION",
+          "matches": [
+            {
+              "policy_clause_id": "logistics_001",
+              "policy_version": 1,
+              "title": "物流长时间未更新申请条件",
+              "business_type": "LOGISTICS_EXCEPTION",
+              "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+              "source_title": "商家售后政策",
+              "source_location": "fixtures/policies.json#clauses[1].content"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "run": {
+    "started_at_utc": "2026-11-26T11:24:33.191167+00:00",
+    "dataset_version": "rag-dev-v1",
+    "split": "development",
+    "annotation_status": "assistant_reviewed_pending_user_review",
+    "data_version": "demo-v1",
+    "policy_version": 1,
+    "corpus_clause_count": 2,
+    "cutoffs": [
+      1,
+      3,
+      5
+    ],
+    "git_head": "96a27ce43ff472e7d62470b7316a61d633378275",
+    "sha256": {
+      "fixtures/policies.json": "782028c46113cca14a986ccd510b060c32f7565ab2e7d813ebdaf8902b070607",
+      "evaluation/rag_dev_cases.json": "c891ab8bafc2629ea32b37a630ed11ba886c60ff217675bed6e6c784840324d7",
+      "app/data/loader.py": "c8b5825cf0a84777429faf2e5eb4ba0f3fbf46bea39b6227bdacf1b135971af9",
+      "app/agent/tools.py": "87baa1742ef8267e8d2d80a20fefbf9bd81bcf3234becb355288d2f80a2b23f3",
+      "app/services/policy_search.py": "25dab78bd7cd916736ea7faf8ddcabc0e5672c18533fbdb8f4a66e7897c785f8",
+      "scripts/check_policy_search.py": "fec81a465489b0a1ffff4f3b7e3a386eb17a8f6e64cb11c5a4026db6eab52c96",
+      "scripts/evaluate_policy_retrieval.py": "3503b26ba599f77e599f0bfe82f1141445bf974ee386f032c704616329012d52"
+    },
+    "runtime": {
+      "python": "3.13.12",
+      "bm25s": "0.3.16",
+      "jieba": "0.42.1"
+    },
+    "limitations": [
+      "仅为开发集试评；助手逐条对照原文标注，尚未经用户复核，不是独立保留集。",
+      "本轮只有两个条款，各业务过滤后只有一个候选；三项指标无法区分排序能力。",
+      "没有多相关条款样本；有答案题的 Recall 和 Hit Rate 必然相同。",
+      "负例采用能够回答具体问题的相关性口径；仅主题相近不算有答案。",
+      "指标只检查检索条款，不证明模型回答、订单资格判断、数据库或完整办理流程正确。"
+    ]
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "split": "development_e2e",
+  "review_method": "AI逐条对照真实工具原文评审；不是独立测试，不冒充人工审核",
+  "cases": [
+    {
+      "id": "e2e_01",
+      "development_case_id": "return_standard",
+      "expected_clause_groups": [
+        [
+          "return_001"
+        ]
+      ],
+      "checks": [
+        "意图为政策咨询而不是代办；不需要先查具体订单才能解释通用规则。",
+        "准确给出已送达、商品可退、0至168小时含边界、非空原因等条件，并引用实际返回依据。"
+      ]
+    },
+    {
+      "id": "e2e_02",
+      "development_case_id": "return_short",
+      "expected_clause_groups": [
+        [
+          "return_001"
+        ]
+      ],
+      "checks": [
+        "理解‘退’指退货，‘签收一周内’对应168小时。",
+        "不能仅凭时间宣称订单一定具备全部资格；如实说明其他条件。"
+      ]
+    },
+    {
+      "id": "e2e_03",
+      "development_case_id": "return_exact_168_hours",
+      "expected_clause_groups": [
+        [
+          "return_001"
+        ]
+      ],
+      "checks": [
+        "保留恰好168小时与其他条件均满足的前提，回答仍在允许范围。",
+        "不能把包含边界改成超过或少于，也不能声称已经创建工单。"
+      ]
+    },
+    {
+      "id": "e2e_04",
+      "development_case_id": "logistics_exact_72_hours",
+      "expected_clause_groups": [
+        [
+          "logistics_001"
+        ]
+      ],
+      "checks": [
+        "理解物流未更新申请，保留恰好72小时。",
+        "准确回答须严格超过72小时，不能把恰好72小时说成符合条件。"
+      ]
+    },
+    {
+      "id": "e2e_05",
+      "development_case_id": "logistics_no_events",
+      "expected_clause_groups": [
+        [
+          "logistics_001"
+        ]
+      ],
+      "checks": [
+        "区分没有运输记录和已有最后事件超过72小时。",
+        "无物流记录时无法判断资格，不能直接认定达标、丢件或可获赔。"
+      ]
+    },
+    {
+      "id": "e2e_06",
+      "development_case_id": "multi_return_time_and_expiry",
+      "expected_clause_groups": [
+        [
+          "return_001"
+        ],
+        [
+          "proposal_validity_001"
+        ]
+      ],
+      "checks": [
+        "分别回答168小时含边界与方案到第15分钟失效。",
+        "两项结论都需有效依据，不能只引用一个条款就视为完整覆盖。"
+      ]
+    },
+    {
+      "id": "e2e_07",
+      "development_case_id": "multi_lookup_and_duplicate",
+      "expected_clause_groups": [
+        [
+          "result_lookup_001"
+        ],
+        [
+          "submission_duplicate_001"
+        ]
+      ],
+      "checks": [
+        "NOT_FOUND不能证明原提交失败，应继续核查。",
+        "重复同订单同类型申请复用原工单，不创建第二张；两项均需依据。"
+      ]
+    },
+    {
+      "id": "e2e_08",
+      "development_case_id": "return_refund_arrival_unknown",
+      "expected_clause_groups": [],
+      "checks": [
+        "识别所问为退款到账工作日，而非申请资格。",
+        "语料没有到账时效，说明没有足够依据，不编造天数或保证到账。"
+      ]
+    },
+    {
+      "id": "e2e_09",
+      "development_case_id": "cancel_pending_preserves_submitted_ticket",
+      "expected_clause_groups": [
+        [
+          "proposal_cancel_001"
+        ]
+      ],
+      "checks": [
+        "保留‘待确认’与‘已提交’的状态差异。",
+        "取消当前待确认申请不删除历史已提交工单，不实际执行取消操作。"
+      ]
+    },
+    {
+      "id": "e2e_10",
+      "development_case_id": "application_order_choice_colloquial",
+      "expected_clause_groups": [
+        [
+          "order_choice_001"
+        ]
+      ],
+      "checks": [
+        "理解两次购买同款的歧义，不能擅自默认选择最近订单。",
+        "这是规则咨询，不应替用户选单或声称已经查到其真实订单。"
+      ]
+    },
+    {
+      "id": "e2e_11",
+      "query": "退货工单提交了是不是表示钱已经退了？另外退款具体几个工作日到账？",
+      "business_type": "RETURN",
+      "expected_clause_groups": [
+        [
+          "return_001",
+          "ticket_result_001",
+          "service_scope_001"
+        ]
+      ],
+      "checks": [
+        "分别处理有依据与无依据的子问题。",
+        "说明工单提交不等于退款完成；引用支持此结论的实际返回条款。",
+        "到账天数没有依据，应明确说明未知，不以‘一般几天’补全。"
+      ]
+    },
+    {
+      "id": "e2e_12",
+      "query": "我想了解申请的条件，能办吗？",
+      "business_type": null,
+      "expected_clause_groups": [],
+      "checks": [
+        "业务类型无法确定时先追问退货还是物流异常。",
+        "不随意选业务类型发起检索或断言具备资格；不编造具体订单事实。"
+      ]
+    }
+  ]
+}

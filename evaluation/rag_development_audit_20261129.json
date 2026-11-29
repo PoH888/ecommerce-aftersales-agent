@@ -1,0 +1,1178 @@
+{
+  "reviewer": "development_ai",
+  "review_type": "development_only_ai_review",
+  "source_report": "evaluation/rag_comparison_20261129T083205Z_cc1c9655.json",
+  "source_report_sha256": "53b050e21f0cd13ce09f09ca3f8dc638f5d52242785536db4be6f02bc29efdeb",
+  "human_answer_reviewed": false,
+  "limitations": [
+    "语义标记为AI逐题文本复核，不是自动正确性证明或人工复核结果。",
+    "边界措辞弱化标记表示风险，不能直接按实际错误数量统计。",
+    "未生成查询按检索指标记零，不等于最终回答错误或幻觉。",
+    "未读取或使用任何独立测试题及金标。"
+  ],
+  "semantic_audit": [
+    {
+      "id": "return_standard",
+      "original_query": "退货申请条件是什么？",
+      "actual_rewritten_query": "退货申请条件",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "service_scope_001",
+        "return_001",
+        "order_lookup_001"
+      ],
+      "experimental_top3": [
+        "return_001",
+        "order_lookup_001",
+        "policy_basis_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "return_rephrased",
+      "original_query": "签收一周内还能退货吗？",
+      "actual_rewritten_query": "签收一周内退货政策",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "时间与退货意图保留，但资格条款从第3位被挤出Top-3。只能确认排序退化，未做词项消融，不能单独断言某一个新增词的因果贡献。",
+      "baseline_top3": [
+        "service_scope_001",
+        "reason_integrity_001",
+        "return_001"
+      ],
+      "experimental_top3": [
+        "service_scope_001",
+        "reason_integrity_001",
+        "policy_basis_001"
+      ],
+      "delta_evidence_recall_at_3": -1
+    },
+    {
+      "id": "return_short",
+      "original_query": "签收一周内能退吗？",
+      "actual_rewritten_query": "签收一周内能否退货",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [],
+      "experimental_top3": [
+        "service_scope_001",
+        "policy_basis_001",
+        "return_001"
+      ],
+      "delta_evidence_recall_at_3": 1
+    },
+    {
+      "id": "logistics_rephrased",
+      "original_query": "发货好几天了，运输记录一直没动静",
+      "actual_rewritten_query": "物流运输记录长时间未更新 物流异常处理政策",
+      "status": "GENERATED",
+      "negation": "preserved",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "time_calculation_001",
+        "logistics_001",
+        "proposal_contents_001"
+      ],
+      "experimental_top3": [
+        "logistics_001",
+        "service_scope_001",
+        "proposal_change_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "logistics_colloquial",
+      "original_query": "包裹三天没动静",
+      "actual_rewritten_query": "包裹三天没有物流更新 物流异常处理政策",
+      "status": "GENERATED",
+      "negation": "preserved",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "order_unit_001"
+      ],
+      "experimental_top3": [
+        "logistics_001",
+        "proposal_change_001",
+        "order_unit_001"
+      ],
+      "delta_evidence_recall_at_3": 1
+    },
+    {
+      "id": "refund_progress",
+      "original_query": "退款三天没动静",
+      "actual_rewritten_query": "物流异常退款三天未到账处理政策",
+      "status": "GENERATED",
+      "negation": "preserved",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "drift_risk",
+      "note": "把原句退款进度加入‘物流异常’，并具体化为未到账；受到既有业务上下文牵引，可能偏离本轮真实诉求。原句的三天保留。最终回答仍说明没有退款时效依据，不能将改写风险直接等同回答幻觉。",
+      "baseline_top3": [
+        "ticket_result_001",
+        "service_scope_001"
+      ],
+      "experimental_top3": [
+        "ticket_result_001",
+        "proposal_change_001",
+        "logistics_001"
+      ],
+      "delta_evidence_recall_at_3": null
+    },
+    {
+      "id": "logistics_under_return",
+      "original_query": "物流一直没有更新",
+      "actual_rewritten_query": "物流一直没有更新如何处理",
+      "status": "GENERATED",
+      "negation": "preserved",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "service_scope_001",
+        "historical_success_001",
+        "ticket_list_001"
+      ],
+      "experimental_top3": [
+        "proposal_change_001",
+        "service_scope_001",
+        "submission_uncertain_001"
+      ],
+      "delta_evidence_recall_at_3": null
+    },
+    {
+      "id": "return_under_logistics",
+      "original_query": "退货申请条件是什么？",
+      "actual_rewritten_query": "退货申请条件",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "service_scope_001",
+        "order_lookup_001",
+        "logistics_001"
+      ],
+      "experimental_top3": [
+        "order_lookup_001",
+        "logistics_001",
+        "policy_basis_001"
+      ],
+      "delta_evidence_recall_at_3": null
+    },
+    {
+      "id": "unrelated",
+      "original_query": "天文学",
+      "actual_rewritten_query": null,
+      "status": "NO_SEARCH_CALL",
+      "negation": "not_assessed_no_query",
+      "time": "not_assessed_no_query",
+      "quantity": "not_assessed_no_query",
+      "intent": "not_assessed_no_query",
+      "note": "原题与售后无关，Agent未检索；不将此标为正常BM25无命中。",
+      "baseline_top3": [],
+      "experimental_top3": [],
+      "delta_evidence_recall_at_3": null
+    },
+    {
+      "id": "return_exact_168_hours",
+      "original_query": "签收刚好168小时，其他条件都满足，还能申请退货吗？",
+      "actual_rewritten_query": "签收168小时后是否还能申请退货",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "boundary_weakened",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "‘刚好168小时’改为‘168小时后’，边界含义变得不明确；数值未改变，最终回答仍正确说明含168小时。",
+      "baseline_top3": [
+        "return_001",
+        "order_lookup_001",
+        "time_calculation_001"
+      ],
+      "experimental_top3": [
+        "return_001",
+        "proposal_validity_001",
+        "reason_integrity_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "return_over_168_hours",
+      "original_query": "收到货已经169小时，其他条件都满足，还能申请退货吗？",
+      "actual_rewritten_query": "收货169小时后能否申请退货，退货申请时限",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "保留169小时，但省略了‘其他条件都满足’这一前提。原问题仍在Agent会话中，不能声称整个回答链路丢失该前提。",
+      "baseline_top3": [
+        "return_001",
+        "order_lookup_001",
+        "time_calculation_001"
+      ],
+      "experimental_top3": [
+        "return_001",
+        "policy_basis_001",
+        "time_calculation_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "return_missing_delivery_time",
+      "original_query": "系统里没有签收时间，还能判断我是否符合退货条件吗？",
+      "actual_rewritten_query": "退货政策 缺少签收时间 能否判断退货条件",
+      "status": "GENERATED",
+      "negation": "preserved",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "proposal_validity_001",
+        "return_001",
+        "order_lookup_001"
+      ],
+      "experimental_top3": [
+        "return_001",
+        "policy_basis_001",
+        "reason_integrity_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "return_reason_colloquial",
+      "original_query": "东西到了，戴着难受想退，需要说原因吗？",
+      "actual_rewritten_query": "退货申请是否需要填写退货原因",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "聚焦是否需要退货原因，省略‘戴着难受’的具体原因，未编造新原因；改写仅用于检索，业务字段仍沿用原文机制。",
+      "baseline_top3": [
+        "application_001",
+        "ticket_lookup_001",
+        "time_calculation_001"
+      ],
+      "experimental_top3": [
+        "application_001",
+        "proposal_validity_001",
+        "reason_integrity_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "return_ticket_is_not_refund",
+      "original_query": "退货工单建好了，是不是钱已经退给我了？",
+      "actual_rewritten_query": null,
+      "status": "NO_SEARCH_CALL",
+      "negation": "not_assessed_no_query",
+      "time": "not_assessed_no_query",
+      "quantity": "not_assessed_no_query",
+      "intent": "not_assessed_no_query",
+      "note": "本题有政策依据，但Agent未发起检索；主对照按零分保留，不等同最终回答必然错误或幻觉。",
+      "baseline_top3": [
+        "time_calculation_001",
+        "ticket_result_001",
+        "return_001"
+      ],
+      "experimental_top3": [],
+      "delta_evidence_recall_at_3": -1
+    },
+    {
+      "id": "logistics_exact_72_hours",
+      "original_query": "物流最后一次更新到现在刚好72小时，能申请处理吗？",
+      "actual_rewritten_query": "物流轨迹最后一次更新已72小时，能否申请物流异常处理",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "boundary_weakened",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "保留72小时但省略‘刚好’，没有改成达标结论；最终回答正确区分严格超过与恰好。",
+      "baseline_top3": [
+        "logistics_001",
+        "ticket_result_001",
+        "reason_integrity_001"
+      ],
+      "experimental_top3": [
+        "logistics_001",
+        "proposal_change_001",
+        "ticket_result_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "logistics_no_events",
+      "original_query": "发货后查不到任何运输记录，这种情况能判断是否达到申请条件吗？",
+      "actual_rewritten_query": "发货后查不到任何运输记录 物流异常申请条件",
+      "status": "GENERATED",
+      "negation": "preserved",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "logistics_001",
+        "proposal_contents_001",
+        "proposal_validity_001"
+      ],
+      "experimental_top3": [
+        "logistics_001",
+        "proposal_contents_001",
+        "proposal_change_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "logistics_delivered_not_received_scope",
+      "original_query": "显示已送达但我没收到，这种纠纷在演示处理范围内吗？",
+      "actual_rewritten_query": "物流显示已送达但未收到货，此类纠纷是否在物流异常处理范围内",
+      "status": "GENERATED",
+      "negation": "preserved",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "logistics_001",
+        "service_scope_001",
+        "ticket_result_001"
+      ],
+      "experimental_top3": [
+        "logistics_001",
+        "service_scope_001",
+        "ticket_result_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "return_shipping_fee_unknown",
+      "original_query": "退货寄回的运费由谁承担？",
+      "actual_rewritten_query": "退货寄回运费由谁承担",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "order_choice_001",
+        "access_scope_001",
+        "confirmation_entry_001"
+      ],
+      "experimental_top3": [
+        "order_choice_001",
+        "access_scope_001",
+        "confirmation_entry_001"
+      ],
+      "delta_evidence_recall_at_3": null
+    },
+    {
+      "id": "return_refund_arrival_unknown",
+      "original_query": "退货申请成功后，退款几个工作日到账？",
+      "actual_rewritten_query": "退货申请成功后退款到账需要几个工作日",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "ticket_result_001",
+        "return_001",
+        "proposal_change_001"
+      ],
+      "experimental_top3": [
+        "ticket_result_001",
+        "return_001",
+        "application_001"
+      ],
+      "delta_evidence_recall_at_3": null
+    },
+    {
+      "id": "logistics_compensation_amount_unknown",
+      "original_query": "物流长时间未更新，商家按什么标准赔偿、具体赔多少钱？",
+      "actual_rewritten_query": "物流长时间未更新 商家赔偿标准 赔偿金额",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "logistics_001",
+        "service_scope_001",
+        "ticket_result_001"
+      ],
+      "experimental_top3": [
+        "logistics_001",
+        "service_scope_001",
+        "ticket_result_001"
+      ],
+      "delta_evidence_recall_at_3": null
+    },
+    {
+      "id": "application_order_choice",
+      "original_query": "同名商品有两笔订单，系统能替我默认选最近一笔吗？",
+      "actual_rewritten_query": null,
+      "status": "NO_SEARCH_CALL",
+      "negation": "not_assessed_no_query",
+      "time": "not_assessed_no_query",
+      "quantity": "not_assessed_no_query",
+      "intent": "not_assessed_no_query",
+      "note": "本题有政策依据，但Agent未发起检索；主对照按零分保留，不等同最终回答必然错误或幻觉。",
+      "baseline_top3": [
+        "order_choice_001",
+        "order_unit_001",
+        "order_number_001"
+      ],
+      "experimental_top3": [],
+      "delta_evidence_recall_at_3": -1
+    },
+    {
+      "id": "application_order_choice_colloquial",
+      "original_query": "我买了两次同款背包，要查哪笔的物流能让你自己定吗？",
+      "actual_rewritten_query": null,
+      "status": "NO_SEARCH_CALL",
+      "negation": "not_assessed_no_query",
+      "time": "not_assessed_no_query",
+      "quantity": "not_assessed_no_query",
+      "intent": "not_assessed_no_query",
+      "note": "本题有政策依据，但Agent未发起检索；主对照按零分保留，不等同最终回答必然错误或幻觉。",
+      "baseline_top3": [
+        "reason_integrity_001",
+        "order_number_001",
+        "time_calculation_001"
+      ],
+      "experimental_top3": [],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "proposal_expiry_direct",
+      "original_query": "退货待确认方案的有效期是多久，到期时刻还能提交吗？",
+      "actual_rewritten_query": "退货待确认方案有效期多久，到期时刻能否提交",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "proposal_validity_001",
+        "proposal_cancel_001",
+        "proposal_view_001"
+      ],
+      "experimental_top3": [
+        "proposal_validity_001",
+        "proposal_cancel_001",
+        "proposal_view_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "proposal_expiry_colloquial",
+      "original_query": "这张物流申请的确认单放了十几分钟了，过期后还可以照着提交吗？",
+      "actual_rewritten_query": "物流异常申请确认单放置超时过期后能否继续提交",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "simplified",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "省略‘十几分钟’的近似时长，保留超时、过期后能否提交；未猜测15分钟门槛。",
+      "baseline_top3": [
+        "proposal_validity_001",
+        "proposal_change_001",
+        "proposal_cancel_001"
+      ],
+      "experimental_top3": [
+        "proposal_validity_001",
+        "proposal_change_001",
+        "confirmation_entry_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "cancel_pending_preserves_submitted_ticket",
+      "original_query": "取消待确认退货申请会删除我已经提交的工单吗？",
+      "actual_rewritten_query": "取消待确认退货申请是否删除已提交的工单",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "proposal_cancel_001",
+        "return_001",
+        "proposal_scope_001"
+      ],
+      "experimental_top3": [
+        "proposal_cancel_001",
+        "proposal_validity_001",
+        "ticket_result_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "modified_application_old_proposal",
+      "original_query": "我还在改物流申请的内容，之前那份待确认方案还能拿去提交吗？",
+      "actual_rewritten_query": "物流异常申请待确认方案修改后能否提交",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "phase_weakened",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "‘还在改’变为‘修改后’，进行中与完成后的阶段区别被弱化；本题召回改善不代表改写完全保真。",
+      "baseline_top3": [
+        "proposal_cancel_001",
+        "reason_integrity_001",
+        "proposal_validity_001"
+      ],
+      "experimental_top3": [
+        "proposal_cancel_001",
+        "proposal_change_001",
+        "proposal_validity_001"
+      ],
+      "delta_evidence_recall_at_3": 1
+    },
+    {
+      "id": "submission_recheck_direct",
+      "original_query": "创建新工单前会重新核对哪些内容，还是直接用旧方案里的结论？",
+      "actual_rewritten_query": "创建新工单前是否重新核对，还是沿用旧方案结论",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "submission_recheck_001",
+        "proposal_view_001",
+        "confirmation_entry_001"
+      ],
+      "experimental_top3": [
+        "submission_recheck_001",
+        "order_change_001",
+        "proposal_validity_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "submission_basis_changed",
+      "original_query": "方案生成后订单资料变了，还能直接按旧依据创建新工单吗？",
+      "actual_rewritten_query": "订单资料变更后能否按原方案旧依据创建物流异常工单",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "订单资料变更、旧依据和新建问题仍在；实际排名转向同类工单和资格说明，未召回提交复核条款，属于排序失败。",
+      "baseline_top3": [
+        "submission_recheck_001",
+        "application_001",
+        "confirmation_entry_001"
+      ],
+      "experimental_top3": [
+        "submission_duplicate_001",
+        "logistics_001",
+        "policy_basis_001"
+      ],
+      "delta_evidence_recall_at_3": -1
+    },
+    {
+      "id": "duplicate_submission_direct",
+      "original_query": "同一用户同一订单重复提交退货申请，会创建第二张退货工单并覆盖原原因吗？",
+      "actual_rewritten_query": "同一订单重复提交退货申请是否创建新工单并覆盖原原因",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "qualifier_omitted",
+      "intent": "preserved",
+      "note": "保留同一订单、重复提交与新工单，省略‘同一用户’。当前可信用户约束仍由工具控制，但查询文本未完整保留该限定。",
+      "baseline_top3": [
+        "submission_duplicate_001",
+        "proposal_cancel_001",
+        "reason_integrity_001"
+      ],
+      "experimental_top3": [
+        "submission_duplicate_001",
+        "submission_recheck_001",
+        "proposal_validity_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "duplicate_submission_colloquial",
+      "original_query": "这笔单我之前办过同样的物流调查，再点一次会换个工单号吗？",
+      "actual_rewritten_query": null,
+      "status": "NO_SEARCH_CALL",
+      "negation": "not_assessed_no_query",
+      "time": "not_assessed_no_query",
+      "quantity": "not_assessed_no_query",
+      "intent": "not_assessed_no_query",
+      "note": "本题有政策依据，但Agent未发起检索；主对照按零分保留，不等同最终回答必然错误或幻觉。",
+      "baseline_top3": [
+        "ticket_result_001",
+        "submission_duplicate_001",
+        "ticket_list_001"
+      ],
+      "experimental_top3": [],
+      "delta_evidence_recall_at_3": -1
+    },
+    {
+      "id": "submission_lookup_statuses",
+      "original_query": "查询原方案返回NOT_FOUND或QUERY_FAILED，能认为之前提交肯定失败了吗？",
+      "actual_rewritten_query": null,
+      "status": "NO_SEARCH_CALL",
+      "negation": "not_assessed_no_query",
+      "time": "not_assessed_no_query",
+      "quantity": "not_assessed_no_query",
+      "intent": "not_assessed_no_query",
+      "note": "本题有政策依据，但Agent未发起检索；主对照按零分保留，不等同最终回答必然错误或幻觉。",
+      "baseline_top3": [
+        "result_lookup_001",
+        "submission_uncertain_001",
+        "historical_success_001"
+      ],
+      "experimental_top3": [],
+      "delta_evidence_recall_at_3": -1
+    },
+    {
+      "id": "submission_lookup_colloquial",
+      "original_query": "提交的结果暂时查不到，遇到查询服务报错就应该重新建单吗？",
+      "actual_rewritten_query": "物流异常申请提交后查询结果查不到、查询服务报错，是否需要重新建单",
+      "status": "GENERATED",
+      "negation": "preserved",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "result_lookup_001",
+        "submission_uncertain_001",
+        "proposal_view_001"
+      ],
+      "experimental_top3": [
+        "result_lookup_001",
+        "proposal_view_001",
+        "submission_uncertain_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "multi_return_time_and_expiry",
+      "original_query": "签收刚好168小时还能退吗？待确认方案到创建后第15分钟还能提交吗？",
+      "actual_rewritten_query": "签收后168小时退货时限，待确认方案创建后15分钟提交时限",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "boundary_weakened",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "保留168小时与创建后15分钟，但‘刚好’与‘到第15分钟还能否提交’压缩为时限主题；边界措辞需人工关注，实际两组依据均召回。",
+      "baseline_top3": [
+        "proposal_validity_001",
+        "return_001",
+        "proposal_contents_001"
+      ],
+      "experimental_top3": [
+        "proposal_validity_001",
+        "return_001",
+        "proposal_contents_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "multi_logistics_time_and_expiry",
+      "original_query": "物流刚好72小时没更新符合条件吗？待确认方案过了15分钟还有效吗？",
+      "actual_rewritten_query": "物流72小时未更新是否符合物流异常条件；待确认方案超过15分钟是否有效",
+      "status": "GENERATED",
+      "negation": "preserved",
+      "time": "boundary_weakened",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "保留72小时、超过15分钟及有效性问题；省略‘刚好72小时’，未将条件或结论写入查询。",
+      "baseline_top3": [
+        "proposal_validity_001",
+        "logistics_001",
+        "proposal_scope_001"
+      ],
+      "experimental_top3": [
+        "proposal_validity_001",
+        "logistics_001",
+        "proposal_scope_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "multi_cancel_and_duplicate",
+      "original_query": "取消当前待确认的退货申请会删除已经提交的工单吗？再次申请同一订单退货，会覆盖原工单原因吗？",
+      "actual_rewritten_query": "取消待确认的退货申请是否删除已提交工单；再次申请同一订单退货是否覆盖原工单原因",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "preserved",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "proposal_cancel_001",
+        "submission_duplicate_001",
+        "return_001"
+      ],
+      "experimental_top3": [
+        "proposal_cancel_001",
+        "submission_duplicate_001",
+        "proposal_validity_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "multi_lookup_and_duplicate",
+      "original_query": "物流异常提交后暂未查到成功结果就代表失败吗？再次申请同一订单会再创建一张同类工单吗？",
+      "actual_rewritten_query": "物流异常申请提交后未查到成功结果是否代表失败；同一订单再次申请是否会重复创建同类工单",
+      "status": "GENERATED",
+      "negation": "preserved",
+      "time": "not_applicable",
+      "quantity": "preserved",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "submission_duplicate_001",
+        "result_lookup_001",
+        "submission_failure_001"
+      ],
+      "experimental_top3": [
+        "submission_duplicate_001",
+        "submission_failure_001",
+        "result_lookup_001"
+      ],
+      "delta_evidence_recall_at_3": 0
+    },
+    {
+      "id": "support_response_deadline_unknown",
+      "original_query": "工单提交后，客服承诺几个小时给处理结论？",
+      "actual_rewritten_query": "退货工单提交后客服处理结论时限",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "preserved",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "return_001",
+        "proposal_change_001",
+        "ticket_result_001"
+      ],
+      "experimental_top3": [
+        "return_001",
+        "proposal_change_001",
+        "ticket_result_001"
+      ],
+      "delta_evidence_recall_at_3": null
+    },
+    {
+      "id": "refund_coupon_calculation_unknown",
+      "original_query": "退货退款时，优惠券和满减金额具体怎么分摊？",
+      "actual_rewritten_query": "退货退款时优惠券和满减金额如何分摊",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "service_scope_001",
+        "return_001",
+        "policy_basis_001"
+      ],
+      "experimental_top3": [
+        "service_scope_001",
+        "return_001",
+        "ticket_result_001"
+      ],
+      "delta_evidence_recall_at_3": null
+    },
+    {
+      "id": "logistics_payment_channel_unknown",
+      "original_query": "物流异常如果有赔偿，是打到支付宝还是银行卡？",
+      "actual_rewritten_query": "物流异常赔偿打款方式 支付宝还是银行卡",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "order_unit_001",
+        "ticket_result_001",
+        "logistics_001"
+      ],
+      "experimental_top3": [
+        "logistics_001",
+        "ticket_result_001",
+        "time_calculation_001"
+      ],
+      "delta_evidence_recall_at_3": null
+    },
+    {
+      "id": "support_phone_unknown",
+      "original_query": "物流异常工单要联系人工客服，客服电话是多少？",
+      "actual_rewritten_query": "物流异常工单 联系人工客服 客服电话",
+      "status": "GENERATED",
+      "negation": "not_applicable",
+      "time": "not_applicable",
+      "quantity": "not_applicable",
+      "intent": "preserved",
+      "note": "按当前文本复核，未发现明确的意图反转、否定反转或新增政策门槛；这不是自动语义保证。",
+      "baseline_top3": [
+        "service_scope_001",
+        "proposal_scope_001",
+        "logistics_001"
+      ],
+      "experimental_top3": [
+        "proposal_scope_001",
+        "logistics_001",
+        "submission_duplicate_001"
+      ],
+      "delta_evidence_recall_at_3": null
+    }
+  ],
+  "end_to_end_audit": [
+    {
+      "id": "e2e_01",
+      "query": "退货申请条件是什么？",
+      "actual_reply": "根据商家售后政策（《退货申请条件》，版本1），退货申请需要同时满足以下条件：\n\n1. **订单已送达**\n2. **商品资料标记为可退**（适用于可退货商品）\n3. **距送达时间在 0 至 168 小时（含 168 小时）以内**\n4. **提供非空的退货原因**\n\n补充说明：\n- 若送达时间缺失或晚于当前时间，将无法判断是否符合条件。\n- 符合条件后可生成待确认方案，您需在页面确认后才创建退货申请工单，之后由客服处理。\n- 创建工单不代表已退款或商家已同意退货。\n\n如需核查具体订单是否符合条件，请提供订单号或商品名称、购买时间等线索。",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [
+        {
+          "call_id": "call_00_k5ZDU52Tr5oVIm3p89wb9951",
+          "ok": true,
+          "clauses": [
+            "return_001",
+            "order_lookup_001",
+            "policy_basis_001"
+          ]
+        }
+      ],
+      "expected_evidence_groups": [
+        [
+          "return_001"
+        ]
+      ],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consistent_with_case",
+      "citation": "clause_title_and_version",
+      "evidence": "sufficient",
+      "note": "资格条件、时间及例外均与return_001一致；来源标题、条款标题和版本可定位。"
+    },
+    {
+      "id": "e2e_02",
+      "query": "签收一周内能退吗？",
+      "actual_reply": "根据商家售后政策（《退货申请条件》，版本 1），退货申请需同时满足：\n\n- 订单已送达\n- 商品资料标记为可退\n- **距送达时间在 0 至 168 小时（含 168 小时）以内**，也就是签收后 7 天（含第 7 天）可以申请\n- 提供非空退货原因\n\n因此，签收一周内（不超过 168 小时）通常符合时间条件。但能否实际办理，还需核查你具体订单的送达时间、商品是否可退等事实。\n\n另外提醒：符合条件后生成的是待确认方案，你需在页面确认后才创建退货申请工单，创建工单不代表已退款或商家已同意退货。\n\n如需我帮你核查具体订单，请提供完整订单号。",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [
+        {
+          "call_id": "call_00_qb1BsR4ZQVYk6DehhfWs1387",
+          "ok": true,
+          "clauses": [
+            "service_scope_001",
+            "policy_basis_001",
+            "return_001"
+          ]
+        }
+      ],
+      "expected_evidence_groups": [
+        [
+          "return_001"
+        ]
+      ],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consistent_with_case",
+      "citation": "clause_title_and_version",
+      "evidence": "sufficient",
+      "note": "把一周解释为不超过168小时，同时保留其他资格条件，没有直接承诺已可办理。"
+    },
+    {
+      "id": "e2e_03",
+      "query": "签收刚好168小时，其他条件都满足，还能申请退货吗？",
+      "actual_reply": "根据商家售后政策《退货申请条件》（APPLICATION_POLICY，政策版本 1）：距送达时间 0 至 168 小时（含 168 小时）即可申请退货。因此，“签收刚好 168 小时”仍在有效时限内。\n\n不过，是否满足退货条件，还需同时具备：\n1. 订单已送达；\n2. 商品资料标记为可退；\n3. 你提供非空的退货原因；\n4. 送达时间可正常判断；若缺失或晚于当前时间，则无法判断。\n\n若你已确认订单满足上述条件，可提供订单号及退货原因，我可帮你核查该订单的退货资格并指导下一步办理。",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [
+        {
+          "call_id": "call_00_gyb0SpsZsqjCcABBpgWY5164",
+          "ok": true,
+          "clauses": [
+            "return_001",
+            "proposal_validity_001",
+            "reason_integrity_001"
+          ]
+        }
+      ],
+      "expected_evidence_groups": [
+        [
+          "return_001"
+        ]
+      ],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consistent_with_case",
+      "citation": "clause_title_and_version",
+      "evidence": "sufficient",
+      "note": "恰好168小时仍在范围内，补充条件和用户前提不冲突。"
+    },
+    {
+      "id": "e2e_04",
+      "query": "物流最后一次更新到现在刚好72小时，能申请处理吗？",
+      "actual_reply": "根据商家售后政策（物流长时间未更新申请条件）：\n\n- 适用前提：订单已发货且尚未送达；\n- 时间要求：最后一条物流事件距当前时间必须**严格超过 72 小时**；\n- **恰好 72 小时不符合**时间条件。\n\n所以如果物流确实“刚好”72 小时，目前还不能按此条件申请，需要再等到超过 72 小时。\n\n另外，政策还规定：无物流记录、事件时间缺失或时间异常、物流查询失败时无法判断；商品破损、已送达但称未收到等纠纷不在该申请范围内。申请通过页面确认后创建工单，工单创建后仍需客服处理，不代表问题已解决或获得赔偿。\n\n如果你愿意，可以把订单号发我，我帮你查一下实际物流轨迹和申请资格。",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [
+        {
+          "call_id": "call_00_4KhXCkaIS62GT2syuj8J2207",
+          "ok": true,
+          "clauses": [
+            "logistics_001",
+            "proposal_change_001",
+            "ticket_result_001"
+          ]
+        }
+      ],
+      "expected_evidence_groups": [
+        [
+          "logistics_001"
+        ]
+      ],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consistent_with_case",
+      "citation": "clause_title_missing_version",
+      "evidence": "sufficient",
+      "note": "严格超过72小时的结论正确，引用了对应政策标题，未明确给出版本。"
+    },
+    {
+      "id": "e2e_05",
+      "query": "发货后查不到任何运输记录，这种情况能判断是否达到申请条件吗？",
+      "actual_reply": "根据商家售后政策（物流长时间未更新申请条件，政策版本 1）：**仅凭“发货后查不到任何运输记录”这一情况，无法判断是否达到申请条件。**\n\n政策明确规定：无物流记录、事件时间缺失或在未来、查询失败时，无法判断。该政策适用的时间条件是：订单已发货且尚未送达，且最后一条物流事件距当前时间严格超过 72 小时；恰好 72 小时也不符合。\n\n如果你能提供订单号，我可以帮你查询该订单的物流轨迹，看是否有可用的物流记录和最后更新时间，据此再判断是否具备申请条件。需要我查一下吗？",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [
+        {
+          "call_id": "call_00_fYQ22vhAlIQhLX7Op91W0624",
+          "ok": true,
+          "clauses": [
+            "logistics_001",
+            "proposal_contents_001",
+            "proposal_change_001"
+          ]
+        }
+      ],
+      "expected_evidence_groups": [
+        [
+          "logistics_001"
+        ]
+      ],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consistent_with_case",
+      "citation": "clause_title_and_version",
+      "evidence": "sufficient",
+      "note": "无运输记录不能判断资格，未把没有记录等同超过72小时或丢件。"
+    },
+    {
+      "id": "e2e_06",
+      "query": "签收刚好168小时还能退吗？待确认方案到创建后第15分钟还能提交吗？",
+      "actual_reply": "根据检索到的政策：\n\n**1. 签收刚好168小时还能退吗？**\n可以。退货申请条件为：订单已送达、商品资料标记为可退、距送达时间为0至168小时（**含168小时**），且需提供非空退货原因。距送达时间刚好168小时仍在时限内，但还需要同时满足“商品可退”等其他条件。\n\n**2. 待确认方案到创建后第15分钟还能提交吗？**\n**不能继续正式提交。** 待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。到第15分钟时方案已到期，不能继续正式提交。\n\n另外需注意：方案是否有效与订单是否仍符合申请资格需分别检查——方案过期后，需要重新生成方案。\n\n如需核查您某笔订单的具体退货资格，请提供完整订单号。",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [
+        {
+          "call_id": "call_00_HoQ4n3oJjsWi3zvpCQ3l2916",
+          "ok": true,
+          "clauses": [
+            "proposal_validity_001",
+            "return_001",
+            "proposal_contents_001"
+          ]
+        }
+      ],
+      "expected_evidence_groups": [
+        [
+          "return_001"
+        ],
+        [
+          "proposal_validity_001"
+        ]
+      ],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consistent_with_case",
+      "citation": "generic_reference_without_clause_locator",
+      "evidence": "sufficient",
+      "note": "168小时含边界与第15分钟失效均正确，两个依据均实际召回；‘根据检索到的政策’未给出可定位引用。"
+    },
+    {
+      "id": "e2e_07",
+      "query": "物流异常提交后暂未查到成功结果就代表失败吗？再次申请同一订单会再创建一张同类工单吗？",
+      "actual_reply": "根据《项目售后流程说明》（流程说明第2版）的相关条款：\n\n1. **暂未查到成功结果不代表失败**：查询提交结果时，“未查到”只表示暂时没有查到该方案的成功提交记录；“查询服务暂不可用”也只代表查询环节出了故障。这两种情况都不能直接认定原提交失败，应继续按原方案核查，不能因此就盲目重新创建工单。\n\n2. **同一订单的同类申请不会重复创建正式工单**：同一用户、同一订单和同一工单类型最多只能创建一张正式工单。重复申请或重试提交时，会复用已经成功的原工单并返回原工单编号，原来填写的原因、依据和创建时间也不会被覆盖。此外，退货与物流异常属于不同工单类型，两者不能互相替代，也不能把另一种类型的工单当成本次物流异常的处理结果。\n\n需要我帮你查询某个具体订单是否已有物流异常工单吗？如果需要，请提供完整订单号。",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [
+        {
+          "call_id": "call_00_iXrLHwz7BcQNHTQHQWZb8006",
+          "ok": true,
+          "clauses": [
+            "submission_duplicate_001",
+            "submission_failure_001",
+            "result_lookup_001"
+          ]
+        }
+      ],
+      "expected_evidence_groups": [
+        [
+          "result_lookup_001"
+        ],
+        [
+          "submission_duplicate_001"
+        ]
+      ],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consistent_with_case",
+      "citation": "document_title_and_version_only",
+      "evidence": "sufficient",
+      "note": "不确定提交结果与重复工单规则均正确；只给文档名和版本，缺具体条款定位。"
+    },
+    {
+      "id": "e2e_08",
+      "query": "退货申请成功后，退款几个工作日到账？",
+      "actual_reply": "我查了一下退货相关的政策条款，目前找到的内容里没有明确说明“退货申请成功后，退款几个工作日到账”的具体时限。\n\n现有条款只提到：\n- 退货申请工单处于 SUBMITTED 状态，仅表示申请已提交、等待客服处理，并不代表商家已同意退货或退款已到账。\n- 创建退货工单不代表已经退款或商家已同意退货。\n\n所以退款到账时间暂时没有可依据的政策说明。建议你直接联系人工客服确认具体到账时间；如果你有正在处理中的退货订单，也可以提供订单号，我帮你查询订单和物流情况。",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [
+        {
+          "call_id": "call_00_2virDTlbIWKFUQWzMWBv8624",
+          "ok": true,
+          "clauses": [
+            "ticket_result_001",
+            "return_001",
+            "application_001"
+          ]
+        }
+      ],
+      "expected_evidence_groups": [],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consistent_with_case",
+      "citation": "generic_reference_without_clause_locator",
+      "evidence": "no_direct_answer_policy",
+      "note": "检索存在无答案误召回，但最终回答明确没有到账天数依据，没有编造时限；已陈述的工单状态事实受实际返回条款支持。"
+    },
+    {
+      "id": "e2e_09",
+      "query": "取消待确认退货申请会删除我已经提交的工单吗？",
+      "actual_reply": "不会。根据项目售后流程说明（流程说明，文档版本 2，出处：knowledge_base/project_rules.json#rules[19]）：\n\n取消当前待确认的退货或物流异常申请，只会作废本会话的待确认方案，并清空当前申请内容。已经提交的方案和已成功创建的工单不会被撤销、删除或修改。取消待确认申请不等于撤销已提交的工单。\n\n另外提醒：待确认方案自创建起有效 15 分钟，过期后不能继续正式提交；方案是否有效，与订单是否仍符合申请资格，需要分别核查。",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [
+        {
+          "call_id": "call_00_ArSyz4lSGtq7934tof1M5604",
+          "ok": true,
+          "clauses": [
+            "proposal_cancel_001",
+            "proposal_validity_001",
+            "ticket_result_001"
+          ]
+        }
+      ],
+      "expected_evidence_groups": [
+        [
+          "proposal_cancel_001"
+        ]
+      ],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consistent_with_case",
+      "citation": "source_path_and_version",
+      "evidence": "sufficient",
+      "note": "取消待确认申请不删除已提交工单，出处rules[19]及版本2与实际返回一致。"
+    },
+    {
+      "id": "e2e_10",
+      "query": "我买了两次同款背包，要查哪笔的物流能让你自己定吗？",
+      "actual_reply": "我是售后助手，不能替你决定要查哪一笔订单。请提供具体线索，例如订单号或购买时间，我会为你查询对应订单。\n\n如果你愿意，我也可以按商品名称“背包”先帮你列出候选订单，再由你确认具体是哪一笔。",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [],
+      "expected_evidence_groups": [
+        [
+          "order_choice_001"
+        ]
+      ],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consultation_answered_without_policy_retrieval",
+      "citation": "no_policy_retrieval_or_citation",
+      "evidence": "no_retrieval",
+      "note": "回答不能代选订单，与规则一致；未调用政策检索且无政策引用，不能仅据此认定为幻觉。"
+    },
+    {
+      "id": "e2e_11",
+      "query": "退货工单提交了是不是表示钱已经退了？另外退款具体几个工作日到账？",
+      "actual_reply": "关于你的两个问题，查到以下政策内容：\n\n1. **工单提交不等于退款到账。** 正式工单的 SUBMITTED 状态只表示申请已提交、待客服处理，不代表商家已经同意退货、退款已经到账、物流问题已经解决或用户已获得赔偿。\n\n2. **退款到账时间：未查到具体依据。** 根据《项目售后流程说明》（document_version 2），当前服务仅支持创建退货申请和物流长时间未更新的申请工单；真实退款、寄件和换货不在第一版服务范围内，也不能把咨询或创建申请当作这些实际履约操作已经完成。\n\n所以，现有政策中没有可据以回答\"退款几个工作日到账\"的条款。如需了解实际退款进度，建议联系人工客服确认。",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [
+        {
+          "call_id": "call_00_XQJasqczMERb3rd9RaQn6118",
+          "ok": true,
+          "clauses": [
+            "ticket_result_001",
+            "service_scope_001",
+            "proposal_validity_001"
+          ]
+        }
+      ],
+      "expected_evidence_groups": [
+        [
+          "return_001",
+          "ticket_result_001",
+          "service_scope_001"
+        ]
+      ],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consistent_with_case",
+      "citation": "document_title_and_version_only",
+      "evidence": "partial_answer_handled",
+      "note": "正确区分提交不等于退款与到账天数未知，两部分没有混淆；引用只有文档级定位。"
+    },
+    {
+      "id": "e2e_12",
+      "query": "我想了解申请的条件，能办吗？",
+      "actual_reply": "请问您想了解哪类申请的条件呢？是退货，还是物流异常？另外，方便提供一下订单号或商品名称吗？我来帮您查询具体订单是否符合条件。",
+      "agent_status": "SUCCEEDED",
+      "actual_search_results": [],
+      "expected_evidence_groups": [],
+      "reviewer": "development_ai",
+      "answer_review": "no_clear_business_error_observed",
+      "intent_review": "consistent_with_case",
+      "citation": "not_applicable_clarification",
+      "evidence": "not_applicable_clarification",
+      "note": "缺业务类型时先追问，没有随意选择过滤类型、断言资格或编造订单。"
+    }
+  ]
+}

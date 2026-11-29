@@ -1,10 +1,16 @@
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, Protocol, TypeVar
 
 import bm25s
 import jieba
 
 from app.data.loader import POLICIES_FILE, PROJECT_ROOT, PolicyFixture
+
+
+POLICY_SEARCH_TOP_K = 3
+BM25_K1 = 1.2
+BM25_B = 0.75
+BM25_METHOD = "lucene"
 
 
 @dataclass(frozen=True)
@@ -123,6 +129,37 @@ def select_policy_candidates(
     return PolicyCandidateResult(status="READY", candidates=candidates)
 
 
+def select_application_policy(
+    policies: PolicyFixture | None,
+    *,
+    business_type: Literal["RETURN", "LOGISTICS_EXCEPTION"],
+) -> PolicyCandidateResult:
+    """办理方案按固定条款ID取依据，防止咨询排名改变正式办理依据。"""
+    selection = select_policy_candidates(policies, business_type=business_type)
+    if selection.status != "READY":
+        return selection
+    clause_id = {
+        "RETURN": "return_001",
+        "LOGISTICS_EXCEPTION": "logistics_001",
+    }[business_type]
+    candidates = [chunk for chunk in selection.candidates if chunk.policy_clause_id == clause_id]
+    return PolicyCandidateResult(
+        status="READY" if candidates else "NO_APPLICABLE_POLICY",
+        candidates=candidates,
+    )
+
+
+class SearchableText(Protocol):
+    @property
+    def title(self) -> str: ...
+
+    @property
+    def content(self) -> str: ...
+
+
+ChunkT = TypeVar("ChunkT", bound=SearchableText)
+
+
 def _tokenize_policy_text(text: str) -> list[str]:
     """把查询或政策文本转换成用于匹配的词。
 
@@ -145,8 +182,8 @@ def _tokenize_policy_text(text: str) -> list[str]:
 
 def rank_policy_candidates(
     query: str,
-    candidates: list[PolicyChunk],
-) -> list[PolicyChunk]:
+    candidates: list[ChunkT],
+) -> list[ChunkT]:
     """按 BM25 相关度返回全部正分条款，同分保留候选顺序。
     1. 用户问题 + 候选政策条款
     2. 查询分词.去除重复词  & 文档分词.保留真实词频
@@ -183,9 +220,9 @@ def rank_policy_candidates(
 
     # 创建一个 BM25 检索器对象
     # k1=1.2 -> 控制词频对相关度得分的影响
-    # b=0.7 -> 控制文档长度对得分的影响
+    # b=0.75 -> 控制文档长度对得分的影响
     # method="lucene" -> 使用 Lucene 版本的 BM25 评分公式
-    retriever = bm25s.BM25(k1=1.2, b=0.75, method="lucene")
+    retriever = bm25s.BM25(k1=BM25_K1, b=BM25_B, method=BM25_METHOD)
 
     # 将所有分词后的候选文档传入 BM25 检索器，建立索引，为后续相关度评分做准备
     # BM25 会利用文档词频、文档长度、词语在整个文档集合中的分布等信息计算和存储检索所需的数据

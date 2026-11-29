@@ -1,0 +1,81 @@
+{
+  "status": "awaiting_independent_test_human_review",
+  "frozen_manifest": {
+    "path": "evaluation/rag_freeze_20261129T084051Z_82fe6f90.json",
+    "sha256": "26e097856458d4f9838dae8490731859c1f68e4e06309e8796080d22231f304c",
+    "frozen_at": "2026-11-29T16:40:51.931743+08:00"
+  },
+  "completed": {
+    "knowledge_clauses": 32,
+    "development_questions": 40,
+    "development_gold_user_reviewed": true,
+    "real_development_rounds": 1,
+    "real_model_requests": 77,
+    "model": "deepseek-flash",
+    "e2e_development_scenarios": 12,
+    "e2e_review_method": "development_ai_against_actual_tool_output",
+    "integration_tests_passed": 15,
+    "related_regression_tests_passed": 10,
+    "offline_metric_recomputation_matches": true,
+    "offline_retrieval_replays": 74,
+    "all_replays_match": true
+  },
+  "development_artifacts": {
+    "raw_report": "evaluation/rag_comparison_20261129T083205Z_cc1c9655.json",
+    "raw_report_sha256": "53b050e21f0cd13ce09f09ca3f8dc638f5d52242785536db4be6f02bc29efdeb",
+    "review": "evaluation/rag_development_review_20261129.md",
+    "semantic_and_e2e_audit": "evaluation/rag_development_audit_20261129.json",
+    "offline_replay": "evaluation/rag_retrieval_replay_20261129.json"
+  },
+  "independent_test": {
+    "author": "/root/independent_test_author; fresh isolated context",
+    "case_count": 50,
+    "category_counts": [
+      8,
+      10,
+      8,
+      8,
+      8,
+      8
+    ],
+    "full_answerable": 42,
+    "partial_answerable": 3,
+    "no_answer": 5,
+    "business_type_counts": {
+      "RETURN": 25,
+      "LOGISTICS_EXCEPTION": 25
+    },
+    "dataset": {
+      "path": "evaluation/holdout/rag_test_v1.json",
+      "sha256": "f582b9e536e94cdd031f3a6c32615592d384255ca0e097617b82b850e48afdcc"
+    },
+    "human_review_document": {
+      "path": "evaluation/holdout/rag_test_review_v1.md",
+      "sha256": "f49bd034af6cdecd4ff48c0e83a0d2a84062773736997bb75a31c3b0324a34c7"
+    },
+    "authoring_record": {
+      "path": "evaluation/holdout/authoring_record_v1.json",
+      "sha256": "0bcd37d0c559d25eebb163f829cd2f1c369987b97608f84899376a5a68171367"
+    },
+    "structural_evidence_scope_validation": "passed_by_independent_author",
+    "frozen_manifest_binding_validation": "passed_by_independent_author",
+    "human_review_status": "pending",
+    "formal_evaluation_run": false,
+    "main_development_ai_has_read_questions_or_gold": false
+  },
+  "pending": [
+    "用户逐题审核独立测试审阅文件；此时不能将状态自动标记为人工通过。",
+    "用户确认具体测试数据后，仅更新独立测试集的审核人、带时区时间和annotation_status，另存审核事件，不修改已冻结文件。",
+    "按固定50题、3轮和当前冻结清单运行真实LLM正式对照，保留全部失败并验证期间输入未变。",
+    "正式运行完成后解盲分析，分别报告检索和回答质量；不据测试结果修改检索策略。",
+    "形成最终独立结果报告及客观简历描述；当前开发结果不可冒充独立结果。"
+  ],
+  "formal_command": "& '.\\.venv\\Scripts\\python.exe' -X utf8 -B -m scripts.evaluate_rag_comparison --cases evaluation/holdout/rag_test_v1.json --formal --runs 3 --manifest evaluation/rag_freeze_20261129T084051Z_82fe6f90.json",
+  "constraints": [
+    "BM25 only",
+    "Do not change frozen code, corpus, gold development files, protocol, model configuration or Top-K.",
+    "Do not read held-out questions or gold before the approved formal run.",
+    "Do not commit or push automatically."
+  ],
+  "notes": "本文件只记录安全元信息，不含独立问题、金标或检索结果。独立数据尚待人工审核，用户原先对知识库/开发金标的确认不等于审核这50道新题。"
+}

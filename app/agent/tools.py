@@ -17,14 +17,17 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.data.loader import DemoData, DemoLogisticsEvent, DemoOrder
+from app.data.project_rules import load_project_rules
+from app.services.consultation_search import select_consultation_candidates
 from app.services.eligibility import (
     EligibilityResult,
     evaluate_logistics_exception_eligibility,
     evaluate_return_eligibility,
 )
 from app.services.policy_search import (
-    PolicyChunk,
+    POLICY_SEARCH_TOP_K,
     rank_policy_candidates,
+    select_application_policy,
     select_policy_candidates,
 )
 from app.services.proposal import Proposal, create_proposal
@@ -309,20 +312,30 @@ def check_eligibility(
 
 
 class SearchPolicyArgs(BaseModel):
-    """定义政策检索参数，query 由 Agent 根据用户问题整理。"""
+    """定义政策检索工具接收的参数。
+
+    Attributes:
+        business_type: 售后类型，用于限定条款的适用范围。
+        query: 要查询的政策问题，用于匹配条款的标题和正文。
+    """
     model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
 
     business_type: Literal["RETURN", "LOGISTICS_EXCEPTION"] = Field(
         description="售后类型。RETURN 为退货，LOGISTICS_EXCEPTION 为物流异常。"
     )
-    query: str = Field(
-        min_length=1,
-        description=(
-            "根据用户问题和已确认上下文整理的政策检索查询。"
-            "使用明确的业务主题和常用业务术语表达关键诉求，适合关键词检索。"
-            "保留原意、否定关系、时间和数量，不添加事实，不猜测政策门槛或办理结论。"
-        ),
-    )
+    query: str = Field(min_length=1, description="要查询的政策问题。")
+
+
+def _policy_search_error(status: str) -> dict[str, Any]:
+    messages = {
+        "POLICY_SOURCE_UNAVAILABLE": "政策资料暂不可用。",
+        "POLICY_VERSION_CONFLICT": "政策版本或资料批次不一致，请重新核对当前政策。",
+        "NO_APPLICABLE_POLICY": "当前没有适用于该售后类型的政策条款。",
+        "KNOWLEDGE_SOURCE_UNAVAILABLE": "项目流程资料暂不可用，不能完成本次咨询检索。",
+        "KNOWLEDGE_VERSION_CONFLICT": "流程资料与政策的资料批次不一致。",
+        "KNOWLEDGE_SOURCE_INVALID": "检索资料编号冲突，不能确定可靠来源。",
+    }
+    return _tool_error(status, messages[status])
 
 
 def search_policy(
@@ -332,7 +345,7 @@ def search_policy(
     demo_data: DemoData | None,
     expected_policy_version: int | None = None,
 ) -> dict[str, Any]:
-    """检索当前商家政策，返回命中的条款及其出处。
+    """检索当前办理政策和项目流程说明，返回原文、类型、版本和出处。
 
     Args:
         arguments: 待校验的售后类型和查询文本。
@@ -357,17 +370,25 @@ def search_policy(
         expected_policy_version=expected_policy_version,
     )
 
-    # 筛选失败时保留具体状态，让调用方知道本次缺少哪项依据
     if selection.status != "READY":
-        messages = {
-            "POLICY_SOURCE_UNAVAILABLE": "政策资料暂不可用。",
-            "POLICY_VERSION_CONFLICT": "政策版本不一致，请重新核对当前政策。",
-            "NO_APPLICABLE_POLICY": "当前没有适用于该售后类型的政策条款。",
-        }
-        return _tool_error(selection.status, messages[selection.status])
+        return _policy_search_error(selection.status)
+    if demo_data.policies.data_version != demo_data.data_version:
+        return _policy_search_error("POLICY_VERSION_CONFLICT")
+    try:
+        project_rules = load_project_rules()
+    except ValueError:
+        return _policy_search_error("KNOWLEDGE_SOURCE_UNAVAILABLE")
+    consultation = select_consultation_candidates(
+        demo_data.policies, project_rules,
+        business_type=params.business_type,
+        expected_policy_version=expected_policy_version,
+    )
+    if consultation.status != "READY":
+        return _policy_search_error(consultation.status)
 
     # 对适用条款计算相关度。没有匹配到查询词时，返回无命中状态
-    matches = rank_policy_candidates(params.query, selection.candidates)
+    # 在线返回范围与评测共用，避免评测只看前几条、模型却收到全部弱相关条款。
+    matches = rank_policy_candidates(params.query, consultation.candidates)[:POLICY_SEARCH_TOP_K]
     if not matches:
         return _tool_error("NO_POLICY_MATCH", "没有找到与问题匹配的政策条款。")
 
@@ -376,6 +397,7 @@ def search_policy(
         "ok": True,
         "data": {
             "business_type": params.business_type,
+            "corpus_version": project_rules.corpus_version,
             "matches": [asdict(chunk) for chunk in matches],
         },
     }
@@ -477,17 +499,17 @@ async def prepare_proposal(
             "POLICY_VERSION_CONFLICT", "政策与订单资料的批次版本不一致。"
         )
     else:
-        # 按已确认的申请类型选择查询词，避免用选单回复去匹配政策
-        policy_query = (
-            "退货申请条件"
-            if business_type == "RETURN"
-            else "物流长时间未更新申请条件"
+        # 正式办理依据按条款ID确定，咨询排名或流程说明不能替换它。
+        selection = select_application_policy(
+            demo_data.policies, business_type=business_type,
         )
-        policy_result = search_policy(
-            {"business_type": business_type, "query": policy_query},
-            current_user_id=conversation.user_id,
-            demo_data=demo_data,
-        )
+        if selection.status != "READY":
+            policy_result = _policy_search_error(selection.status)
+        else:
+            policy_result = {"ok": True, "data": {
+                "business_type": business_type,
+                "matches": [asdict(chunk) for chunk in selection.candidates],
+            }}
 
     # 保留已经取得的资格与政策结果，供调用方解释通过或失败的依据
     data = {"eligibility": eligibility, "policy_search": policy_result}
@@ -495,8 +517,7 @@ async def prepare_proposal(
         # 没有可用政策时返回检索错误和核查详情
         return None, {**policy_result, "data": data}
 
-    # 把排序首位的条款转成 PolicyChunk，保留原文、版本和出处
-    policy = PolicyChunk(**policy_result["data"]["matches"][0])
+    policy = selection.candidates[0]
 
     # 全部核查通过后，封存用户的申请内容和程序核实的事实
     proposal = create_proposal(
@@ -819,9 +840,8 @@ _TOOL_REGISTRY: dict[str, ToolSpec] = {
     ),
     "search_policy": ToolSpec(
         description=(
-            "按售后类型查询商家政策，返回候选条款原文、版本和出处。"
-            "调用前将用户问题整理为适合关键词检索的 query，业务类型必须与用户问题一致。"
-            "返回条款后需核对其是否能够回答用户原始问题；检索命中不代表符合办理条件。"
+            "按售后类型查询办理政策和项目流程说明，返回原文、document_type、document_version和出处。"
+            "APPLICATION_POLICY是办理政策；WORKFLOW_RULE是流程说明，policy_version为空，使用document_version。"
         ),
         args_model=SearchPolicyArgs,
         handler=search_policy,

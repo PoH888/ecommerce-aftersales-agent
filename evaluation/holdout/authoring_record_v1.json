@@ -1,0 +1,78 @@
+{
+  "independent_author": "/root/independent_test_author（fresh isolated context）",
+  "authoring_started_at": "2026-11-29T08:41:32+00:00",
+  "authoring_finished_at": "2026-11-29T08:48:15.245831+00:00",
+  "reading_scope": [
+    "fixtures/policies.json",
+    "knowledge_base/project_rules.json",
+    "evaluation/rag_test_schema.json",
+    "evaluation/rag_independent_test_brief.md",
+    "evaluation/rag_freeze_20261129T084051Z_82fe6f90.json"
+  ],
+  "frozen_manifest": {
+    "path": "evaluation/rag_freeze_20261129T084051Z_82fe6f90.json",
+    "sha256": "26e097856458d4f9838dae8490731859c1f68e4e06309e8796080d22231f304c",
+    "frozen_at_utc": "2026-11-29T08:40:51.931743+00:00"
+  },
+  "corpus_fingerprints": {
+    "fixtures/policies.json": "782028c46113cca14a986ccd510b060c32f7565ab2e7d813ebdaf8902b070607",
+    "knowledge_base/project_rules.json": "b52a36fe5f617f193617b3a5ddc10fd04b9d0554b38354c0e10f129f95f318cd"
+  },
+  "data_version": "demo-v1",
+  "policy_version": 1,
+  "corpus_version": 2,
+  "dataset_fingerprint": {
+    "path": "evaluation/holdout/rag_test_v1.json",
+    "sha256": "f582b9e536e94cdd031f3a6c32615592d384255ca0e097617b82b850e48afdcc",
+    "dataset_version": "rag-test-v1",
+    "metric_protocol_version": "rag-retrieval-v2"
+  },
+  "case_count": 50,
+  "category_counts": {
+    "normal_consultation": 8,
+    "colloquial_synonym_ellipsis": 10,
+    "confusable_scenarios": 8,
+    "multiple_evidence": 8,
+    "time_business_boundary": 8,
+    "no_answer_or_partial": 8
+  },
+  "answerability_counts": {
+    "full": 42,
+    "none": 5,
+    "partial": 3
+  },
+  "business_type_counts": {
+    "RETURN": 25,
+    "LOGISTICS_EXCEPTION": 25
+  },
+  "validation_results": {
+    "case_count_and_quotas_passed": true,
+    "exact_normalized_duplicates": 0,
+    "character_sequence_similarity_review_threshold": 0.8,
+    "question_pairs_at_or_above_threshold": 0,
+    "evidence_group_union_passed": true,
+    "quotes_are_contiguous_source_excerpts_passed": true,
+    "business_applicability_passed": true,
+    "answerability_consistency_passed": true,
+    "frozen_manifest_binding_and_corpus_fingerprints_passed": true,
+    "first_authoring_pass_completed": true,
+    "second_semantic_review_completed": true,
+    "retrieval_executed": false,
+    "llm_network_called": false,
+    "validator": {
+      "command": ".venv/Scripts/python.exe -X utf8 -B -m scripts.evaluate_policy_retrieval --cases evaluation/holdout/rag_test_v1.json --validate-only",
+      "passed": true,
+      "exit_code": 0,
+      "checked_at": "2026-11-29T08:49:33.926873+00:00"
+    },
+    "formal_retrieval_or_model_evaluation_performed": false
+  },
+  "annotation_status": "independent_ai_pending_user_review",
+  "reviewed_by": null,
+  "reviewed_at": null,
+  "validation_completed_at": "2026-11-29T08:49:33.926873+00:00",
+  "review_document_fingerprint": {
+    "path": "evaluation/holdout/rag_test_review_v1.md",
+    "sha256": "f49bd034af6cdecd4ff48c0e83a0d2a84062773736997bb75a31c3b0324a34c7"
+  }
+}

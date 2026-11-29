@@ -1,0 +1,353 @@
+{
+  "$defs": {
+    "EvidenceGroup": {
+      "additionalProperties": false,
+      "description": "组内是可替代依据；要完整回答，必须覆盖所有组。",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "requirement": {
+          "minLength": 1,
+          "title": "Requirement",
+          "type": "string"
+        },
+        "acceptable_clause_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Acceptable Clause Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "requirement",
+        "acceptable_clause_ids"
+      ],
+      "title": "EvidenceGroup",
+      "type": "object"
+    },
+    "RetrievalCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "existing_policy_case",
+            "new_source_review",
+            "independent_ai"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "business_type": {
+          "enum": [
+            "RETURN",
+            "LOGISTICS_EXCEPTION"
+          ],
+          "title": "Business Type",
+          "type": "string"
+        },
+        "query": {
+          "minLength": 1,
+          "title": "Query",
+          "type": "string"
+        },
+        "group": {
+          "enum": [
+            "answerable",
+            "partial_answer",
+            "no_answer",
+            "business_type_boundary"
+          ],
+          "title": "Group",
+          "type": "string"
+        },
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "answerable": {
+          "title": "Answerable",
+          "type": "boolean"
+        },
+        "relevant_clause_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Relevant Clause Ids",
+          "type": "array"
+        },
+        "evidence_quotes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Evidence Quotes",
+          "type": "object"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "answerability": {
+          "anyOf": [
+            {
+              "enum": [
+                "full",
+                "partial",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answerability"
+        },
+        "evidence_groups": {
+          "items": {
+            "$ref": "#/$defs/EvidenceGroup"
+          },
+          "title": "Evidence Groups",
+          "type": "array"
+        },
+        "unanswerable_parts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unanswerable Parts",
+          "type": "array"
+        },
+        "gold_change_reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gold Change Reason"
+        }
+      },
+      "required": [
+        "id",
+        "origin",
+        "business_type",
+        "query",
+        "group",
+        "category",
+        "answerable",
+        "relevant_clause_ids",
+        "evidence_quotes",
+        "rationale"
+      ],
+      "title": "RetrievalCase",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "dataset_version": {
+      "minLength": 1,
+      "title": "Dataset Version",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "development",
+        "test"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "annotation_status": {
+      "enum": [
+        "assistant_reviewed_pending_user_review",
+        "independent_ai_pending_user_review",
+        "user_reviewed"
+      ],
+      "title": "Annotation Status",
+      "type": "string"
+    },
+    "data_version": {
+      "title": "Data Version",
+      "type": "string"
+    },
+    "policy_version": {
+      "title": "Policy Version",
+      "type": "integer"
+    },
+    "corpus_sha256": {
+      "title": "Corpus Sha256",
+      "type": "string"
+    },
+    "project_rules_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Project Rules Sha256"
+    },
+    "corpus_version": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Corpus Version"
+    },
+    "parent_dataset_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Dataset Version"
+    },
+    "parent_case_file": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Case File"
+    },
+    "annotation_guideline": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Annotation Guideline"
+    },
+    "metric_protocol_version": {
+      "default": "rag-retrieval-v1",
+      "enum": [
+        "rag-retrieval-v1",
+        "rag-retrieval-v2"
+      ],
+      "title": "Metric Protocol Version",
+      "type": "string"
+    },
+    "reviewed_by": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reviewed By"
+    },
+    "reviewed_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reviewed At"
+    },
+    "frozen_manifest_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Frozen Manifest Sha256"
+    },
+    "independent_author": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Independent Author"
+    },
+    "authoring_started_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Authoring Started At"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/RetrievalCase"
+      },
+      "minItems": 1,
+      "title": "Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dataset_version",
+    "split",
+    "annotation_status",
+    "data_version",
+    "policy_version",
+    "corpus_sha256",
+    "cases"
+  ],
+  "title": "RetrievalCaseSet",
+  "type": "object"
+}
