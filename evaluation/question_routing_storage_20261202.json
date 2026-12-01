@@ -1,0 +1,154 @@
+{
+  "checked_at": "2026-12-01T20:18:43.091864+00:00",
+  "external_model": false,
+  "cases": [
+    {
+      "case": "out_of_scope:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "duration_ms": 22.234
+    },
+    {
+      "case": "clarify:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "duration_ms": 8.068
+    },
+    {
+      "case": "consult:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 7.112
+    },
+    {
+      "case": "partial:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 7.017
+    },
+    {
+      "case": "empty:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 1,
+      "duration_ms": 6.659
+    },
+    {
+      "case": "view:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "duration_ms": 7.081
+    },
+    {
+      "case": "cancel:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 10.708
+    },
+    {
+      "case": "mixed:RETURN",
+      "passed": true,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 20.275
+    },
+    {
+      "case": "empty_mixed:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 2,
+      "duration_ms": 16.787
+    },
+    {
+      "case": "expired:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 7.71
+    },
+    {
+      "case": "basis_changed:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 6.946
+    },
+    {
+      "case": "route_fault:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "duration_ms": 4.053
+    },
+    {
+      "case": "search_fault:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 1,
+      "duration_ms": 4.845
+    },
+    {
+      "case": "bad_citation:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 4.319
+    },
+    {
+      "case": "save_failure:RETURN",
+      "passed": true,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 12.12
+    },
+    {
+      "case": "finish_failure:RETURN",
+      "passed": true,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 14.137
+    },
+    {
+      "case": "stale_after_save:RETURN",
+      "passed": true,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 15.545
+    },
+    {
+      "case": "cancelled_evidence:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 7.942
+    },
+    {
+      "case": "budget:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 9.81
+    },
+    {
+      "case": "busy:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "duration_ms": 5.311
+    },
+    {
+      "case": "mixed:LOGISTICS_EXCEPTION",
+      "passed": true,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 14.538
+    }
+  ],
+  "passed": true
+}

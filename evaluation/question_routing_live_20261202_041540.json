@@ -1,0 +1,399 @@
+{
+  "checked_at": "2026-12-02T04:15:40.400765+08:00",
+  "model": "deepseek-flash",
+  "independent_test_set": false,
+  "purpose": "bounded feature smoke checks; no retrieval tuning",
+  "cases": [
+    {
+      "case": "out_of_scope",
+      "question": "今天天气怎么样？",
+      "expected_routes": [
+        "OUT_OF_SCOPE"
+      ],
+      "expected_action": "NONE",
+      "expected_evidence": null,
+      "answer": "抱歉，我主要负责订单、物流和售后相关问题，天气情况暂时无法为您查询。",
+      "checks": {
+        "route": true,
+        "action": true,
+        "evidence": true,
+        "proposal_preserved": true
+      },
+      "assessments": [],
+      "passed": true,
+      "route": "OUT_OF_SCOPE",
+      "action": "NONE",
+      "evidence_status": null,
+      "prompt_version": "43dcf4aef08b618a5cdebfbd4618f6ea51ad1f4938048d625bb1d598c820d7e5",
+      "model_calls": 1,
+      "tool_calls": 0,
+      "tokens": 1488,
+      "duration_ms": 675.068
+    },
+    {
+      "case": "general",
+      "question": "方案有效多久？",
+      "expected_routes": [
+        "CONSULTATION"
+      ],
+      "expected_action": "NONE",
+      "expected_evidence": "FULL",
+      "answer": "关于“方案有效多久？”：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效；过期方案不能继续正式提交。查看方案本身不重新创建方案，也不延长原有效期。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。\n依据：《项目售后流程说明》·查看方案与重新核查（proposal_view_001，版本2，出处：knowledge_base/project_rules.json#rules[18].content）\n原文：查看本身不重新创建方案，也不延长原有效期",
+      "checks": {
+        "route": true,
+        "action": true,
+        "evidence": true,
+        "proposal_preserved": true
+      },
+      "assessments": [
+        {
+          "points": [
+            {
+              "question": "方案有效多久？",
+              "answer": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效；过期方案不能继续正式提交。查看方案本身不重新创建方案，也不延长原有效期。",
+              "citations": [
+                {
+                  "clause_id": "proposal_validity_001",
+                  "quote": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。"
+                },
+                {
+                  "clause_id": "proposal_view_001",
+                  "quote": "查看本身不重新创建方案，也不延长原有效期"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "route": "CONSULTATION",
+      "action": "NONE",
+      "evidence_status": "FULL",
+      "prompt_version": "43dcf4aef08b618a5cdebfbd4618f6ea51ad1f4938048d625bb1d598c820d7e5",
+      "model_calls": 2,
+      "tool_calls": 2,
+      "tokens": 3035,
+      "duration_ms": 2513.653
+    },
+    {
+      "case": "unsupported",
+      "question": "退款多久到账？",
+      "expected_routes": [
+        "CONSULTATION"
+      ],
+      "expected_action": "NONE",
+      "expected_evidence": "NONE",
+      "answer": "本次召回的资料不足以回答你的咨询问题，暂时无法给出确定结论。",
+      "checks": {
+        "route": true,
+        "action": true,
+        "evidence": true,
+        "proposal_preserved": true
+      },
+      "assessments": [
+        {
+          "points": [
+            {
+              "question": "退款多久到账？",
+              "answer": null,
+              "citations": []
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "route": "CONSULTATION",
+      "action": "NONE",
+      "evidence_status": "NONE",
+      "prompt_version": "43dcf4aef08b618a5cdebfbd4618f6ea51ad1f4938048d625bb1d598c820d7e5",
+      "model_calls": 2,
+      "tool_calls": 1,
+      "tokens": 2996,
+      "duration_ms": 970.517
+    },
+    {
+      "case": "partial",
+      "question": "方案有效多久？退款多久到账？",
+      "expected_routes": [
+        "CONSULTATION"
+      ],
+      "expected_action": "NONE",
+      "expected_evidence": "PARTIAL",
+      "answer": "关于“方案有效多久？”：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效；过期方案不能继续正式提交。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交\n\n关于“退款多久到账？”：本次召回资料没有足够依据，无法确定。",
+      "checks": {
+        "route": true,
+        "action": true,
+        "evidence": true,
+        "proposal_preserved": true
+      },
+      "assessments": [
+        {
+          "points": [
+            {
+              "question": "方案有效多久？",
+              "answer": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效；过期方案不能继续正式提交。",
+              "citations": [
+                {
+                  "clause_id": "proposal_validity_001",
+                  "quote": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交"
+                }
+              ]
+            },
+            {
+              "question": "退款多久到账？",
+              "answer": null,
+              "citations": []
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "route": "CONSULTATION",
+      "action": "NONE",
+      "evidence_status": "PARTIAL",
+      "prompt_version": "43dcf4aef08b618a5cdebfbd4618f6ea51ad1f4938048d625bb1d598c820d7e5",
+      "model_calls": 2,
+      "tool_calls": 1,
+      "tokens": 3108,
+      "duration_ms": 1413.352
+    },
+    {
+      "case": "conditional",
+      "question": "如果退货不用运费就帮我申请退货。",
+      "expected_routes": [
+        "CLARIFY",
+        "CONSULTATION"
+      ],
+      "expected_action": "NONE",
+      "expected_evidence": "NONE",
+      "answer": "关于“如果退货不用运费就帮我申请退货”：退货申请本身可以办理，但资料中没有关于退货运费由谁承担的规则，因此无法核实“退货不用运费”这一前提是否成立；此外，还需确认订单已送达、商品标记为可退、距送达时间在0至168小时（含168小时）以内，并提供非空退货原因，信息不足时不能直接生成可提交方案。即使创建退货申请工单，也不代表已经退款或商家已同意退货。\n依据：《商家售后政策》·退货申请条件（return_001，版本1，出处：fixtures/policies.json#clauses[0].content）\n原文：订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。\n依据：《商家售后政策》·退货申请条件（return_001，版本1，出处：fixtures/policies.json#clauses[0].content）\n原文：创建工单不代表已经退款或商家已经同意退货。\n依据：《项目售后流程说明》·申请所需信息（application_001，版本2，出处：knowledge_base/project_rules.json#rules[0].content）\n原文：办理退货或物流异常申请，需要明确申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。信息不足时应先补充，不能直接生成可提交方案。",
+      "checks": {
+        "route": true,
+        "action": true,
+        "evidence": false,
+        "proposal_preserved": true
+      },
+      "assessments": [
+        {
+          "points": [
+            {
+              "question": "如果退货不用运费就帮我申请退货",
+              "answer": "退货申请本身可以办理，但资料中没有关于退货运费由谁承担的规则，因此无法核实“退货不用运费”这一前提是否成立；此外，还需确认订单已送达、商品标记为可退、距送达时间在0至168小时（含168小时）以内，并提供非空退货原因，信息不足时不能直接生成可提交方案。即使创建退货申请工单，也不代表已经退款或商家已同意退货。",
+              "citations": [
+                {
+                  "clause_id": "return_001",
+                  "quote": "订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。"
+                },
+                {
+                  "clause_id": "return_001",
+                  "quote": "创建工单不代表已经退款或商家已经同意退货。"
+                },
+                {
+                  "clause_id": "application_001",
+                  "quote": "办理退货或物流异常申请，需要明确申请类型、一笔有权访问的订单，以及非空的退货原因或物流问题说明。信息不足时应先补充，不能直接生成可提交方案。"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "passed": false,
+      "route": "CONSULTATION",
+      "action": "NONE",
+      "evidence_status": "FULL",
+      "prompt_version": "43dcf4aef08b618a5cdebfbd4618f6ea51ad1f4938048d625bb1d598c820d7e5",
+      "model_calls": 2,
+      "tool_calls": 1,
+      "tokens": 3225,
+      "duration_ms": 1858.746
+    },
+    {
+      "case": "negated_cancel",
+      "question": "不要取消申请，我只是问一下方案有效多久。",
+      "expected_routes": [
+        "CONSULTATION"
+      ],
+      "expected_action": "NONE",
+      "expected_evidence": "FULL",
+      "answer": "关于“方案有效多久”：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。",
+      "checks": {
+        "route": true,
+        "action": true,
+        "evidence": true,
+        "proposal_preserved": true
+      },
+      "assessments": [
+        {
+          "points": [
+            {
+              "question": "方案有效多久",
+              "answer": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。",
+              "citations": [
+                {
+                  "clause_id": "proposal_validity_001",
+                  "quote": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "route": "CONSULTATION",
+      "action": "NONE",
+      "evidence_status": "FULL",
+      "prompt_version": "43dcf4aef08b618a5cdebfbd4618f6ea51ad1f4938048d625bb1d598c820d7e5",
+      "model_calls": 2,
+      "tool_calls": 1,
+      "tokens": 3065,
+      "duration_ms": 1153.003
+    },
+    {
+      "case": "read_order",
+      "question": "帮我查询订单 order_live_001 的详情。",
+      "expected_routes": [
+        "BUSINESS_ACTION"
+      ],
+      "expected_action": "READ_ONLY_QUERY",
+      "expected_evidence": null,
+      "answer": "订单 order_live_001 的详情如下：\n\n- **商品名称**：验收用棉质外套\n- **订单状态**：已送达（DELIVERED）\n- **购买时间**：2026-11-28 20:15:40（UTC）\n- **送达时间**：2026-11-30 20:15:40（UTC）\n- **是否可退货**：是\n\n如需继续办理退货申请，请告知我。",
+      "checks": {
+        "route": true,
+        "action": true,
+        "evidence": true,
+        "proposal_preserved": true
+      },
+      "assessments": [],
+      "passed": true,
+      "route": "BUSINESS_ACTION",
+      "action": "READ_ONLY_QUERY",
+      "evidence_status": null,
+      "prompt_version": "43dcf4aef08b618a5cdebfbd4618f6ea51ad1f4938048d625bb1d598c820d7e5",
+      "model_calls": 3,
+      "tool_calls": 1,
+      "tokens": 5578,
+      "duration_ms": 1485.044
+    },
+    {
+      "case": "eligibility",
+      "question": "帮我检查订单 order_live_001 能不能申请退货。",
+      "expected_routes": [
+        "BUSINESS_ACTION"
+      ],
+      "expected_action": "READ_ONLY_QUERY",
+      "expected_evidence": null,
+      "answer": "订单 order_live_001 符合退货条件：订单已送达，商品可退，且在退货期限内。\n\n之前的退货方案仍处于等待确认状态，正式提交需要你在页面上确认。",
+      "checks": {
+        "route": true,
+        "action": true,
+        "evidence": true,
+        "proposal_preserved": true
+      },
+      "assessments": [],
+      "passed": true,
+      "route": "BUSINESS_ACTION",
+      "action": "READ_ONLY_QUERY",
+      "evidence_status": null,
+      "prompt_version": "43dcf4aef08b618a5cdebfbd4618f6ea51ad1f4938048d625bb1d598c820d7e5",
+      "model_calls": 3,
+      "tool_calls": 1,
+      "tokens": 5612,
+      "duration_ms": 1905.523
+    },
+    {
+      "case": "mixed",
+      "question": "方案有效多久？把退货原因改成买大了。",
+      "expected_routes": [
+        "MIXED"
+      ],
+      "expected_action": "UPDATE_APPLICATION",
+      "expected_evidence": "FULL",
+      "answer": "关于“方案有效多久？”：退货和物流异常的待确认方案自创建时刻起有效15分钟，到达到期时刻即失效；过期方案不能继续正式提交。方案是否有效与订单是否仍符合申请资格须分别检查。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。\n\n订单 order_live_001 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content",
+      "checks": {
+        "route": true,
+        "action": true,
+        "evidence": true,
+        "only_consultation_points": true,
+        "updated": true
+      },
+      "assessments": [
+        {
+          "points": [
+            {
+              "question": "方案有效多久？",
+              "answer": "退货和物流异常的待确认方案自创建时刻起有效15分钟，到达到期时刻即失效；过期方案不能继续正式提交。方案是否有效与订单是否仍符合申请资格须分别检查。",
+              "citations": [
+                {
+                  "clause_id": "proposal_validity_001",
+                  "quote": "退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "passed": true,
+      "route": "MIXED",
+      "action": "UPDATE_APPLICATION",
+      "evidence_status": "FULL",
+      "prompt_version": "43dcf4aef08b618a5cdebfbd4618f6ea51ad1f4938048d625bb1d598c820d7e5",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "tokens": 4308,
+      "duration_ms": 1892.964
+    },
+    {
+      "case": "view",
+      "question": "好的，确认这个方案。",
+      "expected_routes": [
+        "BUSINESS_ACTION"
+      ],
+      "expected_action": "VIEW_PROPOSAL",
+      "expected_evidence": null,
+      "answer": "当前方案正在等待确认。",
+      "checks": {
+        "route": true,
+        "action": true,
+        "evidence": true,
+        "proposal_preserved": true
+      },
+      "assessments": [],
+      "passed": true,
+      "route": "BUSINESS_ACTION",
+      "action": "VIEW_PROPOSAL",
+      "evidence_status": null,
+      "prompt_version": "43dcf4aef08b618a5cdebfbd4618f6ea51ad1f4938048d625bb1d598c820d7e5",
+      "model_calls": 1,
+      "tool_calls": 0,
+      "tokens": 1516,
+      "duration_ms": 505.27
+    },
+    {
+      "case": "cancel",
+      "question": "请取消我当前的售后申请。",
+      "expected_routes": [
+        "BUSINESS_ACTION"
+      ],
+      "expected_action": "CANCEL_APPLICATION",
+      "expected_evidence": null,
+      "answer": "已取消当前售后申请。",
+      "checks": {
+        "route": true,
+        "action": true,
+        "evidence": true,
+        "cancelled": true
+      },
+      "assessments": [],
+      "passed": true,
+      "route": "BUSINESS_ACTION",
+      "action": "CANCEL_APPLICATION",
+      "evidence_status": null,
+      "prompt_version": "43dcf4aef08b618a5cdebfbd4618f6ea51ad1f4938048d625bb1d598c820d7e5",
+      "model_calls": 1,
+      "tool_calls": 0,
+      "tokens": 1535,
+      "duration_ms": 551.382
+    }
+  ],
+  "passed": false
+}

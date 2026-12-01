@@ -90,8 +90,14 @@ def test_runtime_binds_original_without_repairing_invalid_query(monkeypatch, arg
     original = "不是退款到账问题，签收刚好168小时能申请退货吗？"
 
     async def run():
-        state = runtime._TurnState(messages=[], remaining_tool_calls=3,
-                                   deadline=asyncio.get_running_loop().time() + 10)
+        state = runtime._TurnState(
+            messages=[],
+            budget=runtime.TurnBudget(
+                max_model_calls=6,
+                max_tool_calls=3,
+                deadline=asyncio.get_running_loop().time() + 10,
+            ),
+        )
         trace = TurnTrace.start(model_name="unit-test", system_prompt="unit-test")
         response = ModelResponse(model="unit-test", tool_calls=[ToolCall(
             call_id="call_unit", name="search_policy", arguments=arguments)])

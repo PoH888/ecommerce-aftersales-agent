@@ -14,10 +14,11 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.agent.model_client import ModelRequestError, ModelResponseError
 from app.agent.runtime import TurnLimitError
+from app.agent.consultation_turn import ConsultationSearchError
 from app.agent.persistent_turn import run_persistent_conversation_turn
 from app.config import DatabaseSettings, Settings
 from app.data.loader import DemoData, load_demo_data
-from app.agent.prompts import ORDER_QUERY_SYSTEM_PROMPT
+from app.agent.prompts import ROUTED_TURN_PROMPT_SNAPSHOT
 from app.agent.trace_store import save_turn_trace
 from app.agent.tracing import TurnTrace
 from argparse import ArgumentParser
@@ -99,7 +100,7 @@ def _run_logged_turn(
     # 为即将开始的 Agent 执行创建记录，保存模型目标和本轮规则版本
     trace = TurnTrace.start(
         model_name=settings.model_name,
-        system_prompt=ORDER_QUERY_SYSTEM_PROMPT,
+        system_prompt=ROUTED_TURN_PROMPT_SNAPSHOT,
     )
 
     # 汇总本次命令行运行结果，运行或保存失败时调整退出码
@@ -120,7 +121,7 @@ def _run_logged_turn(
                 trace=trace,
             )
         )
-    except (TurnLimitError, ModelRequestError, ModelResponseError) as error:
+    except (TurnLimitError, ModelRequestError, ModelResponseError, ConsultationSearchError) as error:
         # 记录失败类型，并展示项目生成的具体错误说明
         trace.finish(error)
         print(str(error), file=sys.stderr)
@@ -165,15 +166,17 @@ def _run_logged_turn(
         )
         proposal = conversation.proposal
 
-        # 检查会话是否有待确认方案。没有时展示本轮答复
-        if conversation.status != "WAITING_FOR_CONFIRMATION" or proposal is None:
-            print(answer)
-        elif proposal.is_active(now=datetime.now(UTC)):
-            # 方案仍有效时，使用保存的内容展示摘要
-            print(_format_proposal_summary(proposal))
-        else:
-            # 方案在输出前到期时，提示用户重新发起申请
-            print("当前方案已到期，请重新发起申请。")
+        # 本轮咨询答复必须展示；已有方案不能覆盖用户刚问的问题。
+        print(answer)
+        if (
+            conversation.status == "WAITING_FOR_CONFIRMATION"
+            and proposal is not None
+            and trace.business_action not in {"NONE", "READ_ONLY_QUERY"}
+        ):
+            if proposal.is_active(now=datetime.now(UTC)):
+                print(_format_proposal_summary(proposal))
+            else:
+                print("当前方案已到期，请重新发起申请。")
     finally:
         # 本轮记录完成收尾后尝试保存，成功和失败的执行都走这条路径
         try:

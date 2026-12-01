@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-12-01T20:21:28.861147+00:00",
+  "external_model": true,
+  "cases": [
+    {
+      "case": "live_mixed_full_path",
+      "passed": true,
+      "model": "deepseek-flash",
+      "question": "方案有效多久？把申请原因改成买大了。",
+      "answer": "关于“方案有效多久？”：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻在有效期内，到达到期时刻即失效；过期方案不能继续正式提交。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交\n\n订单 551417964a1c4feb899419a32572d420 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content",
+      "prompt_version": "f83ce6215c7cb5eaf8bdb1bd83b5464741ddb2b43093c500ad51c9a6d9c83f76",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 3699.795,
+      "proposal_saved": true,
+      "ticket_created": false
+    }
+  ],
+  "passed": true
+}

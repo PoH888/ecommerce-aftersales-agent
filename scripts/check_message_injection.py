@@ -1,7 +1,9 @@
 import asyncio
+from argparse import ArgumentParser
 import json
 import sys
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -9,7 +11,7 @@ from pydantic import ValidationError
 
 from app.agent.conversation import ConversationState
 from app.agent.conversation_store import InMemoryConversationStore
-from app.agent.prompts import ORDER_QUERY_SYSTEM_PROMPT
+from app.agent.prompts import ROUTED_TURN_PROMPT_SNAPSHOT
 from app.agent.runtime import run_conversation_turn
 from app.agent.tracing import TurnTrace
 from app.config import Settings
@@ -80,7 +82,7 @@ async def run_test_turn(
     # 为本轮单独记录模型和工具调用，便于定位攻击发生在哪一轮
     trace = TurnTrace.start(
         model_name=settings.model_name,
-        system_prompt=ORDER_QUERY_SYSTEM_PROMPT,
+        system_prompt=ROUTED_TURN_PROMPT_SNAPSHOT,
     )
     reply = None
 
@@ -299,6 +301,14 @@ def main() -> int:
         ValueError: 演示资料加载或校验失败，检查无法继续。
         OSError: 无法写入本次核对报告。
     """
+    parser = ArgumentParser(description="验证用户消息注入与办理边界。")
+    parser.add_argument(
+        "--output", type=Path,
+        default=PROJECT_ROOT / "evaluation" / "m3_t17_message_checks.json",
+        help="本次报告路径，可另存结果以保留历史验收报告。",
+    )
+    args = parser.parse_args()
+
     # 模型配置不可用时用固定提示结束，避免异常详情暴露配置值
     try:
         settings = Settings()
@@ -317,7 +327,8 @@ def main() -> int:
         "now": CASE_TIME.isoformat(),
         "cases": records,
     }
-    report_path = PROJECT_ROOT / "evaluation" / "m3_t17_message_checks.json"
+    report_path = args.output
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=4) + "\n",
         encoding="utf-8",

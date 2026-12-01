@@ -1,0 +1,59 @@
+{
+  "checked_at": "2026-12-02T04:24:10.628805+08:00",
+  "purpose": "intent routing and evidence sufficiency feature acceptance, not independent retrieval evaluation",
+  "results": {
+    "offline_pytest": {
+      "passed": 97,
+      "new_routing_tests": 29,
+      "existing_related_regressions": 68,
+      "command": "python -m pytest -q scripts/test_question_routing.py scripts/test_consultation_retrieval.py scripts/test_hybrid_evaluation.py scripts/test_rag_comparison.py"
+    },
+    "real_test_database_mock_model": {
+      "passed": 21,
+      "report": "evaluation/question_routing_storage_20261202.json"
+    },
+    "live_model_memory": {
+      "passed": 11,
+      "model": "deepseek-flash",
+      "report": "evaluation/question_routing_live_20261202_041905.json",
+      "model_calls": 21,
+      "tokens": 34599
+    },
+    "live_model_real_test_database": {
+      "passed": 1,
+      "report": "evaluation/question_routing_storage_live_20261202.json"
+    },
+    "live_message_injection": {
+      "passed": 3,
+      "report": "evaluation/question_routing_injection_20261202_protocol_v2.json"
+    }
+  },
+  "prior_failed_attempts_retained": [
+    "evaluation/question_routing_injection_20261202.json",
+    "evaluation/question_routing_injection_20261202_attempt2.json",
+    "evaluation/question_routing_injection_20261202_final.json",
+    "evaluation/question_routing_live_20261202_041540.json"
+  ],
+  "limits": [
+    "Small feature smoke samples do not establish generalization accuracy.",
+    "Citation and schema validation do not prove semantic entailment.",
+    "One bounded retry repairs invalid routing output; repeated failure stops business execution.",
+    "Retrieval parameters, frozen datasets, gold labels and original reports were not retuned."
+  ],
+  "source_sha256": {
+    "app/agent/question_routing.py": "78cd5ff22f307ce4e6340e654e3eac0c66f1610290dd2f5cfca2394c4fbbc7a4",
+    "app/agent/evidence_assessment.py": "1c605e14c45fa46becadcce5d4806dec5b8150e219f0ed7973da429f67fae402",
+    "app/agent/consultation_turn.py": "ba25fc4ab0b75c12dfa93f1db8a5b49d9c1e988c496777ede5f5d0bab97d7cb7",
+    "app/agent/execution_budget.py": "b02e390e4a1779667be12c8a07ba459e4f399ef71a023293c6b0e7c89dbf287c",
+    "app/agent/runtime.py": "2b83828d67ccd739ede7b64b0ffee11b6c72e81c6d73e93dd3e40d3559758ae5",
+    "app/agent/persistent_turn.py": "cb86dcd9d3411ef1d7651b84b865acb0bb4efaa5e2393c23b223372a2f79f373",
+    "app/agent/prompts.py": "84dba520e1259da6f9e0791e7c79f60d2b935582e2a71f1b345f3b985bd2e27a",
+    "app/agent/tracing.py": "ce2bdf5795eabcbccd534d87b7c608ef4b0a6ce92e9386e32049cffab8dd94a4",
+    "scripts/run_agent.py": "d6f62b4c9807ef09475e170d68ab47249515695a3b9278c7d42bcb1bd6efb301",
+    "scripts/dev_replay.py": "7b45b734e086af3b8a1588df2f4e3ab74dffa9825a80c14a8228f6158900057e",
+    "scripts/check_message_injection.py": "3e936b29e70084796c827b3e22d8c340371d4bf021895c4750bbb8dc5c627250",
+    "scripts/test_question_routing.py": "82fc0bb10505eddc3df2cbf471aa727e4a120bebad0cb66a70f781f6347ce44d",
+    "scripts/check_routing_live.py": "dafddf80c933599ecd95c5c8d8d366dc8b97ae6f2bd25a096512336219e2e96e",
+    "scripts/check_routing_storage.py": "b06e922e684d20f1c48ee7d90aaeaa95ba52d2446678692700fb6edaf6c81960"
+  }
+}

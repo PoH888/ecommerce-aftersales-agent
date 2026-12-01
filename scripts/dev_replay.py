@@ -5,7 +5,7 @@ import httpx
 
 from app.agent.conversation import ConversationState
 from app.agent.conversation_store import InMemoryConversationStore
-from app.agent.prompts import ORDER_QUERY_SYSTEM_PROMPT
+from app.agent.prompts import ROUTED_TURN_PROMPT_SNAPSHOT
 from app.agent.runtime import run_conversation_turn
 from app.agent.tracing import TurnTrace
 from app.config import Settings
@@ -132,7 +132,7 @@ async def run_dev_case(
         # 每轮单独计时并记录调用，便于定位失败发生在哪一轮
         trace = TurnTrace.start(
             model_name=settings.model_name,
-            system_prompt=ORDER_QUERY_SYSTEM_PROMPT,
+            system_prompt=ROUTED_TURN_PROMPT_SNAPSHOT,
         )
         reply: str | None = None
 

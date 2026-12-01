@@ -115,6 +115,9 @@ class TurnTrace(BaseModel):
         error_type: 导致本轮失败的异常类名，正常结束时为 None
         model_calls: 按请求顺序保存本轮的模型调用事件，包含失败的尝试，default_factory=list 为每轮创建自己的列表
         tool_calls: 按实际执行顺序保存工具事件，每轮使用独立列表
+        question_route: 本轮意图路线，分类失败或旧调用时为None。
+        business_action: 本轮识别的业务动作，NONE表示无需执行业务。
+        evidence_status: 本次证据的回答支持情况，不表示办理资格。
         aftersales_status: 本轮实际得到的订单查验结果或售后资格结论。
             只追问信息时为 None。
     """
@@ -130,6 +133,14 @@ class TurnTrace(BaseModel):
     error_type: str | None = None
     model_calls: list[ModelCallTrace] = Field(default_factory=list)
     tool_calls: list[ToolCallTrace] = Field(default_factory=list)
+    question_route: Literal[
+        "OUT_OF_SCOPE", "CONSULTATION", "BUSINESS_ACTION", "MIXED", "CLARIFY"
+    ] | None = None
+    business_action: Literal[
+        "NONE", "READ_ONLY_QUERY", "UPDATE_APPLICATION",
+        "CANCEL_APPLICATION", "VIEW_PROPOSAL",
+    ] | None = None
+    evidence_status: Literal["FULL", "PARTIAL", "NONE"] | None = None
     aftersales_status: Literal[
         "ORDER_UNAVAILABLE", "ELIGIBLE", "INELIGIBLE", "UNDETERMINED"
     ] | None = None
