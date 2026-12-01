@@ -8,13 +8,14 @@ from app.services.proposal import Proposal
 # 限定当前支持的售后类型，供会话状态和本轮更新共用
 AfterSalesIntent = Literal["RETURN", "LOGISTICS_EXCEPTION"]
 
-# 限定会话状态，供后续入口记录处理进度
+# 限定会话状态，供入口记录处理进度及程序重启后的中断结果
 ConversationStatus = Literal[
     "IDLE",
     "RUNNING",
     "WAITING_FOR_INPUT",
     "WAITING_FOR_CONFIRMATION",
     "FAILED",
+    "INTERRUPTED",
 ]
 
 @dataclass
@@ -26,7 +27,7 @@ class ConversationState:
         user_id: 所属用户编号，由程序提供，供读取会话时核对归属。
         status: 处理状态。IDLE 表示空闲，RUNNING 表示处理中。
             WAITING_FOR_INPUT 等待用户补充，WAITING_FOR_CONFIRMATION 等待用户确认，
-            FAILED 表示最近一轮处理失败。
+            FAILED 表示最近一轮处理失败，INTERRUPTED 表示上一轮因程序退出而中断。
         intent: 已识别的售后类型，用于决定本轮需要补充的信息。
         reason: 用户提供的退货原因或物流问题描述，供后续追问和方案使用。
         order_selection: 已确认的订单及其选择来源，尚未确认时为 None。

@@ -1,38 +1,51 @@
-"""
-python -m scripts.run_agent --multi-turn
-"""
-
+"""运行售后 Agent，支持持久化连续对话、恢复会话和只读历史。"""
 
 import asyncio
 import sys
+from argparse import ArgumentParser
 from datetime import UTC, datetime, timedelta, timezone
 
 import httpx
 from pydantic import ValidationError
-
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.agent.model_client import ModelRequestError, ModelResponseError
-from app.agent.runtime import TurnLimitError
 from app.agent.consultation_turn import ConsultationSearchError
+from app.agent.conversation import ConversationState
+from app.agent.conversation_store import InMemoryConversationStore
+from app.agent.model_client import ModelRequestError, ModelResponseError
 from app.agent.persistent_turn import run_persistent_conversation_turn
-from app.config import DatabaseSettings, Settings
-from app.data.loader import DemoData, load_demo_data
 from app.agent.prompts import ROUTED_TURN_PROMPT_SNAPSHOT
+from app.agent.runtime import TurnLimitError
 from app.agent.trace_store import save_turn_trace
 from app.agent.tracing import TurnTrace
-from argparse import ArgumentParser
-from app.agent.conversation_store import InMemoryConversationStore
-from app.services.proposal import Proposal
+from app.config import DatabaseSettings, Settings
+from app.data.loader import DemoData, load_demo_data
 from app.db import create_db_engine, create_session_factory
+from app.services.conversation_recovery import (
+    ConversationRuntimeBusyError,
+    exclusive_conversation_runtime,
+    recover_interrupted_conversations,
+)
+from app.services.conversation_service import create_conversation, load_conversation
+from app.services.proposal import Proposal
 
 
-# 固定终端演示账号，供订单工具核对订单归属
+# 默认演示账号仍由预置资料核对，终端只允许切换到资料中的演示账号
 DEMO_USER_ID = "user_a"
 
-
-# 终端统一按北京时间显示方案到期时间。
+# 将数据库保存的 UTC 时间转换为终端使用的北京时间
 BEIJING_TIME = timezone(timedelta(hours=8))
+
+# 将处理状态转换成用户能直接理解的进度
+_STATUS_LABELS = {
+    "IDLE": "空闲",
+    "RUNNING": "处理中",
+    "WAITING_FOR_INPUT": "等待补充信息",
+    "WAITING_FOR_CONFIRMATION": "等待确认方案",
+    "FAILED": "上一轮失败",
+    "INTERRUPTED": "上一轮中断",
+}
 
 
 def _format_proposal_summary(proposal: Proposal) -> str:
@@ -71,11 +84,13 @@ def _format_proposal_summary(proposal: Proposal) -> str:
         ]
     )
 
-def _run_logged_turn(
+
+async def _run_logged_turn(
     settings: Settings,
     user_message: str,
     demo_data: DemoData,
     *,
+    session_factory: async_sessionmaker[AsyncSession],
     store: InMemoryConversationStore,
     conversation_id: str,
     current_user_id: str,
@@ -86,7 +101,8 @@ def _run_logged_turn(
         settings: 用于执行本轮的模型配置和预算。
         user_message: 本轮要处理的问题原文。
         demo_data: 订单工具使用的演示资料。
-        store: 终端各轮共用的会话存储。
+        session_factory: 当前终端共用的数据库会话工厂。
+        store: 终端各轮共用的会话缓存。
         conversation_id: 这条消息所属的会话编号。
         current_user_id: 终端已确认的演示账号。
 
@@ -110,16 +126,15 @@ def _run_logged_turn(
         print(f"本轮标识：{trace.turn_id}", file=sys.stderr)
 
         # 把当前会话和本轮执行记录交给异步入口，取得答复正文
-        answer = asyncio.run(
-            _run_once(
-                settings,
-                user_message,
-                demo_data,
-                store=store,
-                conversation_id=conversation_id,
-                current_user_id=current_user_id,
-                trace=trace,
-            )
+        answer = await _run_once(
+            settings,
+            user_message,
+            demo_data,
+            session_factory=session_factory,
+            store=store,
+            conversation_id=conversation_id,
+            current_user_id=current_user_id,
+            trace=trace,
         )
     except (TurnLimitError, ModelRequestError, ModelResponseError, ConsultationSearchError) as error:
         # 记录失败类型，并展示项目生成的具体错误说明
@@ -127,10 +142,9 @@ def _run_logged_turn(
         print(str(error), file=sys.stderr)
         exit_code = 1
     except ValidationError as error:
-        # 数据库配置校验失败时，记录异常类型并提示配置位置。
-        # 使用固定提示，避免把配置中的原始值输出到终端。
+        # 数据校验失败时使用固定提示，避免输出异常携带的原始配置或记录内容
         trace.finish(error)
-        print("数据库配置校验失败，请检查 .env.database。", file=sys.stderr)
+        print("本轮数据校验失败，请检查已保存的会话和执行记录。", file=sys.stderr)
         exit_code = 1
     except SQLAlchemyError as error:
         # 数据库执行失败时记录失败，不把内存中的临时方案展示为成功。
@@ -199,213 +213,361 @@ def _run_logged_turn(
     # 返回同时反映执行结果和记录保存结果的退出码
     return exit_code
 
+
 async def _run_once(
     settings: Settings,
     user_message: str,
     demo_data: DemoData,
     *,
+    session_factory: async_sessionmaker[AsyncSession],
     store: InMemoryConversationStore,
     conversation_id: str,
     current_user_id: str,
     trace: TurnTrace | None = None,
 ) -> str:
-    """管理本轮使用的 HTTP 客户端，并将记录对象传入 Agent。
-    
+    """管理本轮 HTTP 客户端，调用持久化 Agent 入口。
+
     Args:
-        settings: 已校验的模型配置和本轮调用预算。
-        user_message: 从终端读取的问题原文。
-        demo_data: 订单工具在本轮使用的演示资料快照。
-        store: 终端各轮共用的会话存储。
-        conversation_id: 本轮要继续的会话编号。
-        current_user_id: 终端已确认的演示账号，用于校验归属。
-        trace: 本轮执行记录，传入时采集模型与工具事件。
+        settings: 已校验的模型配置和调用预算。
+        user_message: 本轮用户原文。
+        demo_data: 本轮使用的当前业务资料。
+        session_factory: 当前事件循环共用的数据库会话工厂。
+        store: 终端本地的会话缓存。
+        conversation_id: 本轮所属会话编号。
+        current_user_id: 已核对的演示用户编号。
+        trace: 本轮执行记录，省略时由 Agent 入口创建。
 
     Returns:
-        可展示的答复。新方案已经保存并从数据库重新读取，
-        其快照保存在当前会话的 proposal 字段中。
+        已保存会话结果后的答复。
 
     Raises:
-        ValidationError: 数据库配置不符合要求。
-        SQLAlchemyError: 数据库连接或业务操作失败。
-        ConversationNotFoundError: 找不到当前用户的内存会话。
-        ConversationBusyError: 当前会话已有一轮正在处理。
-        LookupError: 找不到当前用户可访问的数据库会话。
-        ModelRequestError: 模型请求失败。
-        ModelResponseError: 模型响应不符合约定。
-        TurnLimitError: 本轮次数或时间预算用尽。
-        TypeError: 工具消息或方案快照无法正确转换。
-        ValueError: 输入、业务时间或轮次状态不符合要求。
-        CancelledError: 本轮任务被取消。
+        Exception: 模型、预算或存储失败时原样交给日志入口处理。
     """
-    # 为终端业务明确选择演示库，连接信息由已有数据库配置提供
-    # 每轮创建自己的引擎，避免连接池跨 asyncio.run 的事件循环复用
-    engine = create_db_engine(DatabaseSettings(), target="demo")
-    try:
-        # 工厂为各次存储操作创建独立会话，事务由持久化业务服务管理
-        session_factory = create_session_factory(engine)
+    # 每轮复用一个 HTTP 客户端，离开本轮时关闭连接；数据库资源由终端入口管理
+    async with httpx.AsyncClient() as client:
+        return await run_persistent_conversation_turn(
+            client,
+            settings,
+            user_message,
+            session_factory=session_factory,
+            store=store,
+            conversation_id=conversation_id,
+            current_user_id=current_user_id,
+            demo_data=demo_data,
+            trace=trace,
+        )
 
-        # 本轮的模型请求共用一个 HTTP 客户端，离开上下文时关闭连接
-        async with httpx.AsyncClient() as client:
-            # 将可信用户、会话和数据库工厂交给持久化入口
-            # 保存或核查失败时异常继续向外传播，终端不会展示保存成功
-            return await run_persistent_conversation_turn(
-                client,
-                settings,
-                user_message,
-                session_factory=session_factory,
-                store=store,
-                conversation_id=conversation_id,
-                current_user_id=current_user_id,
-                demo_data=demo_data,
-                trace=trace,
-            )
-    finally:
-        # 本轮成功、失败或取消后都释放连接池，结束本轮数据库资源使用
-        await engine.dispose()
 
-def _run_chat(
+async def _open_conversation(
+    session_factory: async_sessionmaker[AsyncSession],
+    *,
+    store: InMemoryConversationStore,
+    current_user_id: str,
+    conversation_id: str | None = None,
+    demo_data: DemoData | None = None,
+) -> ConversationState:
+    """创建或恢复一段持久化会话，并放入当前终端缓存。
+
+    Args:
+        session_factory: 当前终端使用的数据库会话工厂。
+        store: 接收数据库返回状态的本地缓存。
+        current_user_id: 已核对的演示用户编号。
+        conversation_id: 要恢复的编号，None 表示创建新会话。
+        demo_data: 续聊时用于复核旧方案的当前资料，只看历史时省略。
+
+    Returns:
+        已入库或已恢复的独立会话状态。
+
+    Raises:
+        LookupError: 找不到当前用户可访问的会话。
+        ValueError: 保存的上下文不合法。
+        SQLAlchemyError: 数据库存取失败。
+    """
+    # 按是否提供会话编号选择恢复或创建，任何操作失败都不替换当前缓存
+    if conversation_id is None:
+        conversation = await create_conversation(
+            session_factory, current_user_id=current_user_id,
+        )
+    else:
+        conversation = await load_conversation(
+            session_factory,
+            conversation_id=conversation_id,
+            current_user_id=current_user_id,
+            demo_data=demo_data,
+        )
+    store.remember(conversation, current_user_id=current_user_id)
+
+    # 展示编号供程序退出后恢复；中断仅说明上轮未完成，不会自动再次执行
+    print(f"会话编号：{conversation.conversation_id}")
+    print(f"会话状态：{_STATUS_LABELS[conversation.status]}")
+    if conversation.status == "INTERRUPTED":
+        print("上一轮处理已中断。请重新输入问题，继续处理前会重新核查。")
+    return conversation
+
+
+def _print_history(conversation: ConversationState) -> None:
+    """展示历史用户消息和助手答复。
+
+    Args:
+        conversation: 已核对用户归属的会话，只使用其中已保存的历史消息。
+    """
+    # 历史只展示对话正文，工具参数和内部调用记录继续留在执行摘要中
+    labels = {"user": "用户", "assistant": "助手"}
+    displayed = False
+    for message in conversation.messages:
+        role = message.get("role")
+        content = message.get("content")
+        if role in labels and isinstance(content, str) and content:
+            print(f"{labels[role]}：{content}")
+            displayed = True
+    if not displayed:
+        print("暂无历史对话。")
+
+
+async def _run_chat(
     settings: Settings,
     demo_data: DemoData,
     *,
+    session_factory: async_sessionmaker[AsyncSession],
     store: InMemoryConversationStore,
+    conversation: ConversationState,
+    current_user_id: str,
 ) -> int:
-    """在终端处理连续消息、新建会话和演示账号切换。
+    """处理连续对话、持久化会话切换和历史查看。
 
     Args:
-        settings: 本次终端对话使用的模型配置和执行预算。
-        demo_data: 订单工具和账号校验使用的演示资料。
-        store: 从启动到退出共用的会话存储。
+        settings: 当前终端使用的模型配置。
+        demo_data: 订单工具及演示用户校验使用的资料。
+        session_factory: 当前事件循环共用的数据库会话工厂。
+        store: 终端本地会话缓存。
+        conversation: 已创建或恢复的初始会话。
+        current_user_id: 初始会话所属的演示用户。
 
     Returns:
-        正常退出时返回 0，用户取消时返回 130。
+        正常退出返回 0，用户取消返回 130。
     """
-    # 为已校验的默认用户建会话，后续消息复用这个编号
-    current_user_id = DEMO_USER_ID
-    conversation = store.create(current_user_id=current_user_id)
-
-    # 保存可切换的演示账号编号，供 /user 校验
+    # 只允许切换到预置的演示用户，保留现有终端身份边界
     demo_user_ids = {user.id for user in demo_data.users}
-    print("输入 /new 新建会话，/user <用户编号> 切换账号，/exit 退出。")
+    print("输入 /new 新建会话，/resume <会话编号> 恢复，/history 查看历史，")
+    print("/user <用户编号> 切换账号，/exit 退出。")
 
     while True:
         try:
             user_message = input(f"[{current_user_id}] 请输入订单问题：")
         except EOFError:
-            # 输入流结束时正常退出连续模式
             return 0
         except KeyboardInterrupt:
-            # 等待输入时收到 Ctrl+C，按取消退出
             print("\n会话已取消。", file=sys.stderr)
             return 130
 
-        # 拆出命令名和参数。普通问题使用用户输入的原文
+        # 区分终端命令和用户原文，普通问题不修改其表达
         parts = user_message.strip().split(maxsplit=1)
         if not parts:
             print("订单问题不能为空。", file=sys.stderr)
             continue
-
         if parts == ["/exit"]:
             return 0
-
-        if parts == ["/new"]:
-            # 为同一账号创建空会话，下一条消息使用新编号
-            conversation = store.create(current_user_id=current_user_id)
-            print("已新建会话。")
+        if parts == ["/history"]:
+            _print_history(conversation)
             continue
 
-        if parts[0] == "/user":
-            # 检查命令是否指定了预置账号。校验失败时继续使用当前会话
-            if len(parts) != 2 or parts[1] not in demo_user_ids:
-                print("请输入有效的演示用户编号。", file=sys.stderr)
+        try:
+            if parts == ["/new"]:
+                conversation = await _open_conversation(
+                    session_factory, store=store,
+                    current_user_id=current_user_id, demo_data=demo_data,
+                )
                 continue
-
-            # 切换到已校验的账号，并为它开启一段空会话。
-            current_user_id = parts[1]
-            conversation = store.create(current_user_id=current_user_id)
+            if parts[0] == "/resume":
+                if len(parts) != 2 or not parts[1].strip():
+                    print("请提供要恢复的会话编号。", file=sys.stderr)
+                    continue
+                conversation = await _open_conversation(
+                    session_factory, store=store, current_user_id=current_user_id,
+                    conversation_id=parts[1], demo_data=demo_data,
+                )
+                continue
+            if parts[0] == "/user":
+                if len(parts) != 2 or parts[1] not in demo_user_ids:
+                    print("请输入有效的演示用户编号。", file=sys.stderr)
+                    continue
+                # 持有终端独占资格时才能恢复该用户遗留记录，随后创建它的新会话
+                next_user_id = parts[1]
+                await recover_interrupted_conversations(
+                    session_factory, current_user_id=next_user_id,
+                )
+                next_conversation = await _open_conversation(
+                    session_factory, store=store, current_user_id=next_user_id,
+                    demo_data=demo_data,
+                )
+                current_user_id = next_user_id
+                conversation = next_conversation
+                continue
+        except LookupError:
+            print("找不到当前用户可访问的会话。", file=sys.stderr)
+            continue
+        except (SQLAlchemyError, ValueError, TypeError):
+            print("会话存取失败，请检查数据库和已保存的会话记录。", file=sys.stderr)
             continue
 
-        # 用当前用户和会话编号处理本轮，单独保存这轮的执行记录
-        exit_code = _run_logged_turn(
-            settings,
-            user_message,
-            demo_data,
-            store=store,
+        # 正常消息统一经过持久化入口，单轮失败不丢失已有历史
+        exit_code = await _run_logged_turn(
+            settings, user_message, demo_data,
+            session_factory=session_factory, store=store,
             conversation_id=conversation.conversation_id,
             current_user_id=current_user_id,
         )
-
-        # 取消时结束连续模式。可处理的单轮失败由上面的函数提示
         if exit_code == 130:
             return exit_code
 
-def main() -> int:
-    """根据终端参数启动单轮查询或连续对话。
-    
+
+async def _run_cli(
+    settings: Settings | None,
+    demo_data: DemoData,
+    *,
+    current_user_id: str,
+    conversation_id: str | None,
+    multi_turn: bool,
+    history: bool,
+    user_message: str | None,
+) -> int:
+    """在同一事件循环中管理数据库、启动恢复及终端会话。
+
+    Args:
+        settings: 对话模式的模型配置，只读历史模式可为 None。
+        demo_data: 当前演示资料及用户列表。
+        current_user_id: 已按演示资料核对的用户。
+        conversation_id: 启动时要恢复的会话编号，None 表示创建新会话。
+        multi_turn: 是否连续读取用户输入。
+        history: 是否只展示已保存历史，不请求模型。
+        user_message: 单轮模式的问题原文，其他模式可为 None。
+
     Returns:
-        正常完成时返回 0，已处理的启动或单轮失败返回 1，
-        用户取消时返回 130。
+        正常结束返回 0，已处理失败返回 1，用户取消返回 130。
 
     Raises:
-        SystemExit: 命令行参数无效或用户请求帮助时，由 argparse 结束进程。
-        BaseException: 执行中的其他系统级异常在记录收尾后原样传回。
+        ConversationRuntimeBusyError: 已有终端在运行，不能执行启动恢复。
+        SQLAlchemyError: 数据库连接、恢复或会话存取失败。
+        LookupError: 会话不存在或不属于当前用户。
+        ValueError: 运行参数或历史快照不合法。
     """
-    # 读取运行模式。指定 --multi-turn 时由会话循环读取问题。
-    parser = ArgumentParser(description="在终端运行电商售后 Agent。")
-    parser.add_argument("--multi-turn", action="store_true", help="开启连续对话")
-    args = parser.parse_args()
+    # 所有异步数据库操作复用同一个事件循环，连接池不会跨 asyncio.run 使用
+    engine = create_db_engine(DatabaseSettings(), target="demo")
+    try:
+        session_factory = create_session_factory(engine)
+        # 独占资格覆盖启动恢复到终端退出，防止把另一终端的活跃请求误标为中断
+        async with exclusive_conversation_runtime(engine):
+            recovered = await recover_interrupted_conversations(
+                session_factory, current_user_id=current_user_id,
+            )
+            if recovered["conversations"] or recovered["executions"]:
+                print(
+                    f"已标记中断：{recovered['conversations']} 段会话，"
+                    f"{recovered['executions']} 次执行。",
+                    file=sys.stderr,
+                )
+            store = InMemoryConversationStore()
+            conversation = await _open_conversation(
+                session_factory, store=store, current_user_id=current_user_id,
+                conversation_id=conversation_id,
+                demo_data=None if history else demo_data,
+            )
+            if history:
+                _print_history(conversation)
+                return 0
+            if settings is None:
+                raise ValueError("对话模式需要模型配置。")
+            if multi_turn:
+                return await _run_chat(
+                    settings, demo_data, session_factory=session_factory,
+                    store=store, conversation=conversation,
+                    current_user_id=current_user_id,
+                )
+            if user_message is None:
+                raise ValueError("单轮模式需要用户问题。")
+            return await _run_logged_turn(
+                settings, user_message, demo_data,
+                session_factory=session_factory, store=store,
+                conversation_id=conversation.conversation_id,
+                current_user_id=current_user_id,
+            )
+    finally:
+        # 正常退出、错误或取消都释放数据库资源，进程异常退出时数据库也会释放运行锁
+        await engine.dispose()
 
-    # None 表示由连续模式读取输入。单轮模式在启动前校验本次问题
-    user_message: str | None = None
-    if not args.multi_turn:
+
+def main() -> int:
+    """根据命令行参数运行新会话、续聊或历史查询。
+
+    Returns:
+        正常结束返回 0，已处理失败返回 1，用户取消返回 130。
+
+    Raises:
+        SystemExit: 参数不合法或请求帮助时由 argparse 结束进程。
+    """
+    parser = ArgumentParser(description="在终端运行电商售后 Agent。")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--multi-turn", action="store_true", help="开启连续对话")
+    mode.add_argument("--history", action="store_true", help="只查看指定会话的历史")
+    parser.add_argument("--conversation-id", help="恢复已保存的会话")
+    parser.add_argument("--user", default=DEMO_USER_ID, help="使用预置的演示账号")
+    args = parser.parse_args()
+    if args.history and not args.conversation_id:
+        parser.error("--history 需要同时指定 --conversation-id。")
+    if args.conversation_id is not None and not args.conversation_id.strip():
+        parser.error("会话编号不能为空。")
+
+    # 只读历史不要求模型配置，也不读取用户问题
+    user_message = None
+    if not args.multi_turn and not args.history:
         try:
             user_message = input("请输入订单问题：")
         except EOFError:
             print("未收到订单问题。", file=sys.stderr)
             return 1
-
+        except KeyboardInterrupt:
+            return 130
         if not user_message.strip():
             print("订单问题不能为空。", file=sys.stderr)
             return 1
 
-    # 加载模型配置和调用预算。读取或校验失败时给出固定提示
     try:
-        settings = Settings()
+        settings = None if args.history else Settings()
     except (ValidationError, OSError, UnicodeError):
-        print(
-            "模型配置加载失败。可运行 python -m app.main 查看配置提示。",
-            file=sys.stderr,
-        )
+        print("模型配置加载失败。可运行 python -m app.main 查看配置提示。", file=sys.stderr)
         return 1
-
-    # 加载本轮订单工具使用的资料快照。加载失败时结束本轮
     try:
         demo_data = load_demo_data()
     except ValueError:
         print("演示资料加载失败，请检查 fixtures 目录。", file=sys.stderr)
         return 1
-
-    # 检查固定账号是否存在于演示用户列表。找不到时停止查询
-    if not any(user.id == DEMO_USER_ID for user in demo_data.users):
-        print(f"演示资料缺少用户 {DEMO_USER_ID}。", file=sys.stderr)
+    if args.user not in {user.id for user in demo_data.users}:
+        print("请输入有效的演示用户编号。", file=sys.stderr)
         return 1
 
-    # 为这次终端运行创建一份存储，连续模式中的各轮共用它
-    store = InMemoryConversationStore()
-    if user_message is None:
-        return _run_chat(settings, demo_data, store=store)
-
-    # 单轮模式创建一段会话，执行一次后返回该轮退出码
-    conversation = store.create(current_user_id=DEMO_USER_ID)
-    return _run_logged_turn(
-        settings,
-        user_message,
-        demo_data,
-        store=store,
-        conversation_id=conversation.conversation_id,
-        current_user_id=DEMO_USER_ID,
-    )
+    try:
+        return asyncio.run(_run_cli(
+            settings, demo_data,
+            current_user_id=args.user,
+            conversation_id=args.conversation_id,
+            multi_turn=args.multi_turn,
+            history=args.history,
+            user_message=user_message,
+        ))
+    except ConversationRuntimeBusyError as error:
+        print(str(error), file=sys.stderr)
+    except ValidationError:
+        print("数据库配置校验失败，请检查 .env.database。", file=sys.stderr)
+    except SQLAlchemyError:
+        print("数据库操作失败，请检查 PostgreSQL 服务和数据库配置。", file=sys.stderr)
+    except LookupError:
+        print("找不到当前用户可访问的会话。", file=sys.stderr)
+    except (ValueError, TypeError):
+        print("会话记录或启动参数不合法，无法恢复。", file=sys.stderr)
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        return 130
+    return 1
 
 
 if __name__ == "__main__":
-    # 将 main 的返回值转换成终端可读取的进程退出码。
     raise SystemExit(main())

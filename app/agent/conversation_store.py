@@ -33,6 +33,31 @@ class InMemoryConversationStore:
         self._conversations[conversation.conversation_id] = conversation
         return conversation
 
+    def remember(
+        self,
+        conversation: ConversationState,
+        *,
+        current_user_id: str,
+    ) -> None:
+        """缓存已经按用户归属从数据库创建或恢复的会话。
+
+        Args:
+            conversation: 已由持久化服务核对归属的独立会话对象。
+            current_user_id: 程序确认的用户编号，用于再次限制缓存写入。
+
+        Raises:
+            PermissionError: 新会话或同编号的现有缓存不属于当前用户。
+        """
+        # 检查待缓存会话与已有缓存属于谁；归属不符时保留原缓存
+        existing = self._conversations.get(conversation.conversation_id)
+        if conversation.user_id != current_user_id or (
+            existing is not None and existing.user_id != current_user_id
+        ):
+            raise PermissionError("只能缓存当前用户的会话。")
+
+        # 用数据库返回的独立对象更新本地索引，后续轮次仍以数据库记录为准
+        self._conversations[conversation.conversation_id] = conversation
+
     def get(
         self,
         conversation_id: str,

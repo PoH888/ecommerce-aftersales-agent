@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-12-01T22:39:50.149214+00:00",
+  "database": "aftersales_test",
+  "real_database": true,
+  "real_model": false,
+  "cases": [
+    {
+      "case": "continue_after_cache_loss",
+      "passed": true
+    },
+    {
+      "case": "proposal_checkpoint_recheck_and_stale_result",
+      "passed": true
+    },
+    {
+      "case": "successful_records_preserved_and_user_isolation",
+      "passed": true
+    },
+    {
+      "case": "cancellation_at_three_commit_boundaries",
+      "passed": true
+    },
+    {
+      "case": "killed_process_restart_cli_history_and_runtime_lock",
+      "passed": true
+    },
+    {
+      "case": "cli_persistent_chat_new_resume_history_and_user_switch",
+      "passed": true
+    }
+  ],
+  "cleanup_verified": true
+}

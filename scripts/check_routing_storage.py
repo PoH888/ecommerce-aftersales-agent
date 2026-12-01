@@ -16,6 +16,7 @@ from sqlalchemy import func, select, text
 
 from app.agent import consultation_turn, persistent_turn
 from app.agent.conversation import ConversationState
+from app.agent.conversation_storage import conversation_to_record
 from app.agent.conversation_store import InMemoryConversationStore
 from app.agent.execution_budget import TurnBudget, TurnLimitError
 from app.agent.model_client import ModelResponseError, ModelRetryableError
@@ -68,6 +69,12 @@ async def _check_case(factory, user_id: str, source_data, mode: str, business_ty
         status="WAITING_FOR_CONFIRMATION", intent=business_type, reason=old.reason,
         order_selection=OrderSelection(old.order_id, None, 0), proposal=old,
     )
+    # 测试夹具补齐 T23 的恢复上下文，让新入口从数据库读取真实的选单来源
+    snapshot = conversation_to_record(conversation, current_turn_id=None)
+    async with factory.begin() as session:
+        row = await session.get(ConversationRecord, old.conversation_id)
+        row.messages = snapshot.messages
+        row.context = snapshot.context
     memory = InMemoryConversationStore()
     memory._conversations[old.conversation_id] = conversation
     question = "退货规则是什么？" if business_type == "RETURN" else "物流异常规则是什么？"
@@ -146,7 +153,7 @@ async def _check_case(factory, user_id: str, source_data, mode: str, business_ty
         return {"ok": True, "data": {"matches": [evidence]}}
 
     real_save = persistent_turn.save_proposal
-    real_finish = persistent_turn.finish_application_turn
+    real_finish = persistent_turn.finish_conversation_turn
 
     async def save(*args, **kwargs):
         if mode == "save_failure":
@@ -157,7 +164,7 @@ async def _check_case(factory, user_id: str, source_data, mode: str, business_ty
         return result
 
     async def finish(*args, **kwargs):
-        if mode == "finish_failure" and kwargs["status"] != "FAILED":
+        if mode == "finish_failure" and kwargs["trace"].status != "FAILED":
             raise RuntimeError("injected finish failure")
         return await real_finish(*args, **kwargs)
 
@@ -179,7 +186,7 @@ async def _check_case(factory, user_id: str, source_data, mode: str, business_ty
         with ExitStack() as stack:
             stack.enter_context(patch.object(consultation_turn, "execute_tool", search))
             stack.enter_context(patch.object(persistent_turn, "save_proposal", save))
-            stack.enter_context(patch.object(persistent_turn, "finish_application_turn", finish))
+            stack.enter_context(patch.object(persistent_turn, "finish_conversation_turn", finish))
             try:
                 answer = await persistent_turn.run_persistent_conversation_turn(
                     client, settings, question, session_factory=factory,
@@ -207,11 +214,10 @@ async def _check_case(factory, user_id: str, source_data, mode: str, business_ty
     if mode == "budget":
         assert len(trace.model_calls) == 2 and "collect_aftersales_input" not in stages
 
-    failed_change = mode in {"save_failure", "finish_failure", "cancelled_evidence", "budget"}
     changed = action == "UPDATE_APPLICATION" and mode != "busy"
     expected_old = "INVALIDATED" if changed or mode in {"cancel", "expired", "basis_changed"} else "WAITING_FOR_CONFIRMATION"
     expected_db = (
-        "FAILED" if failed_change else "RUNNING" if mode == "busy"
+        "RUNNING" if mode == "busy" else "FAILED" if expected_error is not None
         else "IDLE" if mode in {"cancel", "expired", "basis_changed", "stale_after_save"}
         else "WAITING_FOR_CONFIRMATION"
     )
@@ -221,13 +227,21 @@ async def _check_case(factory, user_id: str, source_data, mode: str, business_ty
         assert stored_old.status == expected_old, (mode, stored_old.status)
         assert stored_old.expires_at == old.expires_at
         assert stored_conversation.status == expected_db, (mode, stored_conversation.status)
-        if not changed and mode != "cancel":
-            assert stored_conversation.current_turn_id == initial_turn
+        assert stored_conversation.current_turn_id == (
+            initial_turn if mode == "busy" else trace.turn_id
+        )
+        if mode != "busy":
+            execution = await session.get(ExecutionRecord, trace.turn_id)
+            assert execution.status == ("FAILED" if expected_error is not None else "SUCCEEDED")
+            assert execution.summary == trace.model_dump(mode="json")
         waiting = list(await session.scalars(select(ProposalRecord).where(
             ProposalRecord.conversation_id == old.conversation_id,
             ProposalRecord.status == "WAITING_FOR_CONFIRMATION",
         )))
-        assert len(waiting) == (1 if expected_db in {"WAITING_FOR_CONFIRMATION", "RUNNING"} else 0)
+        assert len(waiting) == (
+            1 if expected_old == "WAITING_FOR_CONFIRMATION"
+            or expected_db == "WAITING_FOR_CONFIRMATION" else 0
+        )
         assert (await session.scalar(select(func.count()).select_from(TicketRecord).where(
             TicketRecord.user_id == user_id))) == 0
         assert (await session.scalar(select(func.count()).select_from(ExecutionRecord).where(
@@ -258,6 +272,11 @@ async def _check_live_path(factory, user_id: str, source_data) -> dict:
         status="WAITING_FOR_CONFIRMATION", intent="RETURN", reason=old.reason,
         order_selection=OrderSelection(old.order_id, None, 0), proposal=old,
     )
+    snapshot = conversation_to_record(conversation, current_turn_id=None)
+    async with factory.begin() as session:
+        row = await session.get(ConversationRecord, old.conversation_id)
+        row.messages = snapshot.messages
+        row.context = snapshot.context
     memory = InMemoryConversationStore()
     memory._conversations[old.conversation_id] = conversation
     settings = Settings()

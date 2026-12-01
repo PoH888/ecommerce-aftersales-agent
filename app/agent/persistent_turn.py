@@ -1,55 +1,85 @@
+import asyncio
+from collections.abc import Coroutine
+from copy import deepcopy
 from dataclasses import replace
 from datetime import UTC, datetime
-from uuid import uuid4
+from typing import Any, TypeVar
 
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agent.aftersales_turn import handle_aftersales_follow_up
 from app.agent.consultation_turn import answer_consultation
-from app.agent.execution_budget import TurnBudget
-from app.agent.question_routing import classify_question_for_turn
 from app.agent.conversation import ConversationState, ConversationStatus
 from app.agent.conversation_store import InMemoryConversationStore
+from app.agent.execution_budget import TurnBudget
+from app.agent.prompts import ROUTED_TURN_PROMPT_SNAPSHOT
+from app.agent.question_routing import classify_question_for_turn
 from app.agent.runtime import ConversationBusyError, _await_tool_result, run_agent_turn
 from app.agent.tracing import TurnTrace
 from app.config import Settings
 from app.data.loader import DemoData
+from app.services.conversation_service import load_conversation
+from app.services.conversation_turn_service import (
+    begin_conversation_turn,
+    finish_conversation_turn,
+)
 from app.services.proposal_service import (
     begin_application_change,
     cancel_application,
     ensure_application_conversation,
-    finish_application_turn,
     get_active_proposal,
     save_proposal,
 )
+
+
+# 保留写事务结果的实际类型，调用方可分别处理会话快照和布尔结果
+_TransactionResult = TypeVar("_TransactionResult")
+
+
+async def _await_transaction(
+    operation: Coroutine[Any, Any, _TransactionResult],
+) -> tuple[_TransactionResult, asyncio.CancelledError | None]:
+    """等待写事务给出确定结果，再交回期间收到的取消请求。
+
+    Args:
+        operation: 本轮需要确认提交或回滚结果的数据库操作。
+
+    Returns:
+        操作结果和可选取消异常，调用方先同步处理归属与已提交变更，再传播取消。
+
+    Raises:
+        Exception: 数据库操作自身失败时原样传回。
+    """
+    # 取消不能丢弃可能已提交的结果，否则无法判断该保留成功还是进行失败收尾
+    task = asyncio.create_task(operation)
+    try:
+        return await asyncio.shield(task), None
+    except asyncio.CancelledError as error:
+        return await task, error
 
 
 def _copy_conversation_content(
     target: ConversationState,
     source: ConversationState,
 ) -> None:
-    """将已完成的申请内容写回真实会话。
+    """将已确认的会话内容复制到本地缓存。
 
     Args:
-        target: 存储中供后续轮次和终端读取的原会话对象。
-        source: 本轮处理使用的临时副本，提供已经完成的申请内容。
+        target: 终端持有的原会话对象，供下一轮读取。
+        source: 数据库恢复或本轮完成后的独立快照。
     """
-    # 同步申请类型、原因和订单选择，供下一轮继续处理
+    # 同步申请字段和不可变的选单、方案对象，保留会话身份和外层管理的运行状态
     target.intent = source.intent
     target.reason = source.reason
     target.order_selection = source.order_selection
-
-    # 同步用户实际使用的候选批次和方案快照
     target.displayed_order_batch = source.displayed_order_batch
     target.proposal = source.proposal
 
-    # 用切片更新列表，保留原列表对象，避免其他调用方持有过期引用
-    target.messages[:] = source.messages
-    target.candidate_orders[:] = source.candidate_orders
+    # 深复制嵌套列表，同时保留原列表引用，避免未完成副本连带修改真实会话
+    target.messages[:] = deepcopy(source.messages)
+    target.candidate_orders[:] = deepcopy(source.candidate_orders)
     target.missing_fields[:] = source.missing_fields
-
-    # 会话编号、用户归属和运行状态由外层入口管理
 
 
 async def run_persistent_conversation_turn(
@@ -65,95 +95,111 @@ async def run_persistent_conversation_turn(
     trace: TurnTrace | None = None,
     now: datetime | None = None,
 ) -> str:
-    """执行一轮 Agent，并将方案流程接入数据库。
+    """执行一轮 Agent，统一持久化消息、处理状态和执行摘要。
 
     Args:
         client: 本轮模型请求使用的 HTTP 客户端。
-        settings: 模型配置和本轮调用预算。
-        user_message: 用户本轮原文，用于直接操作或模型信息提取。
-        session_factory: 为各次业务操作创建独立数据库事务的工厂。
-        store: 保存当前进程会话上下文的内存存储。
-        conversation_id: 本轮所属的会话编号。
-        current_user_id: 程序确认的当前用户编号。
-        demo_data: 本次运行使用的已校验资料快照，处理期间保持内容不变。
-        trace: 可选执行记录，其 turn_id 同时作为数据库轮次编号。
-        now: 带时区的业务时间。None 表示各检查处使用当前 UTC 时间。
+        settings: 模型配置和整轮调用预算。
+        user_message: 用户本轮原文，用于分类、查询或申请操作。
+        session_factory: 为每次业务操作创建独立数据库事务的工厂。
+        store: 当前终端的会话缓存，数据库记录决定实际处理归属。
+        conversation_id: 本轮所属会话编号。
+        current_user_id: 程序确认的业务用户编号。
+        demo_data: 当前已校验的资料，恢复旧方案和继续处理前均用于复核。
+        trace: 可选执行记录，省略时由本入口创建并完成记录。
+        now: 带时区的业务检查时间，None 表示使用当前 UTC 时间。
 
     Returns:
-        本轮可展示的答复。成功保存的新方案会从数据库重新读取，
-        并通过真实会话的 proposal 字段交给终端展示。
+        本轮已持久化的答复，缓存中的会话同步到本轮最终状态。
 
     Raises:
-        ConversationNotFoundError: 内存中找不到当前用户的会话。
-        ConversationBusyError: 内存或数据库中的会话正在处理。
-        LookupError: 数据库中找不到当前用户有权访问的会话。
-        ValueError: 问题为空白、时间缺少时区、资料不可用，
-            或本轮已经结束或被替换。
-        TypeError: 工具消息或已保存方案无法正确转换。
-        SQLAlchemyError: 数据库操作失败。
+        ConversationNotFoundError: 找不到当前用户可访问的会话。
+        ConversationBusyError: 当前会话已在处理，本次未启动模型。
+        ValueError: 输入、时间、快照或轮次状态不符合要求。
+        SQLAlchemyError: 数据库存取或提交失败。
         ModelRequestError: 模型请求失败。
-        ModelResponseError: 模型返回的数据不合法。
-        ConsultationSearchError: 咨询检索发生来源、版本或服务故障。
-        TurnLimitError: 本轮次数或时间预算用尽。
-        CancelledError: 本轮任务被取消。
+        ModelResponseError: 模型响应不合法。
+        ConsultationSearchError: 咨询检索失败。
+        TurnLimitError: 模型次数或时间预算用尽。
+        CancelledError: 任务被取消，已登记轮次会尝试保存失败状态。
     """
-    # 先检查会话归属，避免为其他用户的内存会话创建数据库记录
-    conversation = store.get(
-        conversation_id,
-        current_user_id=current_user_id,
-    )
-
-    # 检查当前进程是否已有一轮正在处理，忙碌时保留原状态
+    # 检查本地会话属于谁；无权访问时不创建任何数据库记录
+    conversation = store.get(conversation_id, current_user_id=current_user_id)
     if conversation.status == "RUNNING":
         raise ConversationBusyError("该会话正在处理，请稍后再试。")
-
-    # 在作废旧方案前检查输入，空白消息不能改变已有申请
     if not user_message.strip():
         raise ValueError("用户问题不能为空。")
-
-    # 检查业务时间是否带时区，避免使用本机时区猜测有效期
     if now is not None and now.utcoffset() is None:
         raise ValueError("业务时间必须带时区。")
-
-    # 持久化入口需要当前资料来重新核对已保存方案，缺失时停止处理
     if demo_data is None:
         raise ValueError("持久化处理需要有效的售后资料。")
 
-    # 保存进入前的状态，数据库拒绝忙碌请求时用于恢复本地状态
-    previous_status = conversation.status
-
-    # 本轮先修改副本，列表分别复制，避免保存失败时写入未完成的答复或候选
-    draft = replace(
+    # 首次登记使用进入前的快照，不能把临时的本地 RUNNING 状态当作已有轮次
+    initial_state = replace(
         conversation,
-        status="RUNNING",
-        messages=conversation.messages.copy(),
-        candidate_orders=conversation.candidate_orders.copy(),
+        messages=deepcopy(conversation.messages),
+        candidate_orders=deepcopy(conversation.candidate_orders),
         missing_fields=conversation.missing_fields.copy(),
     )
-
-    # 有执行记录时沿用其编号，否则为本轮生成独立编号
-    turn_id = trace.turn_id if trace is not None else uuid4().hex
-
+    previous_status = conversation.status
+    trace = trace if trace is not None else TurnTrace.start(
+        settings.model_name, ROUTED_TURN_PROMPT_SNAPSHOT,
+    )
     budget = TurnBudget.create(settings)
-
-    # 标记本轮是否接管数据库会话，只有接管成功后才允许失败收尾
+    # 只有取得数据库轮次的请求才允许失败收尾；申请修改失败时还需作废方案
     owns_turn = False
-    # 标记数据库轮次是否已完成，用于保留已保存方案的查询入口
+    application_changed = False
     turn_completed = False
-    # 标记本轮是否保存了新方案，只有新方案需要在轮末重新读取
-    proposal_saved = False
-
-    # 在第一次 await 前占用本地会话，防止同一进程重复启动本轮
     conversation.status = "RUNNING"
+
     try:
-        # 首次处理时登记会话，已有记录则保留原内容并核对归属
+        # 支持原有内存创建调用首次入库；已有会话只核对归属，不覆盖数据库上下文
         await _await_tool_result(
             ensure_application_conversation(
                 session_factory,
                 current_user_id=current_user_id,
                 conversation_id=conversation_id,
+                conversation_state=initial_state,
             ),
             deadline=budget.deadline,
+        )
+        # 所有路线在分类前统一登记，分类失败和纯咨询也有明确的执行记录
+        started, cancellation = await _await_transaction(
+            begin_conversation_turn(
+                session_factory,
+                conversation_id=conversation_id,
+                current_user_id=current_user_id,
+                trace=trace,
+            ),
+        )
+        if started is None:
+            if cancellation is not None:
+                raise cancellation
+            raise ConversationBusyError("该会话正在处理，请稍后再试。")
+        owns_turn = True
+        previous_status = started.status
+        _copy_conversation_content(conversation, started)
+        if cancellation is not None:
+            raise cancellation
+
+        # 使用当前资料重新核查历史方案，不把内存旧对象直接当作提交资格
+        restored = await _await_tool_result(
+            load_conversation(
+                session_factory,
+                conversation_id=conversation_id,
+                current_user_id=current_user_id,
+                demo_data=demo_data,
+                now=now,
+            ),
+            deadline=budget.deadline,
+        )
+        _copy_conversation_content(conversation, restored)
+        draft = replace(
+            conversation,
+            status="RUNNING",
+            messages=deepcopy(conversation.messages),
+            candidate_orders=deepcopy(conversation.candidate_orders),
+            missing_fields=conversation.missing_fields.copy(),
         )
         decision = await classify_question_for_turn(
             client, settings, user_message,
@@ -161,21 +207,24 @@ async def run_persistent_conversation_turn(
         )
 
         if decision.action == "UPDATE_APPLICATION":
-            # 只有明确修改才接管数据库轮次。作废先提交，后续咨询失败也不能确认旧方案。
-            accepted = await _await_tool_result(
+            # 复用已登记轮次；旧方案作废先提交，后续处理失败也不能恢复其资格
+            budget.check_deadline()
+            accepted, cancellation = await _await_transaction(
                 begin_application_change(
                     session_factory,
                     current_user_id=current_user_id,
                     conversation_id=conversation_id,
-                    turn_id=turn_id,
+                    turn_id=trace.turn_id,
+                    turn_registered=True,
                 ),
-                deadline=budget.deadline,
             )
             if not accepted:
-                raise ConversationBusyError("该会话正在处理，请稍后再试。")
-            owns_turn = True
+                raise ValueError("本轮已结束或被替换，不能修改申请。")
+            application_changed = True
             conversation.invalidate_proposal()
             draft.invalidate_proposal()
+            if cancellation is not None:
+                raise cancellation
 
         answer = decision.reply
         if decision.needs_retrieval:
@@ -186,34 +235,23 @@ async def run_persistent_conversation_turn(
             )
 
         if decision.action == "CANCEL_APPLICATION":
-            accepted = await _await_tool_result(
+            budget.check_deadline()
+            accepted, cancellation = await _await_transaction(
                 cancel_application(
                     session_factory,
                     current_user_id=current_user_id,
                     conversation_id=conversation_id,
+                    expected_turn_id=trace.turn_id,
                 ),
-                deadline=budget.deadline,
             )
             if not accepted:
-                raise ConversationBusyError("该会话正在处理，请稍后再试。")
-            # 取消已提交，立即同步真实会话；后续失败也不能继续使用原申请。
+                raise ValueError("本轮已结束或被替换，不能取消申请。")
+            # 取消已提交，立即同步失败时使用的真实会话，后续异常不能复原旧申请
             handle_aftersales_follow_up(conversation, "取消申请", now=now)
-        elif not owns_turn and draft.proposal is not None:
-            proposal = draft.proposal
-            active_proposal = await _await_tool_result(
-                get_active_proposal(
-                    session_factory,
-                    current_user_id=current_user_id,
-                    proposal_id=proposal.proposal_id,
-                    demo_data=demo_data,
-                    now=now,
-                ),
-                deadline=budget.deadline,
-            )
-            draft.proposal = (
-                active_proposal if active_proposal is not None else proposal.invalidate()
-            )
-            conversation.proposal = draft.proposal
+            conversation.candidate_orders.clear()
+            conversation.status = "RUNNING"
+            if cancellation is not None:
+                raise cancellation
 
         consultation_reply = answer
         if decision.action != "NONE":
@@ -229,6 +267,8 @@ async def run_persistent_conversation_turn(
                 if consultation_reply is not None else business_reply
             )
             draft.messages[-1]["content"] = answer
+            if decision.action == "CANCEL_APPLICATION":
+                draft.candidate_orders.clear()
         else:
             if answer is None:
                 raise RuntimeError("当前分流结果缺少应有答复。")
@@ -238,10 +278,10 @@ async def run_persistent_conversation_turn(
             ])
         budget.check_deadline()
 
-        # 本轮生成待确认方案时，先保存；保存失败则不把副本写回真实会话
+        # 只有明确修改申请生成的新方案才保存，咨询不能重复保存或作废原方案
         proposal = draft.proposal
         if (
-            owns_turn
+            application_changed
             and proposal is not None
             and proposal.status == "WAITING_FOR_CONFIRMATION"
         ):
@@ -249,51 +289,20 @@ async def run_persistent_conversation_turn(
                 save_proposal(
                     session_factory,
                     current_user_id=current_user_id,
-                    expected_turn_id=turn_id,
+                    expected_turn_id=trace.turn_id,
                     proposal=proposal,
+                    conversation_state=draft,
                     now=now,
                 ),
                 deadline=budget.deadline,
             )
-            proposal_saved = True
-
-        # 根据本轮内容确定结束状态，保留现有等待补充和等待确认的含义
-        checked_at = datetime.now(UTC) if now is None else now
-        proposal = draft.proposal
-        end_status: ConversationStatus
-        if proposal is not None and proposal.is_active(now=checked_at):
-            end_status = "WAITING_FOR_CONFIRMATION"
-        elif draft.missing_fields:
-            end_status = "WAITING_FOR_INPUT"
-        else:
-            end_status = "IDLE"
-
-        # 只有本轮接管的处理才能更新数据库轮末状态
-        # 轮次已经变化时拒绝返回本轮结果，避免迟到结果覆盖新申请
-        if owns_turn:
-            finished = await _await_tool_result(
-                finish_application_turn(
-                    session_factory,
-                    current_user_id=current_user_id,
-                    conversation_id=conversation_id,
-                    expected_turn_id=turn_id,
-                    status=end_status,
-                ),
-                deadline=budget.deadline,
-            )
-            if not finished:
-                raise ValueError("本轮已结束或被替换，不能更新处理结果。")
-
-            owns_turn = False
-            turn_completed = True
-
-        # 新方案保存并收尾后，再从数据库读取当前有效内容，供终端展示
-        if proposal_saved and draft.proposal is not None:
+            # 方案和恢复快照已一起入库，再按当前依据核查实际可展示的内容
             active_proposal = await _await_tool_result(
                 get_active_proposal(
                     session_factory,
                     current_user_id=current_user_id,
-                    proposal_id=draft.proposal.proposal_id,
+                    proposal_id=proposal.proposal_id,
+                    expected_conversation_id=conversation_id,
                     demo_data=demo_data,
                     now=now,
                 ),
@@ -301,7 +310,6 @@ async def run_persistent_conversation_turn(
             )
             if active_proposal is None:
                 draft.invalidate_proposal()
-                end_status = "IDLE"
                 business_reply = "当前方案已失效，请重新发起申请。"
                 answer = (
                     f"{consultation_reply}\n\n{business_reply}"
@@ -310,43 +318,67 @@ async def run_persistent_conversation_turn(
                 draft.messages[-1]["content"] = answer
             else:
                 draft.proposal = active_proposal
-                end_status = "WAITING_FOR_CONFIRMATION"
+
+        # 会话状态描述下一步等待什么；执行状态描述本轮是否正常完成
+        checked_at = datetime.now(UTC) if now is None else now
+        end_status: ConversationStatus
+        if draft.proposal is not None and draft.proposal.is_active(now=checked_at):
+            end_status = "WAITING_FOR_CONFIRMATION"
+        elif draft.missing_fields:
+            end_status = "WAITING_FOR_INPUT"
+        else:
+            end_status = "IDLE"
+        draft.status = end_status
+        budget.check_deadline()
+
+        # 先完成执行副本，数据库提交成功后再同步真实 trace，保存失败仍能正确记为失败
+        completed_trace = trace.model_copy(deep=True)
+        completed_trace.finish()
+        # 直接等待轮末事务结束，避免模型预算在提交中途取消而无法确认保存结果
+        finished, cancellation = await _await_transaction(
+            finish_conversation_turn(
+                session_factory,
+                conversation=draft,
+                current_user_id=current_user_id,
+                trace=completed_trace,
+            ),
+        )
+        if not finished:
+            raise ValueError("本轮已结束或被替换，不能更新处理结果。")
+        owns_turn = False
+        turn_completed = True
+        trace.status = completed_trace.status
+        trace.finished_at = completed_trace.finished_at
+        trace.duration_ms = completed_trace.duration_ms
+        trace.error_type = completed_trace.error_type
+        _copy_conversation_content(conversation, draft)
+        conversation.status = end_status
+        if cancellation is not None:
+            raise cancellation
 
     except BaseException as error:
-        # 数据库因忙碌而拒绝操作时，恢复进入前的本地状态
-        # 本轮尚未接管会话，不应把其他正在处理的轮次标记为失败
-        if (
-            isinstance(error, ConversationBusyError)
-            and not owns_turn
-            and not turn_completed
-        ):
-            conversation.status = previous_status
+        # 完成事务已提交时保留成功历史，取消只影响本次响应交付，不再改写执行结果
+        if turn_completed:
             raise
-
-        try:
-            # 已接管但尚未完成的轮次失败时，保存失败状态并作废待确认方案
-            if owns_turn:
-                await finish_application_turn(
-                    session_factory,
-                    current_user_id=current_user_id,
-                    conversation_id=conversation_id,
-                    expected_turn_id=turn_id,
-                    status="FAILED",
-                )
-        except Exception as finish_error:
-            # 收尾也失败时保留原异常，只补充安全的异常类名，便于排查
-            error.add_note(
-                f"数据库收尾失败（{type(finish_error).__name__}）。"
-            )
-        finally:
-            # 方案已经保存且轮次已完成时，保留新方案编号，方便再次查看
-            # 尚未完成的副本不写回，避免保留用户未看到的候选或答复
-            if turn_completed:
-                _copy_conversation_content(conversation, draft)
+        trace.finish(error)
+        if owns_turn:
+            # 只保存完整历史和已提交的业务变更，不把未完成的模型副本写回
             conversation.status = "FAILED"
+            try:
+                await finish_conversation_turn(
+                    session_factory,
+                    conversation=conversation,
+                    current_user_id=current_user_id,
+                    trace=trace,
+                    invalidate_proposals=application_changed,
+                )
+            except Exception as finish_error:
+                # 收尾失败时保留原异常，数据库遗留状态由下次启动恢复
+                error.add_note(f"数据库收尾失败（{type(finish_error).__name__}）。")
+        else:
+            # 未取得本轮处理权时保留进入前的状态，不能覆盖其他请求的处理结果
+            conversation.status = previous_status
         raise
 
-    # 本轮处理完成后统一写回内容，最后释放本地处理中状态
-    _copy_conversation_content(conversation, draft)
-    conversation.status = end_status
+    # 数据库确认提交后才发布最终上下文与答复，后续轮次可以继续使用
     return answer

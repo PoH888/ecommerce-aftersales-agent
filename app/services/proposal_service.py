@@ -3,6 +3,8 @@ from datetime import UTC, datetime
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.agent.conversation import ConversationState
+from app.agent.conversation_storage import conversation_to_record
 from app.services.proposal import Proposal
 from app.services.proposal_storage import proposal_from_record, proposal_to_record
 from app.storage import AfterSalesStore
@@ -20,6 +22,7 @@ async def save_proposal(
     current_user_id: str,
     expected_turn_id: str,
     proposal: Proposal,
+    conversation_state: ConversationState | None = None,
     now: datetime | None = None,
 ) -> Proposal:
     """在同一个事务中作废旧方案并保存本轮新方案。
@@ -29,6 +32,8 @@ async def save_proposal(
         current_user_id: 由程序确认的当前用户编号，用于核对方案归属。
         expected_turn_id: 生成方案的本轮编号，用于拒绝迟到的旧轮次结果。
         proposal: 已通过业务核查的新方案，提供申请内容和依据快照。
+        conversation_state: 生成方案时的会话快照，用于一起保存消息和选单来源。
+            None 表示沿用现有调用方式，只同步申请字段。
         now: 带时区的检查时间，供验证使用。
             None 表示取得会话锁后读取当前 UTC 时间。
 
@@ -36,10 +41,10 @@ async def save_proposal(
         数据库事务已成功提交的方案快照，供调用方展示。
 
     Raises:
-        PermissionError: 新方案不属于当前用户。
+        PermissionError: 新方案或会话快照不属于当前用户。
         LookupError: 找不到当前用户有权访问的会话。
         ValueError: 轮次编号为空、会话不再由本轮处理，
-            或方案不是当前有效的待确认方案、检查时间缺少时区。
+            或方案不是当前有效的待确认方案、快照申请内容不一致、检查时间缺少时区。
         SQLAlchemyError: 数据库连接、写入或提交失败，事务中的变更会回滚。
     """
     # 为防止替其他用户保存申请，先核对新方案的申请人。与可信当前用户不一致时直接拒绝，避免进入数据库写入流程
@@ -49,6 +54,24 @@ async def save_proposal(
     # 为识别这份结果属于哪一轮，要求调用方提供非空轮次编号。缺少编号时拒绝保存，避免无法区分新结果和迟到结果
     if not expected_turn_id.strip():
         raise ValueError("保存方案时必须提供本轮编号。")
+
+    # 检查恢复快照是否对应本方案；归属或申请内容不一致时停止保存
+    snapshot = None
+    if conversation_state is not None:
+        if conversation_state.user_id != current_user_id:
+            raise PermissionError("只能保存当前用户的会话快照。")
+        if (
+            conversation_state.conversation_id != proposal.conversation_id
+            or conversation_state.selected_order_id != proposal.order_id
+            or conversation_state.intent != proposal.business_type
+            or conversation_state.reason != proposal.reason
+        ):
+            raise ValueError("会话快照必须与待保存方案的申请内容一致。")
+        snapshot = conversation_to_record(
+            conversation_state, current_turn_id=expected_turn_id,
+        )
+        # 方案编号以本次实际保存的方案为准，供重启后定位并重新核查
+        snapshot.context["proposal_id"] = proposal.proposal_id
 
     # 为使旧方案作废和新方案保存共同成功，使用一个独立会话和事务。正常退出时提交，执行或提交失败时回滚并释放会话锁
     async with session_factory.begin() as session:
@@ -84,6 +107,11 @@ async def save_proposal(
         conversation.intent = proposal.business_type
         conversation.reason = proposal.reason
         conversation.selected_order_id = proposal.order_id
+
+        # 消息和选单来源一起保存，避免退出后订单号已变化而选择来源仍是旧值
+        if snapshot is not None:
+            conversation.messages = snapshot.messages
+            conversation.context = snapshot.context
 
         # 从待提交记录生成独立快照，供事务成功后返回。此处保留原编号、依据和有效期，不重新生成方案
         saved_proposal = proposal_from_record(record)
@@ -186,6 +214,7 @@ async def get_active_proposal(
     current_user_id: str,
     proposal_id: str,
     demo_data: DemoData,
+    expected_conversation_id: str | None = None,
     now: datetime | None = None,
 ) -> Proposal | None:
     """查询当前用户的有效待确认方案，并保存必要的作废状态。
@@ -195,11 +224,12 @@ async def get_active_proposal(
         current_user_id: 程序确认的当前用户编号，用于约束查询归属。
         proposal_id: 用户需要查看的已保存方案编号。
         demo_data: 当前已校验的业务资料快照，检查期间保持内容不变。
+        expected_conversation_id: 恢复会话时要求方案属于此会话，防止使用错误的查询线索。
         now: 带时区的检查时间。None 表示取得锁后读取当前 UTC 时间。
 
     Returns:
         当前仍有效的待确认方案。
-        查不到、状态不是待确认或检查发现失效时返回 None。
+        查不到、所属会话不符、状态不是待确认或检查发现失效时返回 None。
         检查发现失效的待确认方案，会先提交作废状态再返回。
 
     Raises:
@@ -213,7 +243,10 @@ async def get_active_proposal(
 
         # 先按用户归属查找方案，只用这次结果定位所属会话。
         record = await store.get_proposal(proposal_id)
-        if record is None:
+        if record is None or (
+            expected_conversation_id is not None
+            and record.conversation_id != expected_conversation_id
+        ):
             return None
 
         # 为与创建、替换和后续确认保持相同顺序，先锁住所属会话。
@@ -272,54 +305,71 @@ async def cancel_application(
     *,
     current_user_id: str,
     conversation_id: str,
+    expected_turn_id: str | None = None,
 ) -> bool:
     """作废待确认方案并清空当前申请上下文。
 
     Args:
-        session_factory: 为本次取消创建独立数据库会话和事务的工厂。
-        current_user_id: 程序确认的当前用户编号，用于核对会话归属。
-        conversation_id: 用户需要取消当前申请的会话编号。
+        session_factory: 为本次取消提供独立数据库事务的工厂。
+        current_user_id: 程序确认的业务用户编号，用于核对会话归属。
+        conversation_id: 要取消申请的会话编号。
+        expected_turn_id: 已登记的本轮编号，用于拒绝迟到的取消请求。
+            None 表示使用原来的直接取消流程。
 
     Returns:
-        True 表示取消操作已经提交。
-        False 表示会话正在处理，本次取消未执行。
+        True 表示取消已经提交。
+        False 表示其他轮次正在处理，或指定轮次已经结束或被替换。
+        指定轮次时保留 RUNNING，等待通用收尾保存本轮执行结果。
 
     Raises:
-        LookupError: 找不到当前用户有权访问的会话。
-        ValueError: 当前用户编号为空或只有空白字符。
-        SQLAlchemyError: 数据库操作失败，方案和会话修改会一起回滚。
+        LookupError: 会话不存在或不属于当前用户。
+        ValueError: 当前用户编号为空，或传入的轮次编号为空白。
+        SQLAlchemyError: 操作或提交失败，本次修改会一起回滚。
     """
-    # 为使方案作废和上下文清空共同成功，在一个事务中处理取消
+    # 检查调用方提供的轮次编号；传了空白编号时拒绝取消，不把它当作直接取消
+    if expected_turn_id is not None and not expected_turn_id.strip():
+        raise ValueError("取消申请时的轮次编号不能为空。")
+
+    # 方案作废和申请清空共用事务，任何一步失败都一起撤销
     async with session_factory.begin() as session:
+        # 绑定可信用户，后续操作只访问当前用户的记录
         store = AfterSalesStore(session, current_user_id=current_user_id)
 
-        # 为与其他方案变更确定先后顺序，先锁住当前用户的目标会话。
+        # 锁住目标会话，保证检查轮次和执行取消之间不会被其他操作插入
         conversation = await store.lock_conversation(conversation_id)
         if conversation is None:
             raise LookupError("找不到可访问的会话。")
 
-        # 检查该会话是否正在处理其他操作。正在处理时返回 False，保留当前方案和会话状态
-        if conversation.status == "RUNNING":
-            return False
+        # 检查直接取消是否遇到正在处理的会话；忙碌时保留原申请并返回 False
+        if expected_turn_id is None:
+            if conversation.status == "RUNNING":
+                return False
+        else:
+            # 检查已登记请求是否仍属于本轮；状态或编号不符时拒绝取消
+            if (
+                conversation.status != "RUNNING"
+                or conversation.current_turn_id != expected_turn_id
+            ):
+                return False
 
-        # 为停止使用旧申请，只作废本会话的待确认方案。已提交方案不匹配更新条件，其状态和成功工单引用保持原样
+        # 只作废当前会话的待确认方案，保留已提交方案及其成功工单引用
         await store.invalidate_waiting_proposals(conversation_id)
 
-        # 清空本次申请的类型、原因和选中订单，供用户重新提出申请
+        # 清空申请类型、原因和选中订单，供用户重新提出申请
         conversation.intent = None
         conversation.reason = None
         conversation.selected_order_id = None
 
-        # 清空候选批次、选择来源和待补字段等申请上下文
-        # 给 JSONB 字段整体赋新字典，让 SQLAlchemy 识别并保存字段变化
+        # 整体替换追问上下文，清除候选、选单来源和旧方案查询线索
+        # 历史消息继续保存在 messages 中，供后续查看
         conversation.context = {}
 
-        # 清除当前轮次并恢复空闲，旧轮次结果无法再通过保存检查
-        # 历史消息继续保存在 messages 中，供后续查看对话过程
-        conversation.current_turn_id = None
-        conversation.status = "IDLE"
+        # 直接取消时立即回到空闲；已登记请求保留轮次占用，交给通用收尾结束
+        if expected_turn_id is None:
+            conversation.current_turn_id = None
+            conversation.status = "IDLE"
 
-    # 事务已经提交，调用方可以向用户展示取消完成
+    # 事务已提交，调用方可以同步内存中的取消结果
     return True
 
 async def begin_application_change(
@@ -328,53 +378,65 @@ async def begin_application_change(
     current_user_id: str,
     conversation_id: str,
     turn_id: str,
+    turn_registered: bool = False,
 ) -> bool:
-    """作废旧待确认方案，并登记继续处理申请的新轮次。
+    """作废旧待确认方案，并为本轮申请修改保留处理资格。
 
     Args:
-        session_factory: 为本次申请变更创建独立数据库事务的工厂。
-        current_user_id: 程序确认的当前用户编号，用于核对会话归属。
-        conversation_id: 用户需要继续补充或修改申请的会话编号。
-        turn_id: 程序为本次处理生成的新轮次编号，后续保存方案时沿用。
+        session_factory: 为本次申请修改提供独立数据库事务的工厂。
+        current_user_id: 程序确认的业务用户编号，用于核对会话归属。
+        conversation_id: 要继续补充或修改申请的会话编号。
+        turn_id: 本轮编号，后续保存方案和结束轮次时沿用。
+        turn_registered: True 表示通用入口已经登记本轮，只核对轮次并作废旧方案。
+            False 表示由本函数登记新轮次，供现有调用方式使用。
 
     Returns:
-        True 表示旧方案作废和新轮次登记已经提交，可以开始本轮处理。
-        False 表示会话正在处理，本次申请变更未执行。
+        True 表示旧方案作废已经提交，本轮可以继续修改申请。
+        False 表示其他轮次正在处理，或已登记的本轮已经结束或被替换。
 
     Raises:
-        LookupError: 找不到当前用户有权访问的会话。
-        ValueError: 当前用户或新轮次编号为空，或者复用了当前轮次编号。
-        SQLAlchemyError: 数据库操作失败，方案和会话修改会一起回滚。
+        LookupError: 会话不存在或不属于当前用户。
+        ValueError: 当前用户或轮次编号为空，或直接登记时复用了当前轮次编号。
+        SQLAlchemyError: 操作或提交失败，本次修改会一起回滚。
     """
-    # 为区分本轮与旧轮次，要求调用方提供非空的新轮次编号。
+    # 检查本轮编号是否有内容；空白编号无法核对处理归属，拒绝修改
     if not turn_id.strip():
         raise ValueError("开始修改申请时必须提供新轮次编号。")
 
-    # 为保证旧方案先失效，再允许本轮处理，在同一事务中登记变更
+    # 轮次核对和旧方案作废共用事务，失败时一起撤销
     async with session_factory.begin() as session:
+        # 绑定可信用户，后续查询和更新只处理当前用户的申请
         store = AfterSalesStore(session, current_user_id=current_user_id)
 
-        # 先锁住当前用户的会话，与保存、查询和后续确认使用相同顺序
+        # 锁住当前用户的会话，保证轮次核对与方案作废按顺序完成
         conversation = await store.lock_conversation(conversation_id)
         if conversation is None:
             raise LookupError("找不到可访问的会话。")
 
-        # 检查会话是否已有一轮正在处理。忙碌时返回 False，调用方不能再次启动模型请求
-        if conversation.status == "RUNNING":
-            return False
+        if turn_registered:
+            # 检查已登记会话是否仍由本轮处理；状态或编号不符时拒绝修改
+            if (
+                conversation.status != "RUNNING"
+                or conversation.current_turn_id != turn_id
+            ):
+                return False
+        else:
+            # 检查直接登记是否遇到正在处理的会话；忙碌时不启动新轮次
+            if conversation.status == "RUNNING":
+                return False
 
-        # 为避免旧轮次结果冒充新结果，检查是否复用了当前轮次编号。编号相同时拒绝开始，调用方应为新一轮生成独立编号
-        if conversation.current_turn_id == turn_id:
-            raise ValueError("新一轮必须使用新的轮次编号。")
+            # 检查新轮次是否复用当前编号；重复时要求调用方重新生成编号
+            if conversation.current_turn_id == turn_id:
+                raise ValueError("新一轮必须使用新的轮次编号。")
 
-        # 用户已经开始继续补充或修改，先把旧待确认方案作废。这次作废会先提交，后续模型失败时旧方案仍然保持作废状态
+        # 用户已明确修改申请，先作废旧待确认方案，后续处理失败也不会恢复旧方案
         await store.invalidate_waiting_proposals(conversation_id)
 
-        # 保留已有类型、原因、选单和追问上下文，供本轮合并用户的新信息。登记新轮次并标记处理中，使后续保存只能接受本轮结果
+        # 沿用或登记本轮占用，保留申请上下文供后续合并用户的新信息
         conversation.current_turn_id = turn_id
         conversation.status = "RUNNING"
 
-    # 事务已经提交，调用方现在可以开始请求模型处理本轮消息
+    # 事务已提交，本轮可以继续处理申请修改
     return True
 
 async def ensure_application_conversation(
@@ -382,6 +444,7 @@ async def ensure_application_conversation(
     *,
     current_user_id: str,
     conversation_id: str,
+    conversation_state: ConversationState | None = None,
 ) -> None:
     """创建必要的会话记录，并核对已有记录的归属。
 
@@ -389,15 +452,27 @@ async def ensure_application_conversation(
         session_factory: 为本次会话登记创建独立事务的工厂。
         current_user_id: 程序确认的当前用户编号，作为会话归属。
         conversation_id: 程序生成的会话编号，供后续方案服务定位和加锁。
+        conversation_state: 首次登记时保存的上下文快照，None 表示创建空会话。
 
     Raises:
-        ValueError: 当前用户或会话编号为空或只有空白字符。
+        PermissionError: 首次快照不属于当前用户。
+        ValueError: 当前用户或会话编号为空，或首次快照的编号、状态不合法。
         LookupError: 已有会话不属于当前用户。
         SQLAlchemyError: 数据库登记或提交失败，本次写入会回滚。
     """
     # 为保证后续能够定位同一会话，检查会话编号是否为空白
     if not conversation_id.strip():
         raise ValueError("会话编号不能为空。")
+
+    # 检查首次快照属于谁；必须与调用方指定的会话和可信用户完全一致
+    initial_state = conversation_state or ConversationState(
+        conversation_id=conversation_id, user_id=current_user_id,
+    )
+    if initial_state.user_id != current_user_id:
+        raise PermissionError("只能登记当前用户的会话。")
+    if initial_state.conversation_id != conversation_id or initial_state.status == "RUNNING":
+        raise ValueError("首次登记需要同编号且尚未开始处理的会话快照。")
+    initial_record = conversation_to_record(initial_state, current_turn_id=None)
 
     # 会话创建和归属核对共同成功后才提交，失败时撤销本次写入
     async with session_factory.begin() as session:
@@ -411,16 +486,16 @@ async def ensure_application_conversation(
                 # 保存会话编号和可信用户，作为归属核对与加锁的依据
                 conversation_id=conversation_id,
                 user_id=current_user_id,
-                # 新会话从空闲开始，尚未登记正在执行的轮次
-                status="IDLE",
+                # 保留首次快照的处理进度，本轮执行尚未接管会话
+                status=initial_record.status,
                 current_turn_id=None,
-                # 新会话尚未收集申请类型、原因和选中订单
-                intent=None,
-                reason=None,
-                selected_order_id=None,
-                # 新记录暂时没有消息和追问上下文，初始化为空容器
-                messages=[],
-                context={},
+                # 沿用首次快照的申请信息，避免首次入库时丢失已有上下文
+                intent=initial_record.intent,
+                reason=initial_record.reason,
+                selected_order_id=initial_record.selected_order_id,
+                # 消息和选单来源使用同一快照，保证恢复后仍能核对用户选择
+                messages=initial_record.messages,
+                context=initial_record.context,
             )
             .on_conflict_do_nothing(index_elements=["conversation_id"])
         )
