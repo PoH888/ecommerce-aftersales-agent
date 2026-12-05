@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173e34">
+  <title>电商售后助手</title>
+  <link rel="stylesheet" href="/assets/demo.css">
+  <script src="/assets/demo.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-content">
+      <div>
+        <span class="demo-label">本地演示</span>
+        <h1>电商售后助手</h1>
+        <p>在这里申请退货、处理物流异常或查询工单。</p>
+      </div>
+      <form id="account-form" class="account-form">
+        <label for="account">演示账号</label>
+        <div class="controls">
+          <select id="account" required disabled>
+            <option value="">请选择账号</option>
+          </select>
+          <button id="switch-account" type="submit" disabled>进入</button>
+        </div>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <div class="status-row">
+      <p id="notice" role="status" aria-live="polite">正在读取演示账号…</p>
+      <button id="refresh" type="button" class="secondary">刷新状态</button>
+    </div>
+    <section id="welcome" class="panel welcome">
+      <h2>选择演示账号</h2>
+      <p>进入后可发起申请，也可以查看该账号的工单。</p>
+    </section>
+
+    <div id="workspace" class="workspace" hidden>
+      <section class="panel chat" aria-labelledby="chat-heading">
+        <header class="section-heading">
+          <div>
+            <h2 id="chat-heading">售后对话</h2>
+            <p id="conversation-status" class="muted"></p>
+          </div>
+          <button id="new-conversation" type="button" class="secondary">新会话</button>
+        </header>
+        <ol id="messages" class="messages" aria-label="会话消息" tabindex="0"></ol>
+        <section id="candidates" class="inline-panel" aria-labelledby="candidate-heading" hidden>
+          <h3 id="candidate-heading">请选择一笔订单</h3>
+          <div id="candidate-list" class="action-list"></div>
+        </section>
+        <section id="confirmation" class="inline-panel proposal" aria-labelledby="confirmation-heading" hidden>
+          <h3 id="confirmation-heading">待确认方案</h3>
+          <dl id="proposal-fields" class="fields"></dl>
+          <div class="controls">
+            <button id="confirm" type="button">确认提交</button>
+            <button id="cancel" type="button" class="secondary">取消方案</button>
+          </div>
+        </section>
+        <section id="submission" class="inline-panel" aria-labelledby="submission-heading" hidden>
+          <h3 id="submission-heading">提交结果</h3>
+          <p id="submission-text"></p>
+          <div class="controls">
+            <button id="check-submission" type="button" class="secondary" hidden>核查提交结果</button>
+            <button id="submitted-ticket" type="button" hidden>查看工单详情</button>
+          </div>
+        </section>
+        <form id="message-form" class="composer">
+          <label for="message">你的消息</label>
+          <textarea id="message" rows="2" maxlength="4000" required placeholder="例如：我想退蓝牙耳机"></textarea>
+          <div class="controls">
+            <button id="send" type="submit">发送</button>
+            <button id="retry-message" type="button" class="secondary" hidden>用原消息重试</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="side-panels">
+        <section class="panel sidebar-panel" aria-labelledby="sources-heading">
+          <h2 id="sources-heading">政策依据</h2>
+          <div id="sources" class="action-list"></div>
+        </section>
+        <section class="panel sidebar-panel" aria-labelledby="tickets-heading">
+          <h2 id="tickets-heading">我的工单</h2>
+          <div id="tickets" class="action-list"></div>
+        </section>
+        <section class="panel sidebar-panel" aria-labelledby="summary-heading">
+          <h2 id="summary-heading">执行摘要</h2>
+          <p id="summary" class="muted"></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="details" aria-labelledby="detail-heading">
+    <header class="section-heading">
+      <h2 id="detail-heading"></h2>
+      <form method="dialog"><button type="submit" class="secondary">关闭</button></form>
+    </header>
+    <div id="detail-body"></div>
+  </dialog>
+</body>
+</html>

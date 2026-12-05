@@ -6,7 +6,8 @@ from typing import Annotated
 import httpx
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exception_handlers import http_exception_handler
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -22,7 +23,7 @@ from app.api.dependencies import (
 from app.api.messages import router as messages_router
 from app.api.proposals import router as proposals_router
 from app.api.queries import router as queries_router
-from app.config import DatabaseSettings
+from app.config import PROJECT_ROOT, DatabaseSettings
 from app.data.loader import DemoUser, load_demo_data
 from app.db import create_db_engine, create_session_factory
 from app.services.conversation_recovery import (
@@ -37,6 +38,7 @@ from app.services.demo_login_service import (
 
 # 将本单元的三个接口统一放在 /api 路径下，供演示页面调用
 router = APIRouter(prefix="/api")
+WEB_ROOT = PROJECT_ROOT / "app" / "web"
 
 
 class DemoLoginRequest(BaseModel):
@@ -242,6 +244,19 @@ async def handle_api_error(
     return response
 
 
+def show_demo_page() -> FileResponse:
+    return FileResponse(
+        WEB_ROOT / "index.html",
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Security-Policy": (
+                "default-src 'self'; object-src 'none'; base-uri 'none'; "
+                "frame-ancestors 'none'; form-action 'self'"
+            ),
+        },
+    )
+
+
 def create_app() -> FastAPI:
     """组装网页演示需要的应用、保护规则和接口。
 
@@ -281,6 +296,9 @@ def create_app() -> FastAPI:
     application.include_router(messages_router)
     application.include_router(proposals_router)
     application.include_router(queries_router)
+
+    application.add_api_route("/", show_demo_page, methods=["GET"], include_in_schema=False)
+    application.mount("/assets", StaticFiles(directory=WEB_ROOT / "assets"), name="demo-assets")
 
     return application
 

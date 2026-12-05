@@ -1,0 +1,145 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+  color: #1e322b;
+  background: #f0f4ef;
+  --accent: #215a47;
+  --muted: #4e6259;
+  --rule: #d6e1d8;
+  --surface: #fff;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+h2 { font-size: 1.12rem; }
+h3 { font-size: 1rem; }
+p, dd { line-height: 1.6; overflow-wrap: anywhere; }
+
+.site-header {
+  background: #173e34;
+  color: #f7fbf6;
+  border-bottom: 4px solid #9fb99e;
+}
+
+.header-content, main {
+  width: min(72rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.header-content {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding-block: 1.65rem;
+}
+
+.header-content p { margin-top: .35rem; color: #dcebe0; }
+.demo-label { color: #d2e5d0; font-size: .875rem; }
+.account-form, .composer { display: grid; gap: .5rem; }
+.account-form select { min-width: 10.5rem; }
+main { padding-block: 1rem 2rem; }
+
+.status-row, .section-heading, .controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+.status-row, .section-heading { justify-content: space-between; }
+.status-row { min-height: 3rem; margin-bottom: .7rem; }
+.status-row p { flex: 1 1 14rem; color: var(--muted); }
+.status-row [data-error="true"] { color: #8b352b; }
+.workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: 1rem; }
+.side-panels { display: grid; align-content: start; gap: 1rem; }
+
+.panel, dialog {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: .85rem;
+  box-shadow: 0 3px 14px #173e340b;
+  min-width: 0;
+}
+
+.welcome, .chat, .sidebar-panel { padding: 1.15rem; }
+.welcome p, .sidebar-panel > div, .sidebar-panel > p { margin-top: .7rem; }
+.chat { display: grid; align-content: start; gap: .85rem; }
+.muted { color: var(--muted); font-size: .9rem; }
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+  list-style: none;
+  background: #f6f8f4;
+  min-height: 13rem;
+  max-height: 28rem;
+  margin: 0;
+  padding: .85rem;
+  border-radius: .65rem;
+  overflow-y: auto;
+}
+
+.messages li { align-self: flex-start; max-width: min(100%, 42rem); }
+.messages .user { align-self: flex-end; }
+.messages .author { color: var(--muted); font-size: .8rem; margin: 0 0 .2rem .2rem; }
+.messages .body {
+  border: 1px solid var(--rule);
+  border-radius: .6rem;
+  padding: .55rem .7rem;
+  background: var(--surface);
+  white-space: pre-wrap;
+}
+.messages .user .body { background: #e2eee3; }
+.messages .empty { margin: auto; align-self: center; text-align: center; }
+
+.inline-panel {
+  border: 1px solid var(--rule);
+  border-radius: .65rem;
+  padding: .85rem;
+  background: #f8faf6;
+}
+.inline-panel > :not(:first-child) { margin-top: .6rem; }
+.proposal { border-color: #8faf99; background: #edf5ec; }
+.action-list { display: grid; gap: .45rem; }
+.action-list button { text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+
+.fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .3rem .9rem;
+  margin: 0;
+}
+.fields dt { color: var(--muted); line-height: 1.6; }
+.fields dd { margin: 0; white-space: pre-wrap; }
+
+button, select, textarea {
+  font: inherit;
+  border: 1px solid #a9bcb0;
+  border-radius: .45rem;
+  padding: .45rem .7rem;
+}
+button { cursor: pointer; color: #fff; background: var(--accent); border-color: var(--accent); }
+button:not(:disabled):hover { background: #184c3a; }
+button.secondary, select, textarea { color: inherit; background: var(--surface); border-color: #a9bcb0; }
+button.secondary:not(:disabled):hover { background: #e9f1e8; }
+.account-form button { background: #e2eee3; color: #173e34; border-color: #e2eee3; }
+.account-form button:not(:disabled):hover { background: #cbdccb; }
+.account-form select { color: #1e322b; }
+button:disabled, select:disabled { opacity: .55; cursor: default; }
+textarea { width: 100%; min-height: 4rem; resize: vertical; }
+:focus-visible { outline: 2px solid #558e68; outline-offset: 2px; }
+
+dialog { width: min(38rem, calc(100% - 2rem)); max-height: 85vh; padding: 1.15rem; color: inherit; }
+dialog::backdrop { background: #0b2b22a0; }
+#detail-body { display: grid; gap: .85rem; margin-top: .9rem; }
+.policy-text { white-space: pre-wrap; }
+
+@media (max-width: 48rem) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+}
