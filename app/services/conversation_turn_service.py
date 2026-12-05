@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agent.conversation import ConversationState
@@ -6,7 +8,9 @@ from app.agent.conversation_storage import (
     conversation_to_record,
 )
 from app.agent.conversation_store import ConversationNotFoundError
+from app.agent.order_selection import OrderCandidateChoice
 from app.agent.tracing import TurnTrace
+from app.data.loader import DemoData
 from app.db_models import ExecutionRecord
 from app.storage import AfterSalesStore
 
@@ -20,12 +24,39 @@ _END_STATUSES = {
 }
 
 
+class DuplicateClientMessageError(RuntimeError):
+    """表示本条消息已登记，重试可从原轮次恢复状态。
+
+    Attributes:
+        turn_id: 首次登记的轮次编号。
+        execution_status: 查询时原轮次已保存的状态。
+    """
+
+    def __init__(self, *, turn_id: str, execution_status: str) -> None:
+        """记录页面处理重试所需的信息。
+
+        Args:
+            turn_id: 原轮次编号，供结果查询使用。
+            execution_status: 原轮次数据库状态。
+        """
+        super().__init__("该消息已有执行记录。")
+        self.turn_id = turn_id
+        self.execution_status = execution_status
+
+
+class CandidateSelectionUnavailableError(ValueError):
+    """表示候选已经变化，或所选订单不属于当前批次及账号。"""
+
+
 async def begin_conversation_turn(
     session_factory: async_sessionmaker[AsyncSession],
     *,
     conversation_id: str,
     current_user_id: str,
     trace: TurnTrace,
+    client_message_id: UUID | None = None,
+    candidate_choice: OrderCandidateChoice | None = None,
+    demo_data: DemoData | None = None,
 ) -> ConversationState | None:
     """登记新轮次，并返回开始处理前的会话快照。
 
@@ -34,6 +65,9 @@ async def begin_conversation_turn(
         conversation_id: 要处理的会话编号，用于定位并锁住会话。
         current_user_id: 程序确认的业务用户编号，用于限制访问范围。
         trace: 尚未结束的执行记录，提供轮次编号、开始时间和初始摘要。
+        client_message_id: 浏览器给本条消息分配的 UUID，重试沿用原值。
+        candidate_choice: 候选按钮携带的批次和订单，普通消息不提供。
+        demo_data: 选单时使用的演示资料，用于重新核对订单归属。
 
     Returns:
         登记成功时返回处理前的会话快照，数据库已标记为 RUNNING。
@@ -41,6 +75,8 @@ async def begin_conversation_turn(
 
     Raises:
         ConversationNotFoundError: 会话不存在或不属于当前用户。
+        DuplicateClientMessageError: 本条消息已有轮次，可按异常携带的状态恢复。
+        CandidateSelectionUnavailableError: 候选批次或订单已不可选。
         ValueError: 用户或轮次编号为空、执行记录已结束、开始时间无时区，
             或复用了会话当前的轮次编号。
         ValidationError: 已保存的会话上下文不合法。
@@ -62,6 +98,9 @@ async def begin_conversation_turn(
     if trace.started_at.utcoffset() is None:
         raise ValueError("轮次开始时间必须带时区。")
 
+    # 统一 UUID 的存储格式。终端轮次没有浏览器消息标识。
+    message_key = client_message_id.hex if client_message_id is not None else None
+
     # 在等待数据库前固定初始执行快照，避免后续修改 trace 时改变待存内容
     execution = ExecutionRecord(
         # 沿用执行记录的轮次编号，供开始、收尾和日志相互关联
@@ -78,6 +117,7 @@ async def begin_conversation_turn(
         finished_at=None,
         # 保存模型、提示词版本及已有调用摘要，供中断后排查
         summary=trace.model_dump(mode="json"),
+        client_message_id=message_key,
     )
 
     # 会话占用和执行登记在同一事务完成，任何一步失败都一起撤销
@@ -90,6 +130,18 @@ async def begin_conversation_turn(
         if record is None:
             raise ConversationNotFoundError("找不到可访问的会话。")
 
+        # 先查重再判断忙碌，重试即使遇到本轮正在运行也能得到原轮次。
+        if message_key is not None:
+            previous = await store.get_client_message_execution(
+                conversation_id=conversation_id,
+                client_message_id=message_key,
+            )
+            if previous is not None:
+                raise DuplicateClientMessageError(
+                    turn_id=previous.execution_id,
+                    execution_status=previous.status,
+                )
+
         # 检查会话是否已有轮次在处理；忙碌时返回 None，不登记新的执行记录
         if record.status == "RUNNING":
             return None
@@ -100,6 +152,24 @@ async def begin_conversation_turn(
 
         # 在持有会话锁时还原上下文，保证返回的是本轮开始前的数据库快照
         conversation = conversation_from_record(record)
+
+        # 在占用轮次前检查候选是否仍是该会话正在等待的批次。
+        # 旧页面或他人的订单不应产生一条执行记录。
+        if candidate_choice is not None:
+            batch = conversation.displayed_order_batch
+            if (
+                conversation.status != "WAITING_FOR_INPUT"
+                or conversation.missing_fields != ["selected_order_id"]
+                or batch is None
+                or batch.batch_id != candidate_choice.batch_id
+                or not any(order.order_id == candidate_choice.order_id for order in batch.orders)
+                or demo_data is None
+                or not any(
+                    order.id == candidate_choice.order_id and order.user_id == current_user_id
+                    for order in demo_data.orders
+                )
+            ):
+                raise CandidateSelectionUnavailableError("候选已变化或订单不可选，请刷新会话。")
 
         # 登记本轮编号并占用会话，后续收尾必须同时核对这两个字段
         record.current_turn_id = execution.execution_id

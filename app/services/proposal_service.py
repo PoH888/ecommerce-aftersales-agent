@@ -216,8 +216,9 @@ async def get_active_proposal(
     demo_data: DemoData,
     expected_conversation_id: str | None = None,
     now: datetime | None = None,
+    read_only: bool = False,
 ) -> Proposal | None:
-    """查询当前用户的有效待确认方案，并保存必要的作废状态。
+    """查询当前用户的有效待确认方案，按调用方用途处理作废状态。
 
     Args:
         session_factory: 为本次查询和状态更新创建独立事务的工厂。
@@ -226,11 +227,12 @@ async def get_active_proposal(
         demo_data: 当前已校验的业务资料快照，检查期间保持内容不变。
         expected_conversation_id: 恢复会话时要求方案属于此会话，防止使用错误的查询线索。
         now: 带时区的检查时间。None 表示取得锁后读取当前 UTC 时间。
+        read_only: True 时仅展示仍可确认的方案，供网页 GET 查询。
 
     Returns:
         当前仍有效的待确认方案。
         查不到、所属会话不符、状态不是待确认或检查发现失效时返回 None。
-        检查发现失效的待确认方案，会先提交作废状态再返回。
+        处理流程会保存作废结果，网页查询只隐藏失效方案。
 
     Raises:
         ValueError: 检查待确认方案时，传入时间缺少时区。
@@ -252,6 +254,13 @@ async def get_active_proposal(
         # 为与创建、替换和后续确认保持相同顺序，先锁住所属会话。
         conversation = await store.lock_conversation(record.conversation_id)
         if conversation is None:
+            return None
+
+        # 页面只展示此刻仍待确认的当前方案。忙碌或切换后不显示旧卡片。
+        if read_only and (
+            conversation.status != "WAITING_FOR_CONFIRMATION"
+            or conversation.context.get("proposal_id") != proposal_id
+        ):
             return None
 
         # 等待会话锁期间方案可能已被替换，因此重新锁定并刷新方案。同时限定所属会话，确保后续修改处于已经取得的会话锁保护范围内
@@ -285,20 +294,88 @@ async def get_active_proposal(
                 now=checked_at,
             )
         ):
-            active_proposal = proposal
-        else:
-            # 保留原申请内容，只将当前待确认方案标记为已作废
-            record.status = "INVALIDATED"
+            return proposal
+        if read_only:
+            return None
 
-            # 当前待确认方案失效后，将等待确认的会话恢复为空闲
-            # 只在本次作废分支更新，避免查看历史方案时覆盖新申请的状态
-            if conversation.status == "WAITING_FOR_CONFIRMATION":
-                conversation.status = "IDLE"
+        # 处理入口核对发现过期或依据变化时，保存作废状态，保留原方案内容。
+        record.status = "INVALIDATED"
+        if conversation.status == "WAITING_FOR_CONFIRMATION":
+            conversation.status = "IDLE"
 
-            active_proposal = None
+    # 事务已提交作废结果，页面没有可用的待确认方案。
+    return None
 
-    # 事务已经成功结束，返回有效方案或已经保存作废结果的 None
-    return active_proposal
+
+async def _clear_current_application(
+    store: AfterSalesStore,
+    conversation: ConversationRecord,
+    *,
+    keep_running: bool,
+) -> None:
+    """在会话锁内作废待确认方案并清空申请。
+
+    Args:
+        store: 已绑定当前账号和本次事务的存储对象。
+        conversation: 已锁定的当前会话。
+        keep_running: 已登记轮次负责收尾时保留 RUNNING 状态。
+    """
+    # 只作废待确认方案，已提交记录和会话历史继续用于查询。
+    await store.invalidate_waiting_proposals(conversation.conversation_id)
+    conversation.intent = None
+    conversation.reason = None
+    conversation.selected_order_id = None
+    conversation.context = {}
+
+    # 网页直接取消没有待收尾的轮次，立即把会话恢复为空闲。
+    if not keep_running:
+        conversation.current_turn_id = None
+        conversation.status = "IDLE"
+
+
+async def cancel_proposal(
+    session_factory: async_sessionmaker[AsyncSession],
+    *,
+    current_user_id: str,
+    proposal_id: str,
+) -> bool:
+    """取消网页明确指向的当前待确认方案。
+
+    Args:
+        session_factory: 提供本次取消所需的独立数据库事务。
+        current_user_id: 已核验的当前账号，用于过滤记录归属。
+        proposal_id: 页面上被点击取消的方案编号。
+
+    Returns:
+        事务已提交取消时为 True。会话忙碌或方案已变化时为 False。
+
+    Raises:
+        LookupError: 方案或会话不存在，或当前账号无权访问。
+    """
+    async with session_factory.begin() as session:
+        store = AfterSalesStore(session, current_user_id=current_user_id)
+        # 初次读取只负责定位会话，随后按会话、方案的顺序取得锁。
+        located = await store.get_proposal(proposal_id)
+        if located is None:
+            raise LookupError("找不到可访问的方案。")
+        conversation = await store.lock_conversation(located.conversation_id)
+        if conversation is None:
+            raise LookupError("找不到可访问的方案。")
+        proposal = await store.lock_proposal(proposal_id, conversation_id=conversation.conversation_id)
+        if proposal is None:
+            raise LookupError("找不到可访问的方案。")
+
+        # 旧页面可能还在展示被替换的方案。只接受当前待确认方案的取消请求。
+        if (
+            conversation.status != "WAITING_FOR_CONFIRMATION"
+            or conversation.context.get("proposal_id") != proposal_id
+            or proposal.status != "WAITING_FOR_CONFIRMATION"
+        ):
+            return False
+        await _clear_current_application(store, conversation, keep_running=False)
+
+    return True
+
 
 async def cancel_application(
     session_factory: async_sessionmaker[AsyncSession],
@@ -352,22 +429,9 @@ async def cancel_application(
             ):
                 return False
 
-        # 只作废当前会话的待确认方案，保留已提交方案及其成功工单引用
-        await store.invalidate_waiting_proposals(conversation_id)
-
-        # 清空申请类型、原因和选中订单，供用户重新提出申请
-        conversation.intent = None
-        conversation.reason = None
-        conversation.selected_order_id = None
-
-        # 整体替换追问上下文，清除候选、选单来源和旧方案查询线索
-        # 历史消息继续保存在 messages 中，供后续查看
-        conversation.context = {}
-
-        # 直接取消时立即回到空闲；已登记请求保留轮次占用，交给通用收尾结束
-        if expected_turn_id is None:
-            conversation.current_turn_id = None
-            conversation.status = "IDLE"
+        await _clear_current_application(
+            store, conversation, keep_running=expected_turn_id is not None,
+        )
 
     # 事务已提交，调用方可以同步内存中的取消结果
     return True

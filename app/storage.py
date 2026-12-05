@@ -325,3 +325,27 @@ class AfterSalesStore:
             ExecutionRecord.user_id == self._current_user_id,
         )
         return await self._session.scalar(statement)
+
+    async def get_client_message_execution(
+        self,
+        *,
+        conversation_id: str,
+        client_message_id: str,
+    ) -> ExecutionRecord | None:
+        """查询当前用户某条消息首次登记的轮次。
+
+        Args:
+            conversation_id: 消息所属的会话编号。
+            client_message_id: 转成 32 位小写十六进制后的消息 UUID。
+
+        Returns:
+            当前用户的原执行记录。这条消息尚未登记时返回 None。
+        """
+        # 重试只查当前账号、指定会话和该消息的对话执行记录。
+        statement = select(ExecutionRecord).where(
+            ExecutionRecord.user_id == self._current_user_id,
+            ExecutionRecord.conversation_id == conversation_id,
+            ExecutionRecord.client_message_id == client_message_id,
+            ExecutionRecord.phase == "AGENT_TURN",
+        )
+        return await self._session.scalar(statement)

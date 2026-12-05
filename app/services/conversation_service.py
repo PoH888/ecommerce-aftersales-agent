@@ -59,6 +59,7 @@ async def load_conversation(
     current_user_id: str,
     demo_data: DemoData | None = None,
     now: datetime | None = None,
+    read_only: bool = False,
 ) -> ConversationState:
     """读取当前用户的会话，并恢复为内存状态。
 
@@ -69,6 +70,7 @@ async def load_conversation(
         demo_data: 继续处理时使用的当前资料，传入后重新核查历史待确认方案。
             None 表示只读历史上下文，不恢复方案资格。
         now: 带时区的方案检查时间，None 表示使用当前 UTC 时间。
+        read_only: True 时只展示有效方案，跳过作废状态的写入。
 
     Returns:
         从数据库恢复的独立会话对象，消息和上下文可供后续处理。
@@ -98,7 +100,9 @@ async def load_conversation(
         # 只取方案编号作为查询线索，不能把 JSON 中的编号直接当作有效方案
         proposal_id = record.context.get("proposal_id")
 
-    if demo_data is not None and proposal_id is not None:
+    if demo_data is not None and proposal_id is not None and (
+        not read_only or conversation.status == "WAITING_FOR_CONFIRMATION"
+    ):
         # 检查查询线索的格式；错误格式拒绝恢复，不猜测方案编号
         if not isinstance(proposal_id, str) or not proposal_id.strip():
             raise ValueError("保存的方案编号必须是非空文本。")
@@ -109,6 +113,7 @@ async def load_conversation(
             expected_conversation_id=conversation_id,
             demo_data=demo_data,
             now=now,
+            read_only=read_only,
         )
         # 旧方案失效后不再展示等待确认；真正继续处理时仍会重新登记轮次
         if conversation.proposal is None and conversation.status == "WAITING_FOR_CONFIRMATION":

@@ -11,26 +11,26 @@ from app.db_models import ConversationRecord, ExecutionRecord
 from app.storage import AfterSalesStore
 
 
-# 为当前演示库的 CLI 保留单实例运行资格，防止启动恢复误伤另一个正在运行的终端
+# CLI 和网页共用演示库运行资格，避免启动恢复中断活跃轮次。
 _CLI_RUNTIME_LOCK_ID = 0x4146543233
 
 
 class ConversationRuntimeBusyError(RuntimeError):
-    """表示已有售后 Agent 终端占用当前数据库的运行资格。"""
+    """表示已有售后 Agent 实例占用当前数据库的运行资格。"""
 
 
 @asynccontextmanager
 async def exclusive_conversation_runtime(engine: AsyncEngine) -> AsyncIterator[None]:
-    """在终端启动恢复到退出之间保留单实例运行资格。
+    """在启动恢复到程序退出之间保留单实例运行资格。
 
     Args:
-        engine: 当前终端使用的数据库引擎，锁随数据库连接释放。
+        engine: 当前实例使用的数据库引擎，锁随数据库连接释放。
 
     Yields:
-        已获得运行资格的控制权，供调用方恢复历史并处理终端请求。
+        已获得运行资格的控制权，供调用方恢复历史并处理请求。
 
     Raises:
-        ConversationRuntimeBusyError: 另一个终端仍在运行，不能执行启动恢复。
+        ConversationRuntimeBusyError: 另一个实例仍在运行，不能执行启动恢复。
         SQLAlchemyError: 连接数据库或申请运行资格失败。
     """
     # 使用独立连接持有会话级锁，业务事务提交时不会提前释放运行资格
@@ -41,7 +41,7 @@ async def exclusive_conversation_runtime(engine: AsyncEngine) -> AsyncIterator[N
         )
         await connection.commit()
         if not acquired:
-            raise ConversationRuntimeBusyError("已有售后 Agent 终端正在运行，请先退出该终端。")
+            raise ConversationRuntimeBusyError("已有售后 Agent 实例正在运行，请先退出该实例。")
 
         try:
             yield
@@ -65,7 +65,7 @@ async def recover_interrupted_conversations(
 ) -> dict[str, int]:
     """把当前用户遗留的处理中记录标记为中断，不重新执行任务。
 
-    调用方须先获得终端运行资格，确保没有活跃终端仍在处理这些记录。
+    调用方须先获得运行资格，确保没有活跃实例仍在处理这些记录。
 
     Args:
         session_factory: 为启动恢复提供独立数据库事务的工厂。

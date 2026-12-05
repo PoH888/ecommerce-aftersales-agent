@@ -199,6 +199,7 @@ class ExecutionRecord(Base):
         started_at: 本次执行的开始时间。
         finished_at: 本次执行的结束时间，处理中为空。
         summary: 模型及提示词版本、工具摘要、错误类型、调用次数、耗时和可用的 Token 数据。
+        client_message_id: 浏览器消息标识，供重试查回原轮次。终端和确认提交记录为空。
     """
     __tablename__ = "execution_records"
     __table_args__ = (
@@ -227,6 +228,17 @@ class ExecutionRecord(Base):
             "(status = 'RUNNING') = (finished_at IS NULL)", # bool
             name="ck_execution_records_finished",
         ),
+        # 同一会话只为一个非空消息标识保存一条执行记录。
+        UniqueConstraint(
+            "conversation_id",
+            "client_message_id",
+            name="uq_execution_records_conversation_client_message",
+        ),
+        # 确认提交使用方案编号追溯结果，因此消息标识必须留空。
+        CheckConstraint(
+            "client_message_id IS NULL OR phase = 'AGENT_TURN'",
+            name="ck_execution_records_client_message_phase",
+        ),
     )
 
     execution_id: Mapped[str] = mapped_column(Text, primary_key=True)
@@ -238,6 +250,7 @@ class ExecutionRecord(Base):
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     summary: Mapped[dict[str, Any]] = mapped_column(JSONB(none_as_null=True))
+    client_message_id: Mapped[str | None] = mapped_column(Text)
 
 
 class FixtureVersionRecord(Base):
@@ -251,3 +264,29 @@ class FixtureVersionRecord(Base):
 
     data_version: Mapped[str] = mapped_column(Text, primary_key=True)
     content_sha256: Mapped[str] = mapped_column(Text)
+
+class DemoLoginRecord(Base):
+    """保存一次浏览器演示登录与预置账号的绑定。
+
+    Attributes:
+        token_hash: 浏览器登录凭据的 SHA-256 摘要，用于查询登录记录。
+        user_id: 本次登录绑定的演示账号编号，用于检查业务资料归属。
+        created_at: 登录创建时间，由登录服务写入带时区的 UTC 时间。
+        expires_at: 登录到期时间，后续请求据此判断是否需要重新选择账号。
+    """
+
+    # 为后续请求查回当前账号，单独保存演示登录绑定
+    __tablename__ = "demo_logins"
+
+    # 检查登录记录的有效期；到期时间必须晚于创建时间，否则拒绝写入
+    __table_args__ = (
+        CheckConstraint(
+            "expires_at > created_at",
+            name="ck_demo_logins_expires_after_created",
+        ),
+    )
+
+    token_hash: Mapped[str] = mapped_column(Text, primary_key=True)
+    user_id: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

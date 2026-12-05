@@ -48,6 +48,19 @@ class OrderCandidateBatch:
     orders: tuple[OrderCandidate, ...]
 
 
+@dataclass(frozen=True)
+class OrderCandidateChoice:
+    """记录页面上的一次候选选择。
+
+    Attributes:
+        batch_id: 页面实际显示的候选批次，供服务端拒绝过期选择。
+        order_id: 用户点击的订单编号，须属于该批次及当前账号。
+    """
+
+    batch_id: str
+    order_id: str
+
+
 def build_order_candidate_batch(
     orders: list[dict[str, Any]],
 ) -> OrderCandidateBatch | None:

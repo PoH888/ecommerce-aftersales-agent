@@ -8,6 +8,7 @@ from app.agent.conversation import AfterSalesIntent
 from app.agent.execution_budget import TurnBudget, TurnLimitError
 from app.agent.tools import execute_tool
 from app.agent.tracing import (
+    CitedSource,
     ModelCallTrace,
     ToolCallTrace,
     TurnTrace,
@@ -271,4 +272,15 @@ async def answer_consultation(
     budget.check_deadline()
     if trace is not None:
         trace.evidence_status = assessment.status
+        # 展示校验已通过，记录真正引用的条款和原文版本，保留首次出现的顺序。
+        versions = {chunk.policy_clause_id: chunk.document_version for chunk in matches}
+        cited_ids = dict.fromkeys(
+            citation.clause_id
+            for point in assessment.points
+            for citation in point.citations
+        )
+        trace.cited_sources = [
+            CitedSource(source_id=source_id, version=versions[source_id])
+            for source_id in cited_ids
+        ]
     return assessment, reply

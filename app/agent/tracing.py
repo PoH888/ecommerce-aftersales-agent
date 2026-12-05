@@ -101,6 +101,18 @@ def summarize_tool_arguments(
         "extra_field_count": len(arguments.keys() - set(allowed_fields)),
     }
 
+class CitedSource(BaseModel):
+    """标记答复引用过的一个来源版本。
+
+    Attributes:
+        source_id: 已验证的条款编号，供页面查询原文。
+        version: 答复实际引用的资料版本。
+    """
+
+    source_id: str
+    version: int
+
+
 class TurnTrace(BaseModel):
     """保存一轮 Agent 执行的标识、版本和总体结果。
 
@@ -118,6 +130,7 @@ class TurnTrace(BaseModel):
         question_route: 本轮意图路线，分类失败或旧调用时为None。
         business_action: 本轮识别的业务动作，NONE表示无需执行业务。
         evidence_status: 本次证据的回答支持情况，不表示办理资格。
+        cited_sources: 已通过引用核对的资料编号和版本，供页面回查。
         aftersales_status: 本轮实际得到的订单查验结果或售后资格结论。
             只追问信息时为 None。
     """
@@ -141,6 +154,7 @@ class TurnTrace(BaseModel):
         "CANCEL_APPLICATION", "VIEW_PROPOSAL",
     ] | None = None
     evidence_status: Literal["FULL", "PARTIAL", "NONE"] | None = None
+    cited_sources: list[CitedSource] = Field(default_factory=list)
     aftersales_status: Literal[
         "ORDER_UNAVAILABLE", "ELIGIBLE", "INELIGIBLE", "UNDETERMINED"
     ] | None = None

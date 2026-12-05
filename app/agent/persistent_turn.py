@@ -4,15 +4,17 @@ from copy import deepcopy
 from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any, TypeVar
+from uuid import UUID
 
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.agent.aftersales_turn import handle_aftersales_follow_up
+from app.agent.aftersales_turn import handle_aftersales_follow_up, handle_aftersales_input
 from app.agent.consultation_turn import answer_consultation
 from app.agent.conversation import ConversationState, ConversationStatus
 from app.agent.conversation_store import InMemoryConversationStore
 from app.agent.execution_budget import TurnBudget
+from app.agent.order_selection import OrderCandidateChoice
 from app.agent.prompts import ROUTED_TURN_PROMPT_SNAPSHOT
 from app.agent.question_routing import classify_question_for_turn
 from app.agent.runtime import ConversationBusyError, _await_tool_result, run_agent_turn
@@ -85,7 +87,7 @@ def _copy_conversation_content(
 async def run_persistent_conversation_turn(
     client: httpx.AsyncClient,
     settings: Settings,
-    user_message: str,
+    user_message: str | None,
     *,
     session_factory: async_sessionmaker[AsyncSession],
     store: InMemoryConversationStore,
@@ -94,20 +96,24 @@ async def run_persistent_conversation_turn(
     demo_data: DemoData,
     trace: TurnTrace | None = None,
     now: datetime | None = None,
+    client_message_id: UUID | None = None,
+    candidate_choice: OrderCandidateChoice | None = None,
 ) -> str:
     """执行一轮 Agent，统一持久化消息、处理状态和执行摘要。
 
     Args:
         client: 本轮模型请求使用的 HTTP 客户端。
         settings: 模型配置和整轮调用预算。
-        user_message: 用户本轮原文，用于分类、查询或申请操作。
+        user_message: 用户本轮原文。候选按钮使用服务端生成的选单文本。
         session_factory: 为每次业务操作创建独立数据库事务的工厂。
-        store: 当前终端的会话缓存，数据库记录决定实际处理归属。
+        store: 当前终端或网页请求的会话缓存，数据库决定实际处理归属。
         conversation_id: 本轮所属会话编号。
         current_user_id: 程序确认的业务用户编号。
         demo_data: 当前已校验的资料，恢复旧方案和继续处理前均用于复核。
         trace: 可选执行记录，省略时由本入口创建并完成记录。
         now: 带时区的业务检查时间，None 表示使用当前 UTC 时间。
+        client_message_id: 网页消息 UUID，用于在数据库中识别重试。
+        candidate_choice: 网页明确选择的候选批次与订单。
 
     Returns:
         本轮已持久化的答复，缓存中的会话同步到本轮最终状态。
@@ -115,6 +121,8 @@ async def run_persistent_conversation_turn(
     Raises:
         ConversationNotFoundError: 找不到当前用户可访问的会话。
         ConversationBusyError: 当前会话已在处理，本次未启动模型。
+        DuplicateClientMessageError: 原消息已经登记，重试可读取原轮次。
+        CandidateSelectionUnavailableError: 页面提交的候选已不可选。
         ValueError: 输入、时间、快照或轮次状态不符合要求。
         SQLAlchemyError: 数据库存取或提交失败。
         ModelRequestError: 模型请求失败。
@@ -125,22 +133,28 @@ async def run_persistent_conversation_turn(
     """
     # 检查本地会话属于谁；无权访问时不创建任何数据库记录
     conversation = store.get(conversation_id, current_user_id=current_user_id)
-    if conversation.status == "RUNNING":
+    # 网页重试要在数据库内先查重。终端保留本地忙碌检查。
+    if client_message_id is None and conversation.status == "RUNNING":
         raise ConversationBusyError("该会话正在处理，请稍后再试。")
-    if not user_message.strip():
+    if candidate_choice is not None:
+        # 候选按钮已经明确表达要选的订单，统一生成可追溯的历史消息。
+        user_message = f"选择 {candidate_choice.order_id}"
+    if user_message is None or not user_message.strip():
         raise ValueError("用户问题不能为空。")
     if now is not None and now.utcoffset() is None:
         raise ValueError("业务时间必须带时区。")
     if demo_data is None:
         raise ValueError("持久化处理需要有效的售后资料。")
 
-    # 首次登记使用进入前的快照，不能把临时的本地 RUNNING 状态当作已有轮次
-    initial_state = replace(
-        conversation,
-        messages=deepcopy(conversation.messages),
-        candidate_orders=deepcopy(conversation.candidate_orders),
-        missing_fields=conversation.missing_fields.copy(),
-    )
+    # 网页请求必须使用已经创建的会话，只有终端旧入口需要首次入库快照。
+    initial_state = None
+    if client_message_id is None:
+        initial_state = replace(
+            conversation,
+            messages=deepcopy(conversation.messages),
+            candidate_orders=deepcopy(conversation.candidate_orders),
+            missing_fields=conversation.missing_fields.copy(),
+        )
     previous_status = conversation.status
     trace = trace if trace is not None else TurnTrace.start(
         settings.model_name, ROUTED_TURN_PROMPT_SNAPSHOT,
@@ -154,15 +168,16 @@ async def run_persistent_conversation_turn(
 
     try:
         # 支持原有内存创建调用首次入库；已有会话只核对归属，不覆盖数据库上下文
-        await _await_tool_result(
-            ensure_application_conversation(
-                session_factory,
-                current_user_id=current_user_id,
-                conversation_id=conversation_id,
-                conversation_state=initial_state,
-            ),
-            deadline=budget.deadline,
-        )
+        if initial_state is not None:
+            await _await_tool_result(
+                ensure_application_conversation(
+                    session_factory,
+                    current_user_id=current_user_id,
+                    conversation_id=conversation_id,
+                    conversation_state=initial_state,
+                ),
+                deadline=budget.deadline,
+            )
         # 所有路线在分类前统一登记，分类失败和纯咨询也有明确的执行记录
         started, cancellation = await _await_transaction(
             begin_conversation_turn(
@@ -170,6 +185,9 @@ async def run_persistent_conversation_turn(
                 conversation_id=conversation_id,
                 current_user_id=current_user_id,
                 trace=trace,
+                client_message_id=client_message_id,
+                candidate_choice=candidate_choice,
+                demo_data=demo_data,
             ),
         )
         if started is None:
@@ -201,12 +219,16 @@ async def run_persistent_conversation_turn(
             candidate_orders=deepcopy(conversation.candidate_orders),
             missing_fields=conversation.missing_fields.copy(),
         )
-        decision = await classify_question_for_turn(
-            client, settings, user_message,
-            conversation=draft, budget=budget, trace=trace,
-        )
+        # 页面候选选择是明确的业务操作，直接进入售后处理，避免模型重新猜意图。
+        decision = None
+        if candidate_choice is None:
+            decision = await classify_question_for_turn(
+                client, settings, user_message,
+                conversation=draft, budget=budget, trace=trace,
+            )
+        action = decision.action if decision is not None else "UPDATE_APPLICATION"
 
-        if decision.action == "UPDATE_APPLICATION":
+        if action == "UPDATE_APPLICATION":
             # 复用已登记轮次；旧方案作废先提交，后续处理失败也不能恢复其资格
             budget.check_deadline()
             accepted, cancellation = await _await_transaction(
@@ -226,15 +248,15 @@ async def run_persistent_conversation_turn(
             if cancellation is not None:
                 raise cancellation
 
-        answer = decision.reply
-        if decision.needs_retrieval:
+        answer = decision.reply if decision is not None else None
+        if decision is not None and decision.needs_retrieval:
             _, answer = await answer_consultation(
                 client, settings, user_message,
                 decision=decision, current_user_id=current_user_id,
                 demo_data=demo_data, budget=budget, trace=trace,
             )
 
-        if decision.action == "CANCEL_APPLICATION":
+        if action == "CANCEL_APPLICATION":
             budget.check_deadline()
             accepted, cancellation = await _await_transaction(
                 cancel_application(
@@ -254,20 +276,35 @@ async def run_persistent_conversation_turn(
                 raise cancellation
 
         consultation_reply = answer
-        if decision.action != "NONE":
+        if candidate_choice is not None:
+            # 复用同一套订单归属、资格与政策检查，直接处理按钮指定的订单。
+            draft.proposal, result = await _await_tool_result(
+                handle_aftersales_input(
+                    {"order_id": candidate_choice.order_id},
+                    conversation=draft, user_message=user_message,
+                    demo_data=demo_data, session_factory=session_factory, now=now,
+                ),
+                deadline=budget.deadline,
+            )
+            answer = result["data"]["reply"] if result["ok"] else result["error"]["message"]
+            draft.messages.extend([
+                {"role": "user", "content": user_message},
+                {"role": "assistant", "content": answer},
+            ])
+        elif action != "NONE":
             business_reply = await run_agent_turn(
                 client, settings, user_message,
                 current_user_id=current_user_id, demo_data=demo_data,
                 session_factory=session_factory, trace=trace,
                 conversation=draft, now=now, budget=budget,
-                business_action=decision.action,
+                business_action=action,
             )
             answer = (
                 f"{consultation_reply}\n\n{business_reply}"
                 if consultation_reply is not None else business_reply
             )
             draft.messages[-1]["content"] = answer
-            if decision.action == "CANCEL_APPLICATION":
+            if action == "CANCEL_APPLICATION":
                 draft.candidate_orders.clear()
         else:
             if answer is None:
