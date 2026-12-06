@@ -1,0 +1,452 @@
+{
+  "data_version": "m6-reliability-v1",
+  "users": [
+    {
+      "id": "user_a",
+      "display_name": "演示账号甲"
+    },
+    {
+      "id": "user_b",
+      "display_name": "演示账号乙"
+    }
+  ],
+  "orders": [
+    {
+      "id": "order_rel_r01",
+      "user_id": "user_a",
+      "product_name": "旅行颈枕",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-13T12:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_r02",
+      "user_id": "user_a",
+      "product_name": "玻璃量杯",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-13T14:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_r03",
+      "user_id": "user_a",
+      "product_name": "玻璃量杯",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-10T08:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_r04",
+      "user_id": "user_a",
+      "product_name": "度数护目镜",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-08T12:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_r05",
+      "user_id": "user_a",
+      "product_name": "透气围裙",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-15T12:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_r06",
+      "user_id": "user_a",
+      "product_name": "65W旅行插头",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-11T12:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_r07",
+      "user_id": "user_a",
+      "product_name": "台式扩展坞",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-06T18:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_r08",
+      "user_id": "user_a",
+      "product_name": "陶瓷沙拉盘",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-13T12:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_s01",
+      "user_id": "user_b",
+      "product_name": "玻璃量杯",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-12T12:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_s02",
+      "user_id": "user_b",
+      "product_name": "便携奶泡器",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-14T12:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_s03",
+      "user_id": "user_b",
+      "product_name": "绕线器",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-13T12:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_s04",
+      "user_id": "user_b",
+      "product_name": "素描炭笔",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-12T12:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_x01",
+      "user_id": "user_a",
+      "product_name": "手磨咖啡粉",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-14T12:00:00+08:00",
+      "returnable": false,
+      "version": 1
+    },
+    {
+      "id": "order_rel_x02",
+      "user_id": "user_b",
+      "product_name": "折叠野餐垫",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-08T11:59:59+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_x03",
+      "user_id": "user_a",
+      "product_name": "金属镇纸",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_x04",
+      "user_id": "user_b",
+      "product_name": "积木车模型",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_x05",
+      "user_id": "user_a",
+      "product_name": "帆布衣架",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-15T12:00:01+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_l01",
+      "user_id": "user_a",
+      "product_name": "迷你电熨斗",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_l02",
+      "user_id": "user_a",
+      "product_name": "防尘收纳罩",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_l03",
+      "user_id": "user_a",
+      "product_name": "导轨插座",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_l04",
+      "user_id": "user_a",
+      "product_name": "露营餐具包",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_l05",
+      "user_id": "user_a",
+      "product_name": "露营餐具包",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_l06",
+      "user_id": "user_a",
+      "product_name": "插画画框",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_m01",
+      "user_id": "user_b",
+      "product_name": "木质阅读架",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_m02",
+      "user_id": "user_b",
+      "product_name": "挂壁工具篮",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_m03",
+      "user_id": "user_b",
+      "product_name": "钢制香料罐",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_m04",
+      "user_id": "user_b",
+      "product_name": "家用温度表",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_m05",
+      "user_id": "user_b",
+      "product_name": "家用温度表",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_x06",
+      "user_id": "user_b",
+      "product_name": "铝合金书签",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_x07",
+      "user_id": "user_a",
+      "product_name": "烘干球",
+      "status": "DELIVERED",
+      "purchased_at": "2026-11-06T09:00:00+08:00",
+      "delivered_at": "2026-11-14T12:00:00+08:00",
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_x08",
+      "user_id": "user_b",
+      "product_name": "便携鞋刷",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    },
+    {
+      "id": "order_rel_x09",
+      "user_id": "user_a",
+      "product_name": "通勤挂袋",
+      "status": "SHIPPED",
+      "purchased_at": "2026-11-06T10:00:00+08:00",
+      "delivered_at": null,
+      "returnable": true,
+      "version": 1
+    }
+  ],
+  "logistics_events": [
+    {
+      "order_id": "order_rel_x03",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-11T12:00:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_l01",
+      "sequence_no": 1,
+      "occurred_at": "2026-11-09T12:00:00+08:00",
+      "description": "承运商揽收"
+    },
+    {
+      "order_id": "order_rel_l01",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-12T11:59:59+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_l02",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-10T12:00:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_l03",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-11T12:00:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_l04",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-11T08:20:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_l05",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-10T15:30:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_l06",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-10T09:00:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_m01",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-10T09:50:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_m02",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-10T12:35:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_m03",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-11T15:40:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_m04",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-11T12:15:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_m05",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-09T16:00:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_x06",
+      "sequence_no": 2,
+      "occurred_at": "2026-11-12T12:00:00+08:00",
+      "description": "货物进入干线中转"
+    },
+    {
+      "order_id": "order_rel_x09",
+      "sequence_no": 1,
+      "occurred_at": "2026-11-10T12:00:00+08:00",
+      "description": "承运商揽收"
+    },
+    {
+      "order_id": "order_rel_x09",
+      "sequence_no": 2,
+      "occurred_at": null,
+      "description": "货物进入干线中转"
+    }
+  ],
+  "policies": {
+    "data_version": "m6-reliability-v1",
+    "policy_version": 1,
+    "source_title": "商家售后政策",
+    "clauses": [
+      {
+        "id": "return_001",
+        "title": "退货申请条件",
+        "business_type": "RETURN",
+        "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。"
+      },
+      {
+        "id": "logistics_001",
+        "title": "物流长时间未更新申请条件",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。"
+      }
+    ]
+  }
+}

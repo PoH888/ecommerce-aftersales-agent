@@ -1,0 +1,28 @@
+{
+  "version": "m6-t29-order-alias-v1",
+  "development_runs_per_variant": 2,
+  "holdout_runs_per_variant": 1,
+  "order": ["baseline", "candidate"],
+  "variants": {
+    "baseline": {"order_aliases": {}},
+    "candidate": {
+      "order_aliases": {
+        "无线耳机": "蓝牙耳机",
+        "双肩包": "双肩背包",
+        "背囊": "双肩背包",
+        "凝胶笔": "中性笔"
+      }
+    }
+  },
+  "pricing": {
+    "origin": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "utc_date": "2026-12-06",
+    "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+    "usd_per_million": {
+      "prompt_cache_hit_tokens": "0.003",
+      "prompt_cache_miss_tokens": "0.15",
+      "completion_tokens": "0.6"
+    }
+  }
+}

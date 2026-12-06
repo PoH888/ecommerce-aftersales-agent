@@ -162,6 +162,11 @@ def _order_id_from_number(
     return None
 
 
+def mentioned_order_ids(user_message: str) -> set[str]:
+    """取得本轮原文里的完整订单编号，用于核对目标是否明确。"""
+    return set(_ORDER_ID_TOKEN.findall(user_message))
+
+
 def resolve_order_selection(
     user_message: str,
     *,
@@ -183,10 +188,14 @@ def resolve_order_selection(
 
     Returns:
         二元组 (selection, error_code)。选单成功时返回选择和 None。
-        订单查验失败时返回 None 和工具错误码。未确定订单时两项均为 None。
+        目标有歧义或查验失败时返回错误码。缺少线索时两项均为 None。
     """
     # 去掉首尾空白和句末标点，让简短回复可以统一匹配
     reply = user_message.strip().rstrip("。！.!").rstrip()
+
+    mentioned_ids = mentioned_order_ids(reply)
+    if len(mentioned_ids) > 1:
+        return None, "AMBIGUOUS_ORDER"
 
     # 优先按候选批次解释序号。无法解释时，再检查用户是否写了完整编号
     order_id = _order_id_from_number(reply, displayed_batch)
@@ -194,24 +203,22 @@ def resolve_order_selection(
         match = _ORDER_ID_REPLY.fullmatch(reply)
         if match is not None:
             order_id = match.group(1)
-        elif displayed_batch is None and proposed_order_id is not None:
-            # 检查长句是否只出现一个订单号，且与提取值一致。匹配才采用
-            mentioned_ids = set(_ORDER_ID_TOKEN.findall(reply))
-            if mentioned_ids == {proposed_order_id}:
-                order_id = proposed_order_id
+        elif proposed_order_id is not None and mentioned_ids == {proposed_order_id}:
+            order_id = proposed_order_id
 
-    # 没有足够线索时继续追问。第二项留空，表示尚未执行订单查验
-    if order_id is None:
+    if order_id is None and not mentioned_ids:
         return None, None
 
-    # 用当前用户身份查验订单。失败时保留统一错误码，供运行时记录
+    # 原文提到但未明确选中的编号也可核验归属，只能据此拒绝不可访问的订单。
     result = get_order(
-        {"order_id": order_id},
+        {"order_id": order_id or next(iter(mentioned_ids))},
         current_user_id=current_user_id,
         demo_data=demo_data,
     )
     if not result["ok"]:
         return None, result["error"]["code"]
+    if order_id is None:
+        return None, None
 
     # 检查订单是否来自已展示候选。命中时保存原批次，方便追溯用户的选择
     source_batch = None

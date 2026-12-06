@@ -366,10 +366,10 @@ def test_cli_keeps_answer_visible_with_pending_proposal(monkeypatch, capsys, act
 
     monkeypatch.setattr(run_agent, "_run_once", run_once)
     monkeypatch.setattr(run_agent, "save_turn_trace", lambda trace: Path("mock-trace.json"))
-    code = run_agent._run_logged_turn(
-        settings, question, None, store=case.store,
+    code = asyncio.run(run_agent._run_logged_turn(
+        settings, question, None, session_factory=None, store=case.store,
         conversation_id=case.c.conversation_id, current_user_id="u",
-    )
+    ))
     output = capsys.readouterr().out
     assert code == 0 and "这是本轮咨询或业务答复。" in output
     assert (case.old.proposal_id in output) == show_summary
@@ -394,10 +394,10 @@ def test_cli_reports_search_fault_as_failure(monkeypatch, capsys):
 
     monkeypatch.setattr(run_agent, "_run_once", run_once)
     monkeypatch.setattr(run_agent, "save_turn_trace", save)
-    code = run_agent._run_logged_turn(
-        settings, question, None, store=case.store,
+    code = asyncio.run(run_agent._run_logged_turn(
+        settings, question, None, session_factory=None, store=case.store,
         conversation_id=case.c.conversation_id, current_user_id="u",
-    )
+    ))
     output = capsys.readouterr()
     assert code == 1 and "政策检索暂不可用" in output.err
     assert traces[0].status == "FAILED"

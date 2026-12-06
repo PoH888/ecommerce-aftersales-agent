@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.agent.clarification import apply_request_update, build_next_question
 from app.agent.conversation import AfterSalesIntent, ConversationState
 from app.agent.model_client import ModelResponseError
-from app.agent.order_selection import build_order_candidate_batch, resolve_order_selection
+from app.agent.order_selection import build_order_candidate_batch, mentioned_order_ids, resolve_order_selection
 from app.agent.tools import find_orders, prepare_proposal
 from app.data.loader import DemoData
 from app.services.proposal import Proposal
@@ -24,6 +24,7 @@ class AftersalesInputArgs(BaseModel):
         order_id: 用户在本轮明确提供的完整订单号。
         product_name: 用户在本轮提供的商品名称线索。
         order_change_requested: 用户是否明确要求更换申请对应的订单。
+        reason_change_requested: 用户是否明确要求更换当前申请原因。
     """
     model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
 
@@ -32,6 +33,7 @@ class AftersalesInputArgs(BaseModel):
     order_id: str | None = None
     product_name: str | None = None
     order_change_requested: bool = False
+    reason_change_requested: bool = False
 
 
 # 把提取字段的规则交给模型，供现有工具循环接收结构化结果
@@ -133,12 +135,35 @@ def _quoted_text(value: str | None, user_message: str) -> str | None:
     return None
 
 
-# 定位原文中的物流未更新描述。时长词和单位用于辨认这段原话
+# 补取未更新或停在某个节点的原话，实际资格仍由物流记录决定。
 _LOGISTICS_DELAY_PATTERN = re.compile(
-    r"(?:物流|快递)(?:信息|状态|轨迹)?(?:已经|已)?"
-    r"(?:很久|好久|长时间|一直|[0-9一二两三四五六七八九十]+个?(?:小时|天))"
-    r"(?:都|还)?(?:没有|没|未)更新(?:了)?$"
+    r"(?:物流|快递|包裹|运单)(?:信息|状态|轨迹|进度|记录)?(?:已经|已)?"
+    r"(?:很久|好久|长时间|一直|迟迟|好几天|几天|[0-9一二两三四五六七八九十]+个?(?:小时|天|周))"
+    r"(?:都|还)?(?:没有|没|未|不)(?:再)?(?:更新|变化|变动|动静|动|进展|刷新)(?:了)?$"
 )
+_LOGISTICS_STOP_PATTERN = re.compile(
+    r"(?:一直|持续|仍|还)(?:卡|停留|停|滞留)在"
+    r"(?:[\w ·-]{0,18})(?:揽收|分拣|中转|转运|运输|发货|驿站|配送)[\w ·-]{0,18}$"
+)
+_REASON_LABEL = re.compile(r"^(?:退货|申请|售后|物流异常)?原因\s*(?:是|为|[:：])\s*(.+)$")
+_HYPOTHETICAL_OR_QUOTED = ("如果", "假如", "假设", "要是", '"', "'", "“", "”", "「", "」", "『", "』")
+
+
+def _reason_clauses(user_message: str) -> list[str]:
+    if any(marker in user_message for marker in _HYPOTHETICAL_OR_QUOTED):
+        return []
+    return [part.strip() for part in re.split(r"[，,。！!；;\r\n]", user_message)]
+
+
+def _labeled_reason(reason: str | None, user_message: str) -> str | None:
+    # 只有一个明确原因标签时才补全，避免把旧原因和更正内容合起来。
+    descriptions = [
+        match.group(1).strip() for clause in _reason_clauses(user_message)
+        if "？" not in clause and "?" not in clause and (match := _REASON_LABEL.fullmatch(clause))
+    ]
+    if len(descriptions) == 1 and descriptions[0] and (reason is None or reason in descriptions[0]):
+        return descriptions[0]
+    return reason
 
 
 def _resolve_logistics_reason(
@@ -166,21 +191,14 @@ def _resolve_logistics_reason(
     }:
         return reason
 
-    # 检查原文是否带有引用或假设标记。含义不明确时，交给追问流程
-    if any(
-        marker in user_message
-        for marker in ("如果", "假如", "要是", '"', "'", "“", "”", "「", "」", "『", "』")
-    ):
-        return None
-
     # 按标点和换行拆分原文，让具体描述可以与后面的申请请求分开
-    for clause in re.split(r"[，,。！!；;\r\n]", user_message):
+    for clause in _reason_clauses(user_message):
         # 检查本句是否在提问或明确否定。遇到这类分句时继续查下一句
         if any(marker in clause for marker in ("？", "?", "不是", "并非")):
             continue
 
         # 查找位于分句末尾的未更新描述。命中时截取原话，供申请使用。
-        match = _LOGISTICS_DELAY_PATTERN.search(clause.rstrip())
+        match = _LOGISTICS_DELAY_PATTERN.search(clause) or _LOGISTICS_STOP_PATTERN.search(clause)
         if match is not None:
             return match.group()
 
@@ -260,7 +278,7 @@ async def handle_aftersales_input(
         }
 
     # 只保存原文有据的原因、商品线索和订单号
-    reason = _quoted_text(params.reason, user_message)
+    reason = _labeled_reason(_quoted_text(params.reason, user_message), user_message)
     product_name = _quoted_text(params.product_name, user_message)
     proposed_order_id = _quoted_text(params.order_id, user_message)
 
@@ -278,8 +296,10 @@ async def handle_aftersales_input(
         displayed_batch = conversation.order_selection.source_batch
 
     # 查验用户指明的订单，同时保留查验错误码，供执行记录使用
+    selection_text = _selection_text(user_message, reason)
+    mentioned_ids = mentioned_order_ids(selection_text)
     selection, order_lookup_error = resolve_order_selection(
-        _selection_text(user_message, reason),
+        selection_text,
         user_message_index=len(conversation.messages),
         displayed_batch=displayed_batch,
         current_user_id=conversation.user_id,
@@ -288,10 +308,8 @@ async def handle_aftersales_input(
     )
 
     # 用户明确换单或指定不同的编号时，旧订单不能作为本轮的申请目标
-    order_change_requested = params.order_change_requested or (
-        conversation.selected_order_id is not None
-        and proposed_order_id is not None
-        and proposed_order_id != conversation.selected_order_id
+    order_change_requested = params.order_change_requested or bool(
+        mentioned_ids - {conversation.selected_order_id}
     )
     apply_request_update(
         conversation,
@@ -299,14 +317,15 @@ async def handle_aftersales_input(
         reason=reason,
         order_selection=selection,
         order_change_requested=order_change_requested,
+        reason_change_requested=params.reason_change_requested,
     )
 
     # 订单尚未确定且用户给出商品线索时，查询当前用户的候选订单
-    candidate_batch = displayed_batch
+    candidate_batch = None if mentioned_ids else displayed_batch
     if (
         conversation.intent is not None
         and conversation.selected_order_id is None
-        and proposed_order_id is None
+        and not mentioned_ids
         and product_name is not None
     ):
         result = find_orders(
@@ -318,14 +337,14 @@ async def handle_aftersales_input(
             build_order_candidate_batch(result["data"]["orders"]) if result["ok"] else None
         )
 
-    # 只保存实际用于本轮选单提示的批次，供下一轮解析序号
-    question = build_next_question(conversation, candidate_batch=candidate_batch)
-    asking_for_order = conversation.missing_fields == ["selected_order_id"]
-    conversation.displayed_order_batch = candidate_batch if asking_for_order else None
-
-    # 用户仍需补充信息时返回问题。明确给过编号但查不到时，先提示核对订单
-    if question is not None:
-        if asking_for_order and candidate_batch is None and proposed_order_id is not None:
+    if conversation.intent is None or conversation.selected_order_id is None:
+        question = build_next_question(conversation, candidate_batch=candidate_batch)
+        asking_for_order = conversation.missing_fields == ["selected_order_id"]
+        # 只保留本轮确实展示的候选，防止后续序号引用到旧批次。
+        conversation.displayed_order_batch = candidate_batch if asking_for_order else None
+        if asking_for_order and order_lookup_error == "AMBIGUOUS_ORDER":
+            question = "本轮提到了多笔订单。请明确指定要办理的一笔。"
+        elif asking_for_order and mentioned_ids:
             question = "未能确认这笔订单。" + question
 
         # 订单不可查询时带回统一错误码，让评测能确认这轮执行过查验
@@ -336,6 +355,9 @@ async def handle_aftersales_input(
         # 申请字段尚未齐全时，返回空方案和需要用户回答的问题
         return None, {"ok": True, "data": question_data}
 
+    conversation.displayed_order_batch = None
+    conversation.missing_fields.clear()
+
     # 有旧方案且本轮没有提供可用的申请信息时，继续请用户补充
     # 避免用刚作废的内容再生成一份方案
     if (
@@ -343,6 +365,7 @@ async def handle_aftersales_input(
         and params.intent is None
         and selection is None
         and reason is None
+        and not params.reason_change_requested
     ):
         # 用户还没说明要改什么。请用户补充后再生成新方案
         return None, {
@@ -358,6 +381,9 @@ async def handle_aftersales_input(
         session_factory=session_factory,
         now=now,
     )
+    if not result["ok"] and result["error"]["code"] == "INCOMPLETE_APPLICATION":
+        # 原工单、资格、政策都已核对，只有新方案的原因仍需补充。
+        return None, {"ok": True, "data": {"reply": build_next_question(conversation)}}
 
     # 为区分已有工单与新方案，先读取本次处理返回的业务数据
     # data 可能包含 existing_ticket，也可能包含资格和政策详情

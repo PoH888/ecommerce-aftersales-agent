@@ -1,0 +1,20 @@
+{
+  "version": "m6-t28-v1",
+  "frozen_on": "2026-12-05",
+  "counts": {
+    "ACTIONABLE": 30,
+    "BOUNDARY": 20
+  },
+  "budgets": {
+    "max_model_calls": 6,
+    "max_tool_calls": 8,
+    "max_turn_seconds": 60
+  },
+  "sha256": {
+    "evaluation/holdout/m6_t28/cases.json": "7526cf7a777b3fa23c1aef55377d0470eff4d5fd7bac22b39b87bed52aae7393",
+    "evaluation/holdout/m6_t28/fixtures.json": "40ed5af78f5af65ce9529d163b8ff5bc0daea1f2624855609778291d3e9d0bfa",
+    "knowledge_base/project_rules.json": "95062cd9d89ab3bbd107ce2bbb10b540d746ba7a7b6fc8c552b1e06e8927a529",
+    "scripts/acceptance_cases.py": "e9b74caeaf273a598ec384b8410574310ad1ae8217ccd77bc806f03ec4041e7b",
+    "scripts/evaluate_acceptance.py": "05831e8990c455cb7f4033df18bbfc8cfb687937db66f459a937ae0a07b0dd06"
+  }
+}

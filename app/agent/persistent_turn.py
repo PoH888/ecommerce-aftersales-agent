@@ -224,7 +224,7 @@ async def run_persistent_conversation_turn(
         if candidate_choice is None:
             decision = await classify_question_for_turn(
                 client, settings, user_message,
-                conversation=draft, budget=budget, trace=trace,
+                conversation=draft, budget=budget, trace=trace, demo_data=demo_data,
             )
         action = decision.action if decision is not None else "UPDATE_APPLICATION"
 
@@ -286,6 +286,7 @@ async def run_persistent_conversation_turn(
                 ),
                 deadline=budget.deadline,
             )
+            trace.record_aftersales_result(result)
             answer = result["data"]["reply"] if result["ok"] else result["error"]["message"]
             draft.messages.extend([
                 {"role": "user", "content": user_message},

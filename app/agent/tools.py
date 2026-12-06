@@ -465,90 +465,58 @@ async def prepare_proposal(
     business_type = conversation.intent
     reason = (conversation.reason or "").strip()
 
-    # 检查本次申请的订单、类型和原因。任一项缺失时停止生成
+    # 固定本次时间，让资格判断与方案创建使用同一时刻
+    checked_at = datetime.now(UTC) if now is None else now
+    # 有明确订单和类型就可以核查，用户原因只在生成新方案时必需。
+    if order_id and business_type is not None:
+        target = {"order_id": order_id, "business_type": business_type}
+        if session_factory is not None:
+            existing_result = await find_existing_ticket(
+                target, current_user_id=conversation.user_id, session_factory=session_factory,
+            )
+            # 失败时停止生成，不能假定没有工单。
+            if not existing_result["ok"]:
+                return None, existing_result
+            if existing_result["data"]["found"]:
+                return None, {"ok": True, "data": {"existing_ticket": existing_result["data"]["ticket"]}}
+
+        if demo_data is None:
+            return None, _tool_error("DATA_UNAVAILABLE", "售后资料暂不可用，请稍后再试。")
+
+        eligibility_result = check_eligibility(
+            target, current_user_id=conversation.user_id, demo_data=demo_data, now=checked_at,
+        )
+        if not eligibility_result["ok"]:
+            return None, eligibility_result
+        eligibility = eligibility_result["data"]
+        if eligibility["status"] != "ELIGIBLE":
+            return None, {
+                **_tool_error(eligibility["status"], eligibility["reason"]),
+                "data": {"eligibility": eligibility},
+            }
+
+        # 正式办理依据按条款 ID 确定，独立于咨询检索的召回与排名。
+        if demo_data.policies.data_version != demo_data.data_version:
+            policy_result = _policy_search_error("POLICY_VERSION_CONFLICT")
+        else:
+            selection = select_application_policy(demo_data.policies, business_type=business_type)
+            if selection.status != "READY":
+                policy_result = _policy_search_error(selection.status)
+            else:
+                policy = selection.candidates[0]
+                policy_result = {"ok": True, "data": {
+                    "business_type": business_type,
+                    "matches": [asdict(chunk) for chunk in selection.candidates],
+                }}
+
+        data = {"eligibility": eligibility, "policy_search": policy_result}
+        if not policy_result["ok"]:
+            return None, {**policy_result, "data": data}
+
     if not order_id or business_type is None or not reason:
         return None, _tool_error(
             "INCOMPLETE_APPLICATION", "请先确认申请类型、订单和申请原因。"
         )
-
-    # 为优先返回已经成功的申请，持久化流程先查询同订单、同类型工单
-    if session_factory is not None:
-        # 为复用统一的参数校验和故障处理，调用已有工单工具函数
-        # existing_result 保存本次查询是否成功，以及是否查到原工单
-        existing_result = await find_existing_ticket(
-            {
-                "order_id": order_id,
-                "business_type": business_type,
-            },
-            current_user_id=conversation.user_id,
-            session_factory=session_factory,
-        )
-
-        # 检查查询是否成功。失败时停止生成，不能假定没有工单
-        if not existing_result["ok"]:
-            return None, existing_result
-
-        # 检查是否已经存在同类工单。存在时返回原内容，不生成新方案
-        if existing_result["data"]["found"]:
-            return None, {
-                "ok": True,
-                "data": {
-                    # 保存原工单信息，供上层展示编号和提交状态
-                    "existing_ticket": existing_result["data"]["ticket"],
-                },
-            }
-
-    # 检查程序是否取得售后资料。资料缺失时返回错误，供用户稍后重试
-    if demo_data is None:
-        return None, _tool_error("DATA_UNAVAILABLE", "售后资料暂不可用，请稍后再试。")
-
-    # 固定本次时间，让资格判断与方案创建使用同一时刻
-    checked_at = datetime.now(UTC) if now is None else now
-
-    # 用会话所属用户和选定订单重新核对订单归属与申请资格
-    eligibility_result = check_eligibility(
-        {"order_id": order_id, "business_type": business_type},
-        current_user_id=conversation.user_id,
-        demo_data=demo_data,
-        now=checked_at,
-    )
-    if not eligibility_result["ok"]:
-        # 资格工具拒绝查询时，保留原错误供调用方展示
-        return None, eligibility_result
-
-    # 检查实际资格结论。未通过时保存结论和原因，结束本次生成
-    eligibility = eligibility_result["data"]
-    if eligibility["status"] != "ELIGIBLE":
-        return None, {
-            **_tool_error(eligibility["status"], eligibility["reason"]),
-            "data": {"eligibility": eligibility},
-        }
-
-    # 核对政策与订单资料是否来自同一批次。批次不一致时停止使用政策
-    if demo_data.policies.data_version != demo_data.data_version:
-        policy_result = _tool_error(
-            "POLICY_VERSION_CONFLICT", "政策与订单资料的批次版本不一致。"
-        )
-    else:
-        # 正式办理依据按条款ID确定，咨询排名或流程说明不能替换它。
-        selection = select_application_policy(
-            demo_data.policies, business_type=business_type,
-        )
-        if selection.status != "READY":
-            policy_result = _policy_search_error(selection.status)
-        else:
-            policy_result = {"ok": True, "data": {
-                "business_type": business_type,
-                "matches": [asdict(chunk) for chunk in selection.candidates],
-            }}
-
-    # 保留已经取得的资格与政策结果，供调用方解释通过或失败的依据
-    data = {"eligibility": eligibility, "policy_search": policy_result}
-    if not policy_result["ok"]:
-        # 没有可用政策时返回检索错误和核查详情
-        return None, {**policy_result, "data": data}
-
-    policy = selection.candidates[0]
 
     # 全部核查通过后，封存用户的申请内容和程序核实的事实
     proposal = create_proposal(

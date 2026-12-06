@@ -1,0 +1,9 @@
+PASS migration: 0003 -> 0004 -> 0003 -> 0004, legacy execution retained
+{"action": "pass", "name": "模型输出中的标记按纯文本显示"}
+{"action": "pass", "name": "消息网络失败原编号重试、重复 202、同会话重入 409", "message": "e53662da-0cff-48d1-a4ad-a60e8d87d574"}
+{"action": "pass", "name": "修改占用时拒绝旧方案，补查方案归属、请求字段与来源", "replaced": "9f6174a81ae3491ab6f03266f83a1c82"}
+{"action": "pass", "name": "双击、两次接口重复确认、响应丢失核查和确认后修改", "ticket": {"id": "b2b67c30078e421e98e9ba2d6cad4c73", "user": "user_a", "proposal": "80e0318931ab4baeb4d470f0da07ccb7", "order": "order_a_001", "type": "RETURN", "reason": "佩戴不舒服", "policy": "return_001", "policyVersion": 1}}
+{"action": "pass", "name": "过期卡片无法确认，刷新后隐藏且无成功提示", "expired": "43732821860d490084bda29e5914f723"}
+{"action": "pass", "name": "进程重启恢复、原工单可读、切换账号清空旧内容", "message": "f49f112a-c863-47f6-8c8e-90d267fef314"}
+{"action": "pass", "name": "五个独立浏览器会话隔离、越权会话查询拒绝、窄屏无横向溢出", "sessions": 5}
+PASS cleanup: isolated PostgreSQL schema removed

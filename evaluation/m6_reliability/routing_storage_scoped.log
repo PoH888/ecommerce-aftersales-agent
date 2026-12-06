@@ -1,0 +1,7 @@
+PASS migration: 0003 -> 0004 -> 0003 -> 0004, legacy execution retained
+Building prefix dict from the default dictionary ...
+Loading model from cache C:\Users\lucheng\AppData\Local\Temp\jieba.cache
+Loading model cost 0.508 seconds.
+Prefix dict has been built successfully.
+PASS cleanup: isolated PostgreSQL schema removed
+PASS 21 scripted storage scenarios and 1 live mixed path

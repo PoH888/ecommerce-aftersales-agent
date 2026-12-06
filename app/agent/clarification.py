@@ -13,6 +13,7 @@ def apply_request_update(
     reason: str | None = None,
     order_selection: OrderSelection | None = None,
     order_change_requested: bool = False,
+    reason_change_requested: bool = False,
 ) -> bool:
     """合并本轮申请信息，并清除因改口而失效的旧信息。
 
@@ -22,6 +23,7 @@ def apply_request_update(
         reason: 本轮用户给出的退货原因或物流描述。没有新描述时为 None。
         order_selection: 本轮通过核对的订单选择。尚未核实时为 None。
         order_change_requested: 用户是否明确要求换订单，用于处理新订单尚未核实的情况。
+        reason_change_requested: 用户是否明确要求更换原原因。
 
     Returns:
         申请类型、订单编号或原因有变化时返回 True，否则返回 False。
@@ -38,10 +40,12 @@ def apply_request_update(
 
     # 检查本轮是否核实了订单。首次选单保留已有原因，换到另一笔时清除旧原因
     if order_selection is not None:
-        if (
-            previous_order_id is not None
-            and previous_order_id != order_selection.order_id
-        ):
+        changed_order = previous_order_id is not None and previous_order_id != order_selection.order_id
+        outside_displayed_batch = (
+            previous_order_id is None and conversation.displayed_order_batch is not None
+            and order_selection.source_batch != conversation.displayed_order_batch
+        )
+        if changed_order or outside_displayed_batch:
             conversation.reason = None
         conversation.order_selection = order_selection
     elif order_change_requested:
@@ -49,7 +53,9 @@ def apply_request_update(
         conversation.order_selection = None
         conversation.reason = None
 
-    # 先清理旧原因，再保存本轮原因。只含空白的输入不算新原因
+    # 明确要改原因时，提取不到新内容也不能沿用已撤回的旧描述。
+    if reason_change_requested:
+        conversation.reason = None
     if reason is not None:
         new_reason = reason.strip()
         if new_reason:

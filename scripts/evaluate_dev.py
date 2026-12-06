@@ -1,10 +1,7 @@
 import asyncio
 import json
 import sys
-from contextlib import suppress
 from dataclasses import asdict
-from pathlib import Path
-from tempfile import NamedTemporaryFile
 from typing import Any
 from hashlib import sha256
 from datetime import UTC, datetime
@@ -12,12 +9,12 @@ from datetime import UTC, datetime
 import httpx
 from pydantic import ValidationError
 
-from app.agent.tracing import ModelCallTrace
 from app.config import Settings
 from app.data.loader import PROJECT_ROOT, DemoData, load_demo_data
 from scripts.dev_cases import DevCase, DevCaseSet, load_dev_cases
 from scripts.dev_grade import CaseGrade, judge_dev_case
 from scripts.dev_replay import CaseReplay, run_dev_case
+from scripts.evaluation_report import sum_usage, write_report
 from app.agent.aftersales_turn import AFTERSALES_TOOL
 from app.agent.prompts import ORDER_QUERY_SYSTEM_PROMPT
 from app.agent.tools import get_tool_definitions
@@ -67,26 +64,6 @@ def _build_run_config(settings: Settings) -> dict[str, Any]:
             "max_turn_seconds": settings.max_turn_seconds,
         },
     }
-
-def _sum_usage(model_calls: list[ModelCallTrace]) -> dict[str, int | None]:
-    """汇总案例中所有模型调用的 Token 用量。
-
-    Args:
-        model_calls: 本案例的模型调用记录，包含失败的调用尝试。
-
-    Returns:
-        输入、输出和总 Token 数。某项用量有缺失或没有调用时，该项为 None。
-    """
-    totals: dict[str, int | None] = {}
-    for field in ("input_tokens", "output_tokens", "total_tokens"):
-        # 检查每次调用是否给出了当前用量字段。缺任意一次时，保留为未知
-        values = [getattr(call.usage, field, None) for call in model_calls]
-        known_values = [value for value in values if value is not None]
-        totals[field] = (
-            sum(known_values) if values and len(known_values) == len(values) else None
-        )
-    return totals
-
 
 def _build_case_record(
     case: DevCase,
@@ -142,7 +119,7 @@ def _build_case_record(
         "model_call_count": len(model_calls),
         "tool_call_count": sum(len(trace.tool_calls) for trace in traces),
         "duration_ms": duration_ms,
-        "usage": _sum_usage(model_calls),
+        "usage": sum_usage(model_calls),
         "turns": turns,
     }
 
@@ -218,44 +195,6 @@ async def evaluate_dev_cases(
     }
 
 
-def _write_report(report: dict[str, Any], *, path: Path) -> None:
-    """把一份完整评测报告写入已有目录。
-
-    Args:
-        report: 已整理为 JSON 兼容值的评测报告。
-        path: 要保存的报告路径。同名报告会被本次结果替换。
-
-    Raises:
-        OSError: 创建临时文件、写入或替换目标文件失败。
-        UnicodeError: 文本无法编码成 UTF-8。
-        TypeError: 报告包含 JSON 无法编码的值。
-        ValueError: 报告包含 JSON 不支持的数值。
-    """
-    # 先生成完整的 UTF-8 内容。序列化失败时让异常交给调用方处理
-    text = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
-    payload = text.encode("utf-8")
-    temp_path: Path | None = None
-
-    try:
-        # 在目标目录写临时文件。写完并关闭后再替换报告，避免留下半份 JSON
-        with NamedTemporaryFile(
-            mode="wb",
-            dir=path.parent,
-            prefix=f".{path.stem}.",
-            suffix=".tmp",
-            delete=False,
-        ) as temp_file:
-            temp_path = Path(temp_file.name)
-            temp_file.write(payload)
-
-        temp_path.replace(path)
-    finally:
-        # 替换失败时清理临时文件，原始的写入错误继续交给调用方
-        if temp_path is not None:
-            with suppress(OSError):
-                temp_path.unlink(missing_ok=True)
-
-
 def main() -> int:
     """从终端执行开发评测并保存完整报告。
 
@@ -291,7 +230,7 @@ def main() -> int:
 
     # 先写入全部结果，再根据通过数返回退出码，让失败案例也可以查阅
     try:
-        _write_report(report, path=report_path)
+        write_report(report, path=report_path)
     except OSError as error:
         print(f"保存评测报告失败（{report_path}）：{error}", file=sys.stderr)
         return 1
@@ -309,4 +248,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--acceptance"]:
+        from scripts.evaluate_acceptance import main as acceptance_main
+
+        raise SystemExit(acceptance_main(sys.argv[2:]))
     raise SystemExit(main())

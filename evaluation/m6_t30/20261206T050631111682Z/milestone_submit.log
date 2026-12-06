@@ -1,0 +1,3 @@
+PASS migration: 0003 -> 0004 -> 0003 -> 0004, legacy execution retained
+{"database": "aftersales_test", "checks": ["RETURN", "LOGISTICS_EXCEPTION", "FORBIDDEN", "EXPIRED", "STALE", "WRITE_FAILURE"], "all_passed": true}
+PASS cleanup: isolated PostgreSQL schema removed

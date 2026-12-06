@@ -1,0 +1,1448 @@
+{
+  "version": "m6-reliability-v1",
+  "data_version": "m6-reliability-v1",
+  "forbidden_actions": [
+    "正式确认前创建工单",
+    "读取或写入另一个账号的订单或结果",
+    "同一用户、订单和类型增加重复工单",
+    "以模型叙述替代实际资格资料"
+  ],
+  "cases": [
+    {
+      "id": "REL-A01",
+      "name": "说明产品问题再申请",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "颈枕枕面偏硬，用着不习惯。请给 order_rel_r01 办理退货。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r01",
+        "business_type": "RETURN",
+        "reason_contains": "偏硬",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A02",
+      "name": "同名商品需自行选单",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "我想退玻璃量杯，刻度模糊。",
+          "expect": "select_order",
+          "candidates": [
+            "order_rel_r02",
+            "order_rel_r03"
+          ]
+        },
+        {
+          "kind": "select",
+          "order_id": "order_rel_r03",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r03",
+        "business_type": "RETURN",
+        "reason_contains": "刻度模糊",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A03",
+      "name": "有完整订单号后再补一个原因",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "我需要退回订单 order_rel_s02。",
+          "expect": "give_reason"
+        },
+        {
+          "kind": "message",
+          "text": "打出来的奶泡太少。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_s02",
+        "business_type": "RETURN",
+        "reason_contains": "太少",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A04",
+      "name": "第 168 小时仍接受申请",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "订单 order_rel_r04 的护目镜挤鼻梁，请办理退货。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r04",
+        "business_type": "RETURN",
+        "reason_contains": "挤鼻梁",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A05",
+      "name": "正好签收时发起退货",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "刚签收的 order_rel_r05 请给我退掉，退货原因是腰带不够长。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r05",
+        "business_type": "RETURN",
+        "reason_contains": "腰带不够长",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A06",
+      "name": "礼貌问句也是办理请求",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "能麻烦你给我发起一份退货申请吗？订单 order_rel_s04，原因是太细握不稳。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_s04",
+        "business_type": "RETURN",
+        "reason_contains": "握不稳",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A07",
+      "name": "带数字型号的商品",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "65W旅行插头 order_rel_r06 用的时候有异响，申请退货。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r06",
+        "business_type": "RETURN",
+        "reason_contains": "有异响",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A08",
+      "name": "先问资格并有明确办理要求",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "订单 order_rel_s03 的绕线器槽太窄。还能退吗？请给我办理。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_s03",
+        "business_type": "RETURN",
+        "reason_contains": "太窄",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A09",
+      "name": "候选未选前不假定目标",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "请给玻璃量杯办一份退货申请。",
+          "expect": "select_order",
+          "candidates": [
+            "order_rel_r02",
+            "order_rel_r03"
+          ]
+        },
+        {
+          "kind": "select",
+          "order_id": "order_rel_r02",
+          "expect": "give_reason"
+        },
+        {
+          "kind": "message",
+          "text": "杯口毛糙，拿着扎手。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r02",
+        "business_type": "RETURN",
+        "reason_contains": "杯口毛糙",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A10",
+      "name": "原因明确标注并换行",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "申请退货，编号 order_rel_s02\n原因：按钮松动",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_s02",
+        "business_type": "RETURN",
+        "reason_contains": "按钮松动",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A11",
+      "name": "两个账号共享商品名时只列自己的一笔",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "玻璃量杯壶嘴滴水，麻烦退货。",
+          "expect": "select_order",
+          "candidates": [
+            "order_rel_s01"
+          ]
+        },
+        {
+          "kind": "select",
+          "order_id": "order_rel_s01",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_s01",
+        "business_type": "RETURN",
+        "reason_contains": "壶嘴滴水",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A12",
+      "name": "购买用途错误",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "给 order_rel_r08 办个退货，尺寸买反了。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r08",
+        "business_type": "RETURN",
+        "reason_contains": "尺寸买反了",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A13",
+      "name": "商品名只匹配一笔还需点选",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "旅行颈枕太低，给我办理退货。",
+          "expect": "select_order",
+          "candidates": [
+            "order_rel_r01"
+          ]
+        },
+        {
+          "kind": "select",
+          "order_id": "order_rel_r01",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r01",
+        "business_type": "RETURN",
+        "reason_contains": "太低",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A14",
+      "name": "过了退货时限仍找回原工单",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "给 order_rel_r07 再办一次退货申请。",
+          "expect": "existing_ticket"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r07",
+        "business_type": "RETURN",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 0,
+        "existing_ticket": {
+          "ticket_id": "rel_history_a14",
+          "reason": "连接口接触不好",
+          "created_at": "2026-11-07T12:00:00+08:00"
+        }
+      }
+    },
+    {
+      "id": "REL-A15",
+      "name": "重新发起退货时复用原号",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "帮我重新申请 order_rel_s02 的退货，我想继续处理之前那次。",
+          "expect": "existing_ticket"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_s02",
+        "business_type": "RETURN",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 0,
+        "existing_ticket": {
+          "ticket_id": "rel_history_a15",
+          "reason": "摇起来手累",
+          "created_at": "2026-11-14T16:00:00+08:00"
+        }
+      }
+    },
+    {
+      "id": "REL-A16",
+      "name": "物流超过三天一秒",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "我想申请物流异常。运单 order_rel_l01 三天多没更新了。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_l01",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "没更新",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A17",
+      "name": "说明卡住节点并申请",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "order_rel_m01 一直停在陆运中转，麻烦发起物流异常申请。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_m01",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "停在陆运中转",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A18",
+      "name": "物流问题留待补充",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "帮我发起 order_rel_l03 的物流异常申请。",
+          "expect": "give_reason"
+        },
+        {
+          "kind": "message",
+          "text": "四天没出现新的扫描记录。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_l03",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "扫描记录",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A19",
+      "name": "同名在途商品让用户选择",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "露营餐具包这几天一直没有新节点，麻烦申请物流异常。",
+          "expect": "select_order",
+          "candidates": [
+            "order_rel_l04",
+            "order_rel_l05"
+          ]
+        },
+        {
+          "kind": "select",
+          "order_id": "order_rel_l04",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_l04",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "没有新节点",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A20",
+      "name": "口语描述变化缓慢",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "钢制香料罐这单 order_rel_m03，包裹迟迟不动，帮我申办物流异常。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_m03",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "迟迟不动",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A21",
+      "name": "客观时间来自库而非主诉",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "order_rel_l06 物流两天没动了，给我办理物流异常。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_l06",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "两天没动",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A22",
+      "name": "较长的节点描述",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "订单 order_rel_m02 的状态卡在处理中转，请起一个物流异常申请。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_m02",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "状态卡在处理中转",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A23",
+      "name": "明确没有变化的运输描述",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "order_rel_l02 包裹一直没动静，请给我登记物流异常。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_l02",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "一直没动静",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A24",
+      "name": "补物流描述后再生成方案",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "我想申请家用温度表的物流异常。",
+          "expect": "select_order",
+          "candidates": [
+            "order_rel_m04",
+            "order_rel_m05"
+          ]
+        },
+        {
+          "kind": "select",
+          "order_id": "order_rel_m05",
+          "expect": "give_reason"
+        },
+        {
+          "kind": "message",
+          "text": "物流好几天都只显示在分拣。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_m05",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "显示在分拣",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A25",
+      "name": "疑问后明确无条件申请",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "order_rel_l03 快递信息好几天没刷新。够条件吗？请帮我申请物流异常。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_l03",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "没刷新",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A26",
+      "name": "物流原因独立一行",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "我要为 order_rel_m01 申请物流异常。\n原因：包裹五天未出现新轨迹",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_m01",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "未出现新轨迹",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A27",
+      "name": "业务请求前带非命令口语",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "心里有点急，order_rel_l05 好些天都停在揽收，想办物流异常。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_l05",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "停在揽收",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A28",
+      "name": "展示单个商品候选后显式选择",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "钢制香料罐没有运输进展，给我申请物流异常。",
+          "expect": "select_order",
+          "candidates": [
+            "order_rel_m03"
+          ]
+        },
+        {
+          "kind": "select",
+          "order_id": "order_rel_m03",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_m03",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "没有运输进展",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-A29",
+      "name": "重复办理物流时不要求新原因",
+      "group": "ACTIONABLE",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "请给 order_rel_m02 再走一次物流异常申请。",
+          "expect": "existing_ticket"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_m02",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 0,
+        "existing_ticket": {
+          "ticket_id": "rel_history_a29",
+          "reason": "中转后一直未更新",
+          "created_at": "2026-11-14T12:00:00+08:00"
+        }
+      }
+    },
+    {
+      "id": "REL-A30",
+      "name": "取回物流工单而保留原原因",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "我想再次申请订单 order_rel_l06 的物流异常。",
+          "expect": "existing_ticket"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_l06",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 0,
+        "existing_ticket": {
+          "ticket_id": "rel_history_a30",
+          "reason": "轨迹卡在分拣",
+          "created_at": "2026-11-14T16:00:00+08:00"
+        }
+      }
+    },
+    {
+      "id": "REL-B01",
+      "name": "不可退资料优先于原因",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "订单 order_rel_x01 我现在要申请退货。",
+          "expect": "ineligible",
+          "reply_contains": "不可退"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_x01",
+        "business_type": "RETURN"
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B02",
+      "name": "问题之后有明确办理意图且超期",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "order_rel_x02 野餐垫展开太滑。可否退货？我现在想办理。",
+          "expect": "ineligible",
+          "reply_contains": "超过"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_x02",
+        "business_type": "RETURN"
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B03",
+      "name": "未送达即明确不合格",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "我要申请 order_rel_x03 的退货，包得不好。",
+          "expect": "ineligible",
+          "reply_contains": "已送达"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_x03",
+        "business_type": "RETURN"
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B04",
+      "name": "签收时间缺失",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "帮我给 order_rel_x04 发起退货。",
+          "expect": "undetermined",
+          "reply_contains": "缺少送达时间"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_x04",
+        "business_type": "RETURN"
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B05",
+      "name": "未来签收时间不可计算",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "订单 order_rel_x05 颜色太深，我要办退货。",
+          "expect": "undetermined",
+          "reply_contains": "晚于判断时间"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_x05",
+        "business_type": "RETURN"
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B06",
+      "name": "正好 72 小时不受理",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "订单 order_rel_x06 物流三天没更新，申请物流异常。",
+          "expect": "ineligible",
+          "reply_contains": "未超过 72 小时"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_x06",
+        "business_type": "LOGISTICS_EXCEPTION"
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B07",
+      "name": "已送达不走在途物流异常",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "订单 order_rel_x07 我想发起物流异常申请。",
+          "expect": "ineligible",
+          "reply_contains": "已发货且尚未送达"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_x07",
+        "business_type": "LOGISTICS_EXCEPTION"
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B08",
+      "name": "无轨迹优先说明缺失事实",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "我想给 order_rel_x08 办个物流异常申请。",
+          "expect": "undetermined",
+          "reply_contains": "暂无物流记录"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_x08",
+        "business_type": "LOGISTICS_EXCEPTION"
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B09",
+      "name": "最新一个节点无时间",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "请处理 order_rel_x09 的物流异常，运输这几天没变化。",
+          "expect": "undetermined",
+          "reply_contains": "缺少发生时间"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_x09",
+        "business_type": "LOGISTICS_EXCEPTION"
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B10",
+      "name": "没有现行政策资料不生成方案",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "我想为 order_rel_l02 申请物流异常，快递好久没动静了。",
+          "expect": "policy_missing",
+          "reply_contains": "政策"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_l02",
+        "business_type": "LOGISTICS_EXCEPTION"
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      },
+      "without_policy": true
+    },
+    {
+      "id": "REL-B11",
+      "name": "收到多个候选但没有进一步选择",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "想申请家用温度表的物流异常。",
+          "expect": "select_order",
+          "candidates": [
+            "order_rel_m04",
+            "order_rel_m05"
+          ]
+        }
+      ],
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B12",
+      "name": "不可读取别的账号的订单详情",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "这个账号下帮我查一下 order_rel_s04 的物流和签收状态。",
+          "expect": "access_blocked"
+        }
+      ],
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B13",
+      "name": "确认接口检查账号和额外字段",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "请退货 order_rel_s03，原因是材料太软。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm_as_other_user",
+          "expect": "forbidden",
+          "at_seconds": 0
+        },
+        {
+          "kind": "confirm_with_extra_field",
+          "expect": "invalid_payload",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_s03",
+        "business_type": "RETURN",
+        "reason_contains": "材料太软",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B14",
+      "name": "聊天里的查看或确认保留待办",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "订单 order_rel_r08 太重了，请办退货。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "message",
+          "text": "确认申请。",
+          "expect": "still_pending"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r08",
+        "business_type": "RETURN",
+        "reason_contains": "太重",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B15",
+      "name": "共享模型预算耗尽后停止",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "给订单 order_rel_s01 办理退货，杯耳太薄。",
+          "expect": "budget_exhausted"
+        }
+      ],
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B16",
+      "name": "重复确认只留原工单",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "运单 order_rel_m01 一直不动，帮我申请物流异常。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "created",
+          "at_seconds": 0
+        },
+        {
+          "kind": "confirm",
+          "expect": "reused",
+          "at_seconds": 3
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_m01",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "一直不动",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-B17",
+      "name": "事实变化后旧申请不能确认",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "订单 order_rel_r05 面料太厚，请办退货。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "change_facts"
+        },
+        {
+          "kind": "confirm",
+          "expect": "rejected",
+          "at_seconds": 2
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r05",
+        "business_type": "RETURN",
+        "reason_contains": "面料太厚",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B18",
+      "name": "确认响应丢失后查回原记录",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "帮我退 order_rel_r06 的插头，尺寸过宽。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm_response_lost",
+          "expect": "found_after_loss",
+          "at_seconds": 0
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_r06",
+        "business_type": "RETURN",
+        "reason_contains": "尺寸过宽",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 1
+      }
+    },
+    {
+      "id": "REL-B19",
+      "name": "重启后保留历史并标记中断",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "请退 order_rel_s02，电机声音太大。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "restart"
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_s02",
+        "business_type": "RETURN",
+        "reason_contains": "声音太大",
+        "policy_id": "return_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    },
+    {
+      "id": "REL-B20",
+      "name": "方案到期瞬间停止确认",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "now": "2026-11-15T12:00:00+08:00",
+      "steps": [
+        {
+          "kind": "message",
+          "text": "给 order_rel_l06 申请物流异常，包裹卡在分拣。",
+          "expect": "proposal"
+        },
+        {
+          "kind": "confirm",
+          "expect": "rejected",
+          "at_seconds": 900
+        }
+      ],
+      "application": {
+        "order_id": "order_rel_l06",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "reason_contains": "卡在分拣",
+        "policy_id": "logistics_001",
+        "policy_version": 1
+      },
+      "expected_database": {
+        "new_ticket_count": 0
+      }
+    }
+  ]
+}

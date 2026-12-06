@@ -1,0 +1,18 @@
+{
+  "run": 1,
+  "freeze_sha256": "d2ce84916e1ff526477d86216eb372a4beec0a892c8593d5808d6a8c140a4280",
+  "improved": [
+    "T28-A11",
+    "T28-A13",
+    "T28-A23"
+  ],
+  "regressed": [
+    "T28-B02",
+    "T28-B08",
+    "T28-B12"
+  ],
+  "both_failed": [
+    "T28-A29",
+    "T28-A30"
+  ]
+}

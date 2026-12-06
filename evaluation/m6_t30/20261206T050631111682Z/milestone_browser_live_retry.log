@@ -1,0 +1,10 @@
+PASS migration: 0003 -> 0004 -> 0003 -> 0004, legacy execution retained
+AssertionError [ERR_ASSERTION]: {"client_message_id":"22b3c2ee-2bed-424b-a9af-18c2b1486300","turn_id":"9696486f927f4e8b9822072c0448675c","status":"FAILED","model_calls":2,"tool_calls":0,"sources":[],"duplicate":false,"reply":null,"message":"本轮暂未取得可用答复，请查看消息状态。"}
+
+502 !== 200
+
+    at postFromPage (D:\Project\Agents\电商售后工单 Agent\scripts\check_web_page.cjs:53:10)
+    at async live (D:\Project\Agents\电商售后工单 Agent\scripts\check_web_page.cjs:129:3)
+    at async main (D:\Project\Agents\电商售后工单 Agent\scripts\check_web_page.cjs:340:5)
+PASS cleanup: isolated PostgreSQL schema removed
+浏览器验收存在失败。

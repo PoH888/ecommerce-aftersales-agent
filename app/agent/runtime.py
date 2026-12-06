@@ -320,13 +320,7 @@ async def _execute_tool_batch(
 
                 # 有执行记录时，从工具结果读取核查状态，供评测区分追问、拒绝和资格结论
                 if trace is not None:
-                    data = result.get("data", {})
-                    order_error = data.get("order_lookup_error") or result.get("error", {}).get("code")
-                    if order_error == "ORDER_UNAVAILABLE":
-                        trace.aftersales_status = "ORDER_UNAVAILABLE"
-                    else:
-                        eligibility = data.get("eligibility", {})
-                        trace.aftersales_status = eligibility.get("status")
+                    trace.record_aftersales_result(result)
             else:
                 # 为保持普通工具的时限规则，使用同一个等待入口。
                 result = await _await_tool_result(
@@ -340,6 +334,8 @@ async def _execute_tool_batch(
                     ),
                     deadline=state.deadline,
                 )
+                if trace is not None and call.name in {"get_order", "get_logistics", "check_eligibility"}:
+                    trace.record_aftersales_result(result, eligibility_tool=call.name == "check_eligibility")
 
                 # 检查普通工具的返回状态。成功时标记本轮已有查询结果
                 if result["ok"]:
@@ -779,6 +775,7 @@ async def run_conversation_turn(
             conversation=conversation,
             budget=budget,
             trace=trace,
+            demo_data=demo_data,
         )
 
         # 明确修改后，即使后续咨询或模型请求失败，也不能继续确认旧方案。

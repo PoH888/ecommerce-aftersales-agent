@@ -1,0 +1,67 @@
+{
+  "data_version": "m6-t28-v1",
+  "users": [
+    {"id":"user_a","display_name":"演示账号甲"},
+    {"id":"user_b","display_name":"演示账号乙"}
+  ],
+  "orders": [
+    {"id":"order_t28_a01","user_id":"user_a","product_name":"保温壶","status":"DELIVERED","purchased_at":"2026-11-29T09:00:00+08:00","delivered_at":"2026-12-03T11:00:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_a02","user_id":"user_a","product_name":"保温壶","status":"DELIVERED","purchased_at":"2026-11-28T14:30:00+08:00","delivered_at":"2026-12-02T09:00:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_a03","user_id":"user_a","product_name":"K87无线键盘","status":"DELIVERED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":"2026-12-01T10:08:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_a04","user_id":"user_a","product_name":"折叠伞","status":"DELIVERED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":"2026-11-28T12:00:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_a05","user_id":"user_a","product_name":"桌面补光灯","status":"DELIVERED","purchased_at":"2026-12-03T08:50:00+08:00","delivered_at":"2026-12-05T12:00:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_a06","user_id":"user_a","product_name":"咖啡挂耳礼盒","status":"DELIVERED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":"2026-12-04T09:15:00+08:00","returnable":false,"version":1},
+    {"id":"order_t28_a07","user_id":"user_a","product_name":"玻璃吸管套装","status":"DELIVERED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1},
+    {"id":"order_t28_a08","user_id":"user_a","product_name":"露营气垫","status":"DELIVERED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":"2026-12-05T13:00:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_a09","user_id":"user_a","product_name":"运动护腕","status":"DELIVERED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":"2026-11-30T15:04:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_a10","user_id":"user_a","product_name":"露营推车","status":"SHIPPED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1},
+    {"id":"order_t28_a11","user_id":"user_a","product_name":"猫砂铲","status":"SHIPPED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1},
+    {"id":"order_t28_a12","user_id":"user_a","product_name":"硅胶烤盘","status":"SHIPPED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1},
+    {"id":"order_t28_a14","user_id":"user_a","product_name":"临摹纸","status":"SHIPPED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1},
+    {"id":"order_t28_a15","user_id":"user_a","product_name":"漱口杯","status":"SHIPPED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1},
+    {"id":"order_t28_a16","user_id":"user_a","product_name":"木纹收纳盒","status":"SHIPPED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1},
+    {"id":"order_t28_a17","user_id":"user_a","product_name":"木纹收纳盒","status":"SHIPPED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1},
+    {"id":"order_t28_b01","user_id":"user_b","product_name":"保温壶","status":"DELIVERED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":"2026-12-02T11:30:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_b02","user_id":"user_b","product_name":"毛线帽","status":"DELIVERED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":"2026-12-03T12:58:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_b03","user_id":"user_b","product_name":"折叠键盘","status":"DELIVERED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":"2026-12-01T17:00:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_b04","user_id":"user_b","product_name":"卡日式点心礼盒","status":"DELIVERED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":"2026-12-04T16:17:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_b05","user_id":"user_b","product_name":"理线夹","status":"DELIVERED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":"2026-12-03T17:33:00+08:00","returnable":true,"version":1},
+    {"id":"order_t28_b10","user_id":"user_b","product_name":"香薰机","status":"SHIPPED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1},
+    {"id":"order_t28_b11","user_id":"user_b","product_name":"床头挂袋","status":"SHIPPED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1},
+    {"id":"order_t28_b12","user_id":"user_b","product_name":"迷你投影支架","status":"SHIPPED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1},
+    {"id":"order_t28_b13","user_id":"user_b","product_name":"迷你投影支架","status":"SHIPPED","purchased_at":"2026-11-26T10:00:00+08:00","delivered_at":null,"returnable":true,"version":1}
+  ],
+  "logistics_events": [
+    {"order_id":"order_t28_a10","sequence_no":1,"occurred_at":"2026-11-30T10:05:00+08:00","description":"揽收"},
+    {"order_id":"order_t28_a10","sequence_no":2,"occurred_at":"2026-12-02T11:59:59+08:00","description":"到达临江市分拣站"},
+    {"order_id":"order_t28_a11","sequence_no":1,"occurred_at":"2026-12-01T08:30:00+08:00","description":"转运途中"},
+    {"order_id":"order_t28_a12","sequence_no":1,"occurred_at":"2026-12-01T06:20:00+08:00","description":"离开发货地"},
+    {"order_id":"order_t28_a15","sequence_no":1,"occurred_at":"2026-11-30T13:10:00+08:00","description":"揽收"},
+    {"order_id":"order_t28_a15","sequence_no":2,"occurred_at":null,"description":"转运站时间未回传"},
+    {"order_id":"order_t28_a16","sequence_no":1,"occurred_at":"2026-11-30T13:22:00+08:00","description":"离开发货地"},
+    {"order_id":"order_t28_a17","sequence_no":1,"occurred_at":"2026-11-30T16:00:00+08:00","description":"分拣完成"},
+    {"order_id":"order_t28_b10","sequence_no":1,"occurred_at":"2026-11-30T22:00:00+08:00","description":"干线运输"},
+    {"order_id":"order_t28_b11","sequence_no":1,"occurred_at":"2026-12-01T12:00:00+08:00","description":"园区分拣"},
+    {"order_id":"order_t28_b12","sequence_no":1,"occurred_at":"2026-11-30T15:37:00+08:00","description":"中转"},
+    {"order_id":"order_t28_b13","sequence_no":1,"occurred_at":"2026-11-30T18:20:00+08:00","description":"发车"}
+  ],
+  "policies": {
+    "data_version": "m6-t28-v1",
+    "policy_version": 1,
+    "source_title": "商家售后政策",
+    "clauses": [
+      {
+        "id": "return_001",
+        "title": "退货申请条件",
+        "business_type": "RETURN",
+        "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。"
+      },
+      {
+        "id": "logistics_001",
+        "title": "物流长时间未更新申请条件",
+        "business_type": "LOGISTICS_EXCEPTION",
+        "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。"
+      }
+    ]
+  }
+}

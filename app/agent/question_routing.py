@@ -11,8 +11,11 @@ from pydantic import (
     model_validator,
 )
 
+from app.agent.aftersales_turn import classify_aftersales_follow_up
 from app.agent.conversation import AfterSalesIntent, ConversationState
 from app.agent.execution_budget import TurnBudget
+from app.agent.order_selection import mentioned_order_ids
+from app.agent.tools import get_order
 from app.agent.tracing import ModelCallTrace, TurnTrace
 from app.agent.model_client import (
     ModelResponse,
@@ -21,6 +24,7 @@ from app.agent.model_client import (
 )
 from app.agent.prompts import QUESTION_ROUTING_SYSTEM_PROMPT
 from app.config import Settings
+from app.data.loader import DemoData
 
 
 RouteKind = Literal[
@@ -227,6 +231,24 @@ async def classify_question(
     return decision, response
 
 
+def _refuse_unavailable_order(
+    user_message: str,
+    *,
+    conversation: ConversationState,
+    demo_data: DemoData | None,
+    trace: TurnTrace | None,
+) -> RoutingDecision | None:
+    mentioned = mentioned_order_ids(user_message)
+    if demo_data is None or len(mentioned) != 1:
+        return None
+    result = get_order({"order_id": mentioned.pop()}, current_user_id=conversation.user_id, demo_data=demo_data)
+    if result["ok"] or result["error"]["code"] != "ORDER_UNAVAILABLE":
+        return None
+    if trace is not None:
+        trace.record_aftersales_result(result)
+    return RoutingDecision(route="CLARIFY", reply=result["error"]["message"])
+
+
 async def classify_question_for_turn(
     client: httpx.AsyncClient,
     settings: Settings,
@@ -235,6 +257,7 @@ async def classify_question_for_turn(
     conversation: ConversationState,
     budget: TurnBudget,
     trace: TurnTrace | None = None,
+    demo_data: DemoData | None = None,
 ) -> RoutingDecision:
     """在整轮预算内识别意图，并记录本次模型请求。
 
@@ -245,6 +268,7 @@ async def classify_question_for_turn(
         conversation: 外层已核对归属并占用的会话，仅供读取上下文。
         budget: 分类、咨询及业务流程共用的整轮预算。
         trace: 本轮执行记录；None表示不记录模型事件。
+        demo_data: 用于按当前账号核验明确订单的可信快照。
 
     Returns:
         已通过结构及动作原文校验的分流结果，不修改会话。
@@ -259,6 +283,17 @@ async def classify_question_for_turn(
     """
     if not user_message.strip():
         raise ValueError("用户问题不能为空。")
+
+    budget.check_deadline()
+    if conversation.intent is not None or conversation.proposal is not None:
+        operation = classify_aftersales_follow_up(user_message)
+        if operation in {"CANCEL", "VIEW"}:
+            # 已有业务上下文中的完整命令按页面约定执行，避免确认被误分成修改。
+            action = "CANCEL_APPLICATION" if operation == "CANCEL" else "VIEW_PROPOSAL"
+            if trace is not None:
+                trace.question_route = "BUSINESS_ACTION"
+                trace.business_action = action
+            return RoutingDecision(route="BUSINESS_ACTION", action=action, action_text=user_message)
 
     for attempt in range(2):
         model_call_number = budget.take_model_call()
@@ -283,34 +318,35 @@ async def classify_question_for_turn(
                         error_type=type(error).__name__,
                     )
                 )
-            # 只修正分类协议错误一次；不重试网络故障，也不猜测或放宽动作原文校验。
-            if (
-                isinstance(error, ModelResponseError)
-                and attempt == 0
-                and budget.remaining_model_calls > 0
-            ):
-                budget.check_deadline()
+            if not isinstance(error, ModelResponseError):
+                raise
+            budget.check_deadline()
+            if attempt == 0 and budget.remaining_model_calls > 0:
                 continue
-            raise
-    
-        if trace is not None:
-            trace.model_calls.append(
-                ModelCallTrace(
-                    call_number=model_call_number,
-                    status="SUCCEEDED",
-                    duration_ms=round(
-                        (perf_counter() - started_clock) * 1000, 3
-                    ),
-                    model=response.model,
-                    model_version=response.model_version,
-                    tool_call_count=len(response.tool_calls),
-                    usage=(
-                        response.usage.model_copy()
-                        if response.usage is not None else None
-                    ),
-                )
+            # 无法识别动作时，只能依据可信归属明确拒绝，不能继续办理或读取详情。
+            decision = _refuse_unavailable_order(
+                user_message, conversation=conversation, demo_data=demo_data, trace=trace,
             )
-    
+            if decision is None:
+                raise
+        else:
+            if trace is not None:
+                trace.model_calls.append(
+                    ModelCallTrace(
+                        call_number=model_call_number,
+                        status="SUCCEEDED",
+                        duration_ms=round((perf_counter() - started_clock) * 1000, 3),
+                        model=response.model,
+                        model_version=response.model_version,
+                        tool_call_count=len(response.tool_calls),
+                        usage=response.usage.model_copy() if response.usage is not None else None,
+                    )
+                )
+            if decision.route == "BUSINESS_ACTION" and decision.action == "READ_ONLY_QUERY":
+                decision = _refuse_unavailable_order(
+                    decision.action_text, conversation=conversation, demo_data=demo_data, trace=trace,
+                ) or decision
+
         budget.check_deadline()
         if trace is not None:
             trace.question_route = decision.route

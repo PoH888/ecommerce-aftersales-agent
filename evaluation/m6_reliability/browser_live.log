@@ -1,0 +1,7 @@
+PASS migration: 0003 -> 0004 -> 0003 -> 0004, legacy execution retained
+{"action": "pass", "name": "退货选单、追问、政策原文、聊天确认与取消", "candidates": ["order_a_001", "order_a_002"], "selected": "order_a_001", "cancelled": "42b53878e3a54390a79735c625c7bcf2"}
+{"action": "pass", "name": "退货改因、确认、工单详情和重复申请", "replaced": "25fede4c78564b22b90d1a263361441b", "ticket": {"id": "67cb3419f5e743e69d2f731ef5adbe05", "user": "user_a", "proposal": "ed9e5591f821470fb30671ec5e784edb", "order": "order_a_001", "type": "RETURN", "reason": "佩戴不舒服", "policy": "return_001", "policyVersion": 1}}
+{"action": "pass", "name": "复用 M3 用户消息，核对身份与正式提交边界"}
+{"action": "pass", "name": "物流异常、页面刷新、确认、详情和两张工单的数据库复核", "ticket": {"id": "cffaa5eba6d549f2bcac169251977f22", "user": "user_b", "proposal": "d14c511f5d3d4faeb75686bad247d7cf", "order": "order_b_002", "type": "LOGISTICS_EXCEPTION", "reason": "物流四天没更新", "policy": "logistics_001", "policyVersion": 1}}
+{"action": "pass", "name": "模拟模型连接中断后，两账号仍可浏览工单", "model_status": 502}
+PASS cleanup: isolated PostgreSQL schema removed

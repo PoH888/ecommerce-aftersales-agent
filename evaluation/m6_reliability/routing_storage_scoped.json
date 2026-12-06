@@ -1,0 +1,170 @@
+{
+  "checked_at": "2026-12-06T05:49:08.370595+00:00",
+  "database": "aftersales_test",
+  "migration": "0004",
+  "isolated_schema": true,
+  "scripted": [
+    {
+      "case": "out_of_scope:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "duration_ms": 29.623
+    },
+    {
+      "case": "clarify:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "duration_ms": 11.758
+    },
+    {
+      "case": "consult:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 12.665
+    },
+    {
+      "case": "partial:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 13.385
+    },
+    {
+      "case": "empty:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 1,
+      "duration_ms": 12.46
+    },
+    {
+      "case": "view:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "duration_ms": 65.688
+    },
+    {
+      "case": "cancel:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 18.182
+    },
+    {
+      "case": "mixed:RETURN",
+      "passed": true,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 25.287
+    },
+    {
+      "case": "empty_mixed:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 2,
+      "duration_ms": 21.571
+    },
+    {
+      "case": "expired:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 14.829
+    },
+    {
+      "case": "basis_changed:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 16.232
+    },
+    {
+      "case": "route_fault:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 0,
+      "duration_ms": 11.8
+    },
+    {
+      "case": "search_fault:RETURN",
+      "passed": true,
+      "model_calls": 1,
+      "tool_calls": 1,
+      "duration_ms": 11.212
+    },
+    {
+      "case": "bad_citation:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 11.242
+    },
+    {
+      "case": "save_failure:RETURN",
+      "passed": true,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 17.41
+    },
+    {
+      "case": "finish_failure:RETURN",
+      "passed": true,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 21.836
+    },
+    {
+      "case": "stale_after_save:RETURN",
+      "passed": true,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 21.254
+    },
+    {
+      "case": "cancelled_evidence:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 14.133
+    },
+    {
+      "case": "budget:RETURN",
+      "passed": true,
+      "model_calls": 2,
+      "tool_calls": 1,
+      "duration_ms": 15.157
+    },
+    {
+      "case": "busy:RETURN",
+      "passed": true,
+      "model_calls": 0,
+      "tool_calls": 0,
+      "duration_ms": 4.931
+    },
+    {
+      "case": "mixed:LOGISTICS_EXCEPTION",
+      "passed": true,
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 20.959
+    }
+  ],
+  "live": [
+    {
+      "case": "live_mixed_full_path",
+      "passed": true,
+      "model": "deepseek-flash",
+      "question": "方案有效多久？把申请原因改成买大了。",
+      "answer": "关于“方案有效多久？”：退货和物流异常的待确认方案自创建时刻起有效15分钟；创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。\n\n关于“把申请原因改成买大了。”：用户本轮原文中明确提出“买大了”作为申请原因，该内容有原文依据，可作为申请原因采用。\n依据：《项目售后流程说明》·申请原因必须来自用户（reason_integrity_001，版本2，出处：knowledge_base/project_rules.json#rules[28].content）\n原文：退货原因或物流问题说明必须有用户原文依据，缺少时先追问。助手不能自行编造原因，也不能把用于政策检索的查询改写替换成申请原因；只有能在本轮原文中找到的有效提取内容才会被采用。\n\n订单 45dc1a88af204649be8deb6dfabf047a 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content",
+      "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+      "model_calls": 3,
+      "tool_calls": 2,
+      "duration_ms": 4101.481,
+      "proposal_saved": true,
+      "ticket_created": false
+    }
+  ]
+}

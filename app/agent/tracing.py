@@ -162,6 +162,18 @@ class TurnTrace(BaseModel):
     # 保存进程内的计时起点，供结束时计算耗时
     _started_clock: float = PrivateAttr(default_factory=perf_counter)
 
+    def record_aftersales_result(self, result: dict[str, Any], *, eligibility_tool: bool = False) -> None:
+        """统一记录聊天、只读工具和页面选单得到的业务状态。"""
+        data = result.get("data", {})
+        order_error = data.get("order_lookup_error") or result.get("error", {}).get("code")
+        if order_error == "ORDER_UNAVAILABLE":
+            self.aftersales_status = "ORDER_UNAVAILABLE"
+        else:
+            eligibility = data if eligibility_tool else data.get("eligibility", {})
+            status = eligibility.get("status")
+            if status in {"ELIGIBLE", "INELIGIBLE", "UNDETERMINED"}:
+                self.aftersales_status = status
+
     @classmethod
     def start(
         cls,

@@ -1,0 +1,7 @@
+PASS migration: 0003 -> 0004 -> 0003 -> 0004, legacy execution retained
+PASS messages: concurrent retry, competing ID, old retry, model error, startup interruption
+PASS proposals: candidate binding, no chat submission, edit/confirm race, one ticket, ownership
+PASS cancellation and expiry: exact proposal cancellation, read-only preview, expired confirmation denied
+PASS logistics: application, confirmation and ticket agree on business type and order
+PASS policy sources: verified citation, exact version, policy and workflow originals
+PASS cleanup: isolated PostgreSQL schema removed
