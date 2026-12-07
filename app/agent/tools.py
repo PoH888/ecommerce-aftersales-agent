@@ -3,6 +3,7 @@ find_orders、get_order、get_logistics、check_eligibility、search_policy
 """
 
 
+import json
 from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
 from inspect import isawaitable
@@ -16,6 +17,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.agent.telemetry import mark_span_error, start_agent_span
+from app.agent.tracing import summarize_tool_arguments
 from app.data.loader import DemoData, DemoLogisticsEvent, DemoOrder
 from app.data.project_rules import load_project_rules
 from app.services.consultation_search import select_consultation_candidates
@@ -371,67 +374,87 @@ def search_policy(
     except ValidationError:
         return _tool_error("INVALID_ARGUMENTS", "请提供有效的售后类型和政策查询。")
 
-    # 从程序的快照取得政策。按业务类型和预期版本筛出可用条款
-    selection = select_policy_candidates(
-        demo_data.policies if demo_data is not None else None,
-        business_type=params.business_type,
-        expected_policy_version=expected_policy_version,
-    )
-
-    if selection.status != "READY":
-        return _policy_search_error(selection.status)
-    if demo_data.policies.data_version != demo_data.data_version:
-        return _policy_search_error("POLICY_VERSION_CONFLICT")
-    try:
-        project_rules = load_project_rules()
-    except ValueError:
-        return _policy_search_error("KNOWLEDGE_SOURCE_UNAVAILABLE")
-    consultation = select_consultation_candidates(
-        demo_data.policies, project_rules,
-        business_type=params.business_type,
-        expected_policy_version=expected_policy_version,
-    )
-    if consultation.status != "READY":
-        return _policy_search_error(consultation.status)
-
-    # 排序方式仅供Python评测入口选择，模型工具参数仍只有业务类型和原始问题。
-    config = retrieval_config or RetrievalConfig()
-    try:
-        if retrieval_method == "bm25":
-            ranked = rank_policy_candidates(params.query, consultation.candidates)
-        elif retrieval_method == "vector":
-            ranked = [chunk for chunk, _ in rank_vector_candidates(
-                params.query, consultation.candidates,
-                top_k=config.recall_top_k or len(consultation.candidates), min_score=config.vector_min_score,
-            )]
-        elif retrieval_method == "hybrid":
-            ranked = rank_hybrid_candidates(
-                params.query, consultation.candidates,
-                vector_min_score=config.vector_min_score,
-                recall_top_k=config.recall_top_k, rank_constant=config.rrf_k,
-                bm25_weight=config.bm25_weight, vector_weight=config.vector_weight,
-                candidate_min_score=config.candidate_min_score,
+    with start_agent_span("rag.retrieve") as span:
+        span.set_attribute("langfuse.observation.type", "retriever")
+        span.set_attribute("rag.query_length", len(params.query))
+        span.set_attribute("rag.business_type", params.business_type)
+        span.set_attribute("rag.method", retrieval_method)
+        with start_agent_span("rag.select"):
+            # 从程序的快照取得政策。按业务类型和预期版本筛出可用条款
+            selection = select_policy_candidates(
+                demo_data.policies if demo_data is not None else None,
+                business_type=params.business_type,
+                expected_policy_version=expected_policy_version,
             )
-        else:
-            raise ValueError("未知检索方式。")
-        matches = ranked[:config.final_top_k]
-    except VectorSearchError:
-        return _tool_error(
-            "POLICY_SEARCH_FAILED",
-            "政策检索暂不可用，请稍后重试。",
-        )
-    if not matches:
-        return _tool_error("NO_POLICY_MATCH", "没有找到与问题匹配的政策条款。")
 
-    # 将命中的片段转换为可编码成 JSON 的字典，保留原文、版本和出处
-    return {
-        "ok": True,
-        "data": {
-            "business_type": params.business_type,
-            "corpus_version": project_rules.corpus_version,
-            "matches": [asdict(chunk) for chunk in matches],
-        },
-    }
+            if selection.status != "READY":
+                return _policy_search_error(selection.status)
+            if demo_data.policies.data_version != demo_data.data_version:
+                return _policy_search_error("POLICY_VERSION_CONFLICT")
+            try:
+                project_rules = load_project_rules()
+            except ValueError:
+                return _policy_search_error("KNOWLEDGE_SOURCE_UNAVAILABLE")
+            consultation = select_consultation_candidates(
+                demo_data.policies, project_rules,
+                business_type=params.business_type,
+                expected_policy_version=expected_policy_version,
+            )
+            if consultation.status != "READY":
+                return _policy_search_error(consultation.status)
+
+        span.set_attribute("rag.candidate_count", len(consultation.candidates))
+        if span.is_recording():
+            span.set_attribute(
+                "rag.candidate_ids",
+                tuple(chunk.policy_clause_id for chunk in consultation.candidates[:32]),
+            )
+
+        # 排序方式仅供Python评测入口选择，模型工具参数仍只有业务类型和原始问题。
+        config = retrieval_config or RetrievalConfig()
+        try:
+            if retrieval_method == "bm25":
+                with start_agent_span("rag.bm25"):
+                    ranked = rank_policy_candidates(params.query, consultation.candidates)
+            elif retrieval_method == "vector":
+                with start_agent_span("rag.vector"):
+                    ranked = [chunk for chunk, _ in rank_vector_candidates(
+                        params.query, consultation.candidates,
+                        top_k=config.recall_top_k or len(consultation.candidates), min_score=config.vector_min_score,
+                    )]
+            elif retrieval_method == "hybrid":
+                ranked = rank_hybrid_candidates(
+                    params.query, consultation.candidates,
+                    vector_min_score=config.vector_min_score,
+                    recall_top_k=config.recall_top_k, rank_constant=config.rrf_k,
+                    bm25_weight=config.bm25_weight, vector_weight=config.vector_weight,
+                    candidate_min_score=config.candidate_min_score,
+                )
+            else:
+                raise ValueError("未知检索方式。")
+            matches = ranked[:config.final_top_k]
+        except VectorSearchError as error:
+            mark_span_error(span, error)
+            return _tool_error(
+                "POLICY_SEARCH_FAILED",
+                "政策检索暂不可用，请稍后重试。",
+            )
+        span.set_attribute("rag.hit_count", len(matches))
+        if span.is_recording():
+            span.set_attribute("rag.hit_ids", tuple(chunk.policy_clause_id for chunk in matches))
+        if not matches:
+            return _tool_error("NO_POLICY_MATCH", "没有找到与问题匹配的政策条款。")
+
+        # 将命中的片段转换为可编码成 JSON 的字典，保留原文、版本和出处
+        return {
+            "ok": True,
+            "data": {
+                "business_type": params.business_type,
+                "corpus_version": project_rules.corpus_version,
+                "matches": [asdict(chunk) for chunk in matches],
+            },
+        }
+
 
 async def prepare_proposal(
     conversation: "ConversationState",
@@ -471,9 +494,13 @@ async def prepare_proposal(
     if order_id and business_type is not None:
         target = {"order_id": order_id, "business_type": business_type}
         if session_factory is not None:
-            existing_result = await find_existing_ticket(
-                target, current_user_id=conversation.user_id, session_factory=session_factory,
-            )
+            with start_agent_span("db.ticket.lookup") as span:
+                existing_result = await find_existing_ticket(
+                    target, current_user_id=conversation.user_id, session_factory=session_factory,
+                )
+                span.set_attribute("db.query_ok", existing_result["ok"])
+                if existing_result["ok"]:
+                    span.set_attribute("db.ticket_found", existing_result["data"]["found"])
             # 失败时停止生成，不能假定没有工单。
             if not existing_result["ok"]:
                 return None, existing_result
@@ -483,9 +510,14 @@ async def prepare_proposal(
         if demo_data is None:
             return None, _tool_error("DATA_UNAVAILABLE", "售后资料暂不可用，请稍后再试。")
 
-        eligibility_result = check_eligibility(
-            target, current_user_id=conversation.user_id, demo_data=demo_data, now=checked_at,
-        )
+        with start_agent_span("aftersales.check_eligibility") as span:
+            eligibility_result = check_eligibility(
+                target, current_user_id=conversation.user_id, demo_data=demo_data, now=checked_at,
+            )
+            if eligibility_result["ok"]:
+                span.set_attribute("agent.eligibility_status", eligibility_result["data"]["status"])
+            else:
+                span.set_attribute("agent.tool.error_code", eligibility_result["error"]["code"])
         if not eligibility_result["ok"]:
             return None, eligibility_result
         eligibility = eligibility_result["data"]
@@ -904,34 +936,60 @@ async def execute_tool(
     """
     # 为限制模型只能调用已开放工具，先按名称查找注册项
     spec = _TOOL_REGISTRY.get(tool_name)
-    if spec is None:
-        return _tool_error("UNKNOWN_TOOL", "该工具不可用。")
+    safe_name = tool_name if spec is not None else "unknown"
+    with start_agent_span(f"tool.{safe_name}") as span:
+        span.set_attribute("langfuse.observation.type", "tool")
+        span.set_attribute("gen_ai.tool.name", safe_name)
+        if spec is None:
+            span.set_attribute("agent.tool.error_code", "UNKNOWN_TOOL")
+            return _tool_error("UNKNOWN_TOOL", "该工具不可用。")
 
-    # 为给数据库工具提供可信连接，只由程序注入会话工厂
-    # result 可能是普通字典，也可能是尚待执行的协程
-    if tool_name == "find_existing_ticket":
-        result = spec.handler(
-            arguments,
-            current_user_id=current_user_id,
-            session_factory=session_factory,
-        )
-    elif tool_name == "check_eligibility" and now is not None:
-        # 为保持资格判断可重复，提供固定时间时继续传给资格工具
-        result = spec.handler(
-            arguments,
-            current_user_id=current_user_id,
-            demo_data=demo_data,
-            now=now,
-        )
-    else:
-        # 为保持原有工具行为，其他工具继续接收用户身份和资料快照
-        result = spec.handler(
-            arguments,
-            current_user_id=current_user_id,
-            demo_data=demo_data,
-        )
+        if span.is_recording():
+            summary = summarize_tool_arguments(tool_name, arguments)
+            # 低熵的编号可被枚举，导出只保留参数结构，不附带原值或指纹。
+            for field in summary["fields"].values():
+                field.pop("sha256", None)
+            span.set_attribute("langfuse.observation.input", json.dumps(summary))
 
-    # 为真正取得数据库查询结果，可等待的返回值必须先 await
-    if isawaitable(result):
-        return await result
-    return result
+        # 为给数据库工具提供可信连接，只由程序注入会话工厂
+        # result 可能是普通字典，也可能是尚待执行的协程
+        if tool_name == "find_existing_ticket":
+            result = spec.handler(
+                arguments,
+                current_user_id=current_user_id,
+                session_factory=session_factory,
+            )
+        elif tool_name == "check_eligibility" and now is not None:
+            # 为保持资格判断可重复，提供固定时间时继续传给资格工具
+            result = spec.handler(
+                arguments,
+                current_user_id=current_user_id,
+                demo_data=demo_data,
+                now=now,
+            )
+        else:
+            # 为保持原有工具行为，其他工具继续接收用户身份和资料快照
+            result = spec.handler(
+                arguments,
+                current_user_id=current_user_id,
+                demo_data=demo_data,
+            )
+
+        # 为真正取得数据库查询结果，可等待的返回值必须先 await
+        if isawaitable(result):
+            result = await result
+        if span.is_recording():
+            summary = {"ok": result["ok"]}
+            if result["ok"]:
+                tool_data = result.get("data", {})
+                for key in ("matches", "orders", "events"):
+                    items = tool_data.get(key)
+                    if isinstance(items, list):
+                        summary[f"{key}_count"] = len(items)
+                if "found" in tool_data:
+                    summary["found"] = tool_data["found"]
+            else:
+                summary["error_code"] = result["error"]["code"]
+                span.set_attribute("agent.tool.error_code", result["error"]["code"])
+            span.set_attribute("langfuse.observation.output", json.dumps(summary))
+        return result

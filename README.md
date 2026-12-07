@@ -53,6 +53,14 @@
    .\.venv\Scripts\python.exe -m scripts.check_web_page serve
    ```
 
+## 运行追踪
+
+在 PowerShell 设置 `$env:AGENT_TRACING = 'console'`，再启动网页或运行 `.\.venv\Scripts\python.exe -m scripts.run_agent`，可在终端查看每轮的 Span。默认模式为 `off`。命令行日志的 `turn_id` 对应 Span 上的 Run ID，`trace_id` 对应整条链路。
+
+接入 Langfuse 时，在同一个 PowerShell 会话里配置 `LANGFUSE_BASE_URL`、`LANGFUSE_PUBLIC_KEY`、`LANGFUSE_SECRET_KEY`，并设置 `$env:AGENT_TRACING = 'langfuse'` 后启动应用。可按 `agent.turn` 的 `run_id` 元数据定位一轮对话，按 `proposal_ref` 关联待确认方案与后续提交。 [Langfuse OTLP 配置](https://langfuse.com/integrations/native/opentelemetry)
+
+`.\.venv\Scripts\python.exe -m scripts.summarize_agent_traces` 汇总 `logs/agent` 中已追踪的命令行轮次。若有经核实的统一费率，可传入 `--pricing <文件>`。该 JSON 以模型名为键，每项包含 `input_usd_per_million` 和 `output_usd_per_million`。缺少完整用量或费率时，费用为 `null`。
+
 ## 架构
 
 ```mermaid

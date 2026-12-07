@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.agent.telemetry import setup_tracing, shutdown_tracing
 from app.agent.consultation_turn import ConsultationSearchError
 from app.agent.conversation import ConversationState
 from app.agent.conversation_store import InMemoryConversationStore
@@ -546,6 +547,7 @@ def main() -> int:
         return 1
 
     try:
+        setup_tracing()
         return asyncio.run(_run_cli(
             settings, demo_data,
             current_user_id=args.user,
@@ -566,6 +568,8 @@ def main() -> int:
         print("会话记录或启动参数不合法，无法恢复。", file=sys.stderr)
     except (KeyboardInterrupt, asyncio.CancelledError):
         return 130
+    finally:
+        shutdown_tracing()
     return 1
 
 

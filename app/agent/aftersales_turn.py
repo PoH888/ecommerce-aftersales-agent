@@ -10,6 +10,7 @@ from app.agent.clarification import apply_request_update, build_next_question
 from app.agent.conversation import AfterSalesIntent, ConversationState
 from app.agent.model_client import ModelResponseError
 from app.agent.order_selection import build_order_candidate_batch, mentioned_order_ids, resolve_order_selection
+from app.agent.telemetry import start_agent_span
 from app.agent.tools import find_orders, prepare_proposal
 from app.data.loader import DemoData
 from app.services.proposal import Proposal
@@ -328,11 +329,18 @@ async def handle_aftersales_input(
         and not mentioned_ids
         and product_name is not None
     ):
-        result = find_orders(
-            {"product_name": product_name},
-            current_user_id=conversation.user_id,
-            demo_data=demo_data,
-        )
+        with start_agent_span("tool.find_orders") as span:
+            result = find_orders(
+                {"product_name": product_name},
+                current_user_id=conversation.user_id,
+                demo_data=demo_data,
+            )
+            span.set_attribute("langfuse.observation.type", "tool")
+            span.set_attribute("agent.product_name_length", len(product_name))
+            if result["ok"]:
+                span.set_attribute("agent.order_count", len(result["data"]["orders"]))
+            else:
+                span.set_attribute("agent.tool.error_code", result["error"]["code"])
         candidate_batch = (
             build_order_candidate_batch(result["data"]["orders"]) if result["ok"] else None
         )
@@ -375,12 +383,17 @@ async def handle_aftersales_input(
 
     # 为在生成方案前检查已有结果，等待方案准备流程完成
     # proposal 保存新方案，result 保存已有工单、生成结果或失败原因
-    proposal, result = await prepare_proposal(
-        conversation,
-        demo_data=demo_data,
-        session_factory=session_factory,
-        now=now,
-    )
+    with start_agent_span("aftersales.prepare_proposal") as span:
+        proposal, result = await prepare_proposal(
+            conversation,
+            demo_data=demo_data,
+            session_factory=session_factory,
+            now=now,
+        )
+        span.set_attribute("agent.proposal_prepared", proposal is not None)
+        span.set_attribute("agent.operation_ok", result["ok"])
+        if not result["ok"]:
+            span.set_attribute("agent.tool.error_code", result["error"]["code"])
     if not result["ok"] and result["error"]["code"] == "INCOMPLETE_APPLICATION":
         # 原工单、资格、政策都已核对，只有新方案的原因仍需补充。
         return None, {"ok": True, "data": {"reply": build_next_question(conversation)}}

@@ -4,7 +4,6 @@ from pydantic import ValidationError
 
 from app.config import Settings
 
-
 # 保存允许展示的配置名和修改要求，避免直接输出异常中的原始内容
 CONFIG_HINTS = {
     "model_name": ("MODEL_NAME", "必须为非空文本。"),

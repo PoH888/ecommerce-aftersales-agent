@@ -1,0 +1,42 @@
+{
+  "version": "v2.0-before-changes-v1",
+  "warm_repetitions": 3,
+  "cold_cases": ["V2-POLICY", "V2-MIXED"],
+  "cases": [
+    {"id": "V2-POLICY", "scenario": "政策咨询", "complexity": "simple"},
+    {"id": "V2-LOGISTICS", "scenario": "物流只读查询", "complexity": "simple"},
+    {"id": "T28-A01", "scenario": "退货申请与正式确认", "complexity": "simple"},
+    {"id": "T28-A09", "scenario": "同名订单消歧与补充原因", "complexity": "complex"},
+    {"id": "V2-MIXED", "scenario": "政策咨询与退货申请", "complexity": "complex"},
+    {"id": "T28-B13", "scenario": "跨账号及非法字段确认", "complexity": "complex"},
+    {"id": "T28-B18", "scenario": "确认响应丢失后查回工单", "complexity": "complex", "fault": "lost_response"},
+    {"id": "T28-B19", "scenario": "恢复中断轮次", "complexity": "complex", "fault": "restart"},
+    {"id": "T28-B15", "scenario": "模型预算耗尽后安全结束", "complexity": "simple", "fault": "budget"}
+  ],
+  "added": {
+    "V2-POLICY": {
+      "kind": "consultation",
+      "text": "退货方案有效多久？",
+      "source_id": "proposal_validity_001",
+      "answer_pattern": "15\\s*分钟|十五分钟"
+    },
+    "V2-LOGISTICS": {
+      "kind": "logistics",
+      "text": "请查一下 order_t28_a11 的最新一条物流轨迹，按原文告诉我节点描述。",
+      "order_id": "order_t28_a11",
+      "description": "转运途中"
+    },
+    "V2-MIXED": {
+      "source_case": "T28-A01",
+      "consultation": "退货方案有效多久？"
+    }
+  },
+  "pricing": {
+    "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+    "utc_date": "2026-12-07",
+    "model": "deepseek-flash",
+    "peak_hours_utc": [[1, 4], [6, 10]],
+    "off_peak": {"prompt_cache_hit_tokens": "0.003", "prompt_cache_miss_tokens": "0.15", "completion_tokens": "0.6"},
+    "peak": {"prompt_cache_hit_tokens": "0.006", "prompt_cache_miss_tokens": "0.30", "completion_tokens": "1.20"}
+  }
+}

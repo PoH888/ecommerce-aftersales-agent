@@ -3,9 +3,11 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import uuid4
 
+from opentelemetry.trace import get_current_span
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.exc import IntegrityError
 
+from app.agent.telemetry import proposal_trace_ref, start_agent_span
 from app.data.loader import load_demo_data
 from app.db_models import (
     ConversationRecord,
@@ -512,7 +514,17 @@ async def _submit_proposal_once(
                 ),
             )
 
-    # 执行到这里表示事务已经提交成功，现在才返回已确认的结果
+    # 事务提交后再记录实际结果，区分新建和幂等查回。
+    span = get_current_span()
+    span.set_attribute("agent.confirmation_outcome", result.status)
+    if result.status == "REJECTED":
+        span.set_attribute("db.ticket_outcome", "REJECTED")
+    else:
+        span.set_attribute("db.ticket_outcome", "REUSED" if reused_ticket else "CREATED")
+    span.set_attribute(
+        "langfuse.observation.metadata.proposal_ref",
+        proposal_trace_ref(result.proposal_id),
+    )
     return result
 
 async def submit_proposal(
@@ -547,24 +559,26 @@ async def submit_proposal(
         RuntimeError: 已提交方案缺少可访问的原工单结果。
         SQLAlchemyError: 发生其他数据库错误，或第二次尝试仍失败。
     """
-    # 为保留正常提交行为，先使用一个独立事务执行原提交流程
-    try:
-        return await _submit_proposal_once(
-            session_factory,
-            current_user_id=current_user_id,
-            proposal_id=proposal_id,
-            now=now,
-        )
-    except IntegrityError as error:
-        # 执行到这里时，首次尝试的事务已经退出并完成回滚
-        # 只有同类工单唯一冲突才恢复，其他完整性错误继续上抛
-        if not _is_ticket_unique_conflict(error):
-            raise
+    with start_agent_span("proposal.confirm") as span:
+        # 为保留正常提交行为，先使用一个独立事务执行原提交流程
+        try:
+            return await _submit_proposal_once(
+                session_factory,
+                current_user_id=current_user_id,
+                proposal_id=proposal_id,
+                now=now,
+            )
+        except IntegrityError as error:
+            # 执行到这里时，首次尝试的事务已经退出并完成回滚
+            # 只有同类工单唯一冲突才恢复，其他完整性错误继续上抛
+            if not _is_ticket_unique_conflict(error):
+                raise
 
-        # 为查回竞争请求已经保存的结果，使用新会话重新执行提交流程。重新取得会话和方案锁，并查询原工单，不复用回滚前的对象
-        return await _submit_proposal_once(
-            session_factory,
-            current_user_id=current_user_id,
-            proposal_id=proposal_id,
-            now=now,
-        )
+            span.add_event("db.ticket.retry", {"error.type": type(error).__name__})
+            # 为查回竞争请求已经保存的结果，使用新会话重新执行提交流程。重新取得会话和方案锁，并查询原工单，不复用回滚前的对象
+            return await _submit_proposal_once(
+                session_factory,
+                current_user_id=current_user_id,
+                proposal_id=proposal_id,
+                now=now,
+            )

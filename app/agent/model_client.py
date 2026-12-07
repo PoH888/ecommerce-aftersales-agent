@@ -5,6 +5,7 @@ from typing import Any, Literal
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app.agent.telemetry import start_agent_span
 from app.config import Settings
 
 
@@ -456,30 +457,47 @@ async def request_model_async(
     if request_timeout <= 0:
         raise ModelTimeoutError("本轮处理时间已用尽。")
 
-    # 用截止点约束整个网络等待，再把剩余秒数交给 HTTPX
-    try:
-        async with timeout_at(request_deadline):
-            response = await client.post(
-                url,
-                headers=headers,
-                json=payload,
-                timeout=request_timeout,
-                follow_redirects=False,
-            )
-    except (TimeoutError, httpx.TimeoutException):
-        # 检查整轮是否也已到点，方便调用方给出准确的超时说明
-        if loop.time() >= deadline:
-            raise ModelTimeoutError("本轮处理时间已用尽。") from None
-        raise ModelTimeoutError("等待模型服务超时。") from None
-    except httpx.NetworkError:
-        # 连接或读写失败时，交给运行时检查能否再试
-        raise ModelRetryableError("模型服务网络暂时异常。") from None
-    except httpx.RequestError:
-        # 其他请求错误交给运行时结束本轮
-        raise ModelRequestError("发送模型请求失败。") from None
+    with start_agent_span("model.request") as span:
+        span.set_attribute("langfuse.observation.type", "generation")
+        span.set_attribute("gen_ai.operation.name", "chat")
+        span.set_attribute("gen_ai.request.model", settings.model_name)
+        # 用截止点约束整个网络等待，再把剩余秒数交给 HTTPX
+        try:
+            async with timeout_at(request_deadline):
+                response = await client.post(
+                    url,
+                    headers=headers,
+                    json=payload,
+                    timeout=request_timeout,
+                    follow_redirects=False,
+                )
+        except (TimeoutError, httpx.TimeoutException):
+            span.set_attribute("agent.timeout", True)
+            # 检查整轮是否也已到点，方便调用方给出准确的超时说明
+            if loop.time() >= deadline:
+                raise ModelTimeoutError("本轮处理时间已用尽。") from None
+            raise ModelTimeoutError("等待模型服务超时。") from None
+        except httpx.NetworkError:
+            # 连接或读写失败时，交给运行时检查能否再试
+            raise ModelRetryableError("模型服务网络暂时异常。") from None
+        except httpx.RequestError:
+            # 其他请求错误交给运行时结束本轮
+            raise ModelRequestError("发送模型请求失败。") from None
 
-    # 解析并校验响应。校验结束后再检查是否还有时间使用结果
-    result = _parse_model_http_response(response)
-    if loop.time() >= deadline:
-        raise ModelTimeoutError("本轮处理时间已用尽。")
-    return result
+        # 解析并校验响应。校验结束后再检查是否还有时间使用结果
+        span.set_attribute("http.response.status_code", response.status_code)
+        result = _parse_model_http_response(response)
+        span.set_attribute("gen_ai.response.model", result.model)
+        span.set_attribute("agent.tool_requests", len(result.tool_calls))
+        if result.usage is not None:
+            for key, amount in (
+                ("input_tokens", result.usage.input_tokens),
+                ("output_tokens", result.usage.output_tokens),
+                ("total_tokens", result.usage.total_tokens),
+            ):
+                if amount is not None:
+                    span.set_attribute(f"gen_ai.usage.{key}", amount)
+        if loop.time() >= deadline:
+            span.set_attribute("agent.timeout", True)
+            raise ModelTimeoutError("本轮处理时间已用尽。")
+        return result

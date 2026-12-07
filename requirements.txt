@@ -11,3 +11,5 @@ fastembed==0.9.1
 numpy==2.5.5
 fastapi==0.165.1
 uvicorn==0.55.0
+opentelemetry-sdk==1.46.1
+opentelemetry-exporter-otlp-proto-http==1.46.1

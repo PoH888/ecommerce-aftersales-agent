@@ -3,6 +3,7 @@ from time import perf_counter
 from typing import Any, Literal, Self
 
 import httpx
+from opentelemetry.trace import get_current_span
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -322,6 +323,7 @@ async def classify_question_for_turn(
                 raise
             budget.check_deadline()
             if attempt == 0 and budget.remaining_model_calls > 0:
+                get_current_span().add_event("model.retry", {"error.type": type(error).__name__})
                 continue
             # 无法识别动作时，只能依据可信归属明确拒绝，不能继续办理或读取详情。
             decision = _refuse_unavailable_order(

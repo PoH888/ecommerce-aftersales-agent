@@ -8,6 +8,7 @@ from time import perf_counter
 import httpx
 from collections.abc import Awaitable
 
+from opentelemetry.trace import get_current_span
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agent.model_client import (
@@ -583,6 +584,7 @@ async def run_agent_turn(
 
             # 消耗重试机会，用同一份消息进入下一次模型请求
             model_retry_used = True
+            get_current_span().add_event("model.retry", {"error.type": type(error).__name__})
             continue
 
         # 检查调用方是否提供记录对象，有记录对象时追加成功响应摘要

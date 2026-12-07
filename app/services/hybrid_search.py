@@ -8,6 +8,7 @@ import numpy as np
 from fastembed import TextEmbedding
 from numpy.typing import NDArray
 
+from app.agent.telemetry import start_agent_span
 from app.data.loader import PROJECT_ROOT
 from app.services.consultation_search import ConsultationChunk
 from app.services.policy_search import rank_policy_candidates
@@ -291,16 +292,18 @@ def rank_hybrid_candidates(
         return []
 
     depth = recall_top_k if recall_top_k is not None else len(candidates)
-    bm25_ranking = rank_policy_candidates(
-        query, candidates
-    )[:depth]
+    with start_agent_span("rag.bm25"):
+        bm25_ranking = rank_policy_candidates(
+            query, candidates
+        )[:depth]
 
-    vector_hits = rank_vector_candidates(
-        query,
-        candidates,
-        top_k=len(candidates) if candidate_min_score is not None else depth,
-        min_score=None if candidate_min_score is not None else vector_min_score,
-    )
+    with start_agent_span("rag.vector"):
+        vector_hits = rank_vector_candidates(
+            query,
+            candidates,
+            top_k=len(candidates) if candidate_min_score is not None else depth,
+            min_score=None if candidate_min_score is not None else vector_min_score,
+        )
     vector_ranking = [
         chunk for chunk, score in vector_hits[:depth]
         if vector_min_score is None or score >= vector_min_score
@@ -311,9 +314,10 @@ def rank_hybrid_candidates(
         bm25_ranking = [chunk for chunk in bm25_ranking if chunk.policy_clause_id in eligible]
         vector_ranking = [chunk for chunk in vector_ranking if chunk.policy_clause_id in eligible]
 
-    return reciprocal_rank_fusion(
-        candidates,
-        [bm25_ranking, vector_ranking],
-        rank_constant=rank_constant,
-        weights=(bm25_weight, vector_weight),
-    )
+    with start_agent_span("rag.rrf"):
+        return reciprocal_rank_fusion(
+            candidates,
+            [bm25_ranking, vector_ranking],
+            rank_constant=rank_constant,
+            weights=(bm25_weight, vector_weight),
+        )

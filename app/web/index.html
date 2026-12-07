@@ -2,100 +2,155 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173e34">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181c24" media="(prefers-color-scheme: dark)">
   <title>电商售后助手</title>
   <link rel="stylesheet" href="/assets/demo.css">
   <script src="/assets/demo.js" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-content">
-      <div>
-        <span class="demo-label">本地演示</span>
-        <h1>电商售后助手</h1>
-        <p>在这里申请退货、处理物流异常或查询工单。</p>
-      </div>
-      <form id="account-form" class="account-form">
-        <label for="account">演示账号</label>
-        <div class="controls">
-          <select id="account" required disabled>
-            <option value="">请选择账号</option>
-          </select>
-          <button id="switch-account" type="submit" disabled>进入</button>
-        </div>
-      </form>
-    </div>
-  </header>
-
-  <main>
-    <div class="status-row">
-      <p id="notice" role="status" aria-live="polite">正在读取演示账号…</p>
-      <button id="refresh" type="button" class="secondary">刷新状态</button>
-    </div>
-    <section id="welcome" class="panel welcome">
-      <h2>选择演示账号</h2>
-      <p>进入后可发起申请，也可以查看该账号的工单。</p>
-    </section>
-
-    <div id="workspace" class="workspace" hidden>
-      <section class="panel chat" aria-labelledby="chat-heading">
-        <header class="section-heading">
-          <div>
-            <h2 id="chat-heading">售后对话</h2>
-            <p id="conversation-status" class="muted"></p>
-          </div>
-          <button id="new-conversation" type="button" class="secondary">新会话</button>
+  <div class="app">
+    <aside id="desktop-sidebar" class="sidebar" aria-label="售后导航">
+      <div id="sidebar-content" class="sidebar-content">
+        <header class="sidebar-header">
+          <h2>售后工作台</h2>
+          <button id="sidebar-close" type="button" class="icon-button quiet" aria-label="关闭侧栏" autofocus>
+            <span class="symbol" aria-hidden="true">×</span>
+          </button>
         </header>
-        <ol id="messages" class="messages" aria-label="会话消息" tabindex="0"></ol>
-        <section id="candidates" class="inline-panel" aria-labelledby="candidate-heading" hidden>
-          <h3 id="candidate-heading">请选择一笔订单</h3>
-          <div id="candidate-list" class="action-list"></div>
+        <button id="new-conversation" type="button" class="new-conversation" disabled>
+          <span class="symbol" aria-hidden="true">+</span>
+          新对话
+        </button>
+        <section id="current-conversation" class="sidebar-section" aria-labelledby="current-heading" hidden>
+          <h3 id="current-heading">当前会话</h3>
+          <p class="conversation-row" aria-current="true">
+            <span class="icon chat-icon" aria-hidden="true"></span>
+            <span id="conversation-label"></span>
+          </p>
         </section>
-        <section id="confirmation" class="inline-panel proposal" aria-labelledby="confirmation-heading" hidden>
-          <h3 id="confirmation-heading">待确认方案</h3>
-          <dl id="proposal-fields" class="fields"></dl>
-          <div class="controls">
-            <button id="confirm" type="button">确认提交</button>
-            <button id="cancel" type="button" class="secondary">取消方案</button>
+        <section class="sidebar-section sidebar-tickets" aria-labelledby="tickets-heading">
+          <h3 id="tickets-heading">我的工单</h3>
+          <div id="tickets" class="action-list">
+            <p class="muted">选择账号后可查看工单。</p>
           </div>
         </section>
-        <section id="submission" class="inline-panel" aria-labelledby="submission-heading" hidden>
-          <h3 id="submission-heading">提交结果</h3>
-          <p id="submission-text"></p>
-          <div class="controls">
-            <button id="check-submission" type="button" class="secondary" hidden>核查提交结果</button>
-            <button id="submitted-ticket" type="button" hidden>查看工单详情</button>
-          </div>
-        </section>
-        <form id="message-form" class="composer">
-          <label for="message">你的消息</label>
-          <textarea id="message" rows="2" maxlength="4000" required placeholder="例如：我想退蓝牙耳机"></textarea>
-          <div class="controls">
-            <button id="send" type="submit">发送</button>
-            <button id="retry-message" type="button" class="secondary" hidden>用原消息重试</button>
-          </div>
-        </form>
-      </section>
-
-      <aside class="side-panels">
-        <section class="panel sidebar-panel" aria-labelledby="sources-heading">
-          <h2 id="sources-heading">政策依据</h2>
-          <div id="sources" class="action-list"></div>
-        </section>
-        <section class="panel sidebar-panel" aria-labelledby="tickets-heading">
-          <h2 id="tickets-heading">我的工单</h2>
-          <div id="tickets" class="action-list"></div>
-        </section>
-        <section class="panel sidebar-panel" aria-labelledby="summary-heading">
-          <h2 id="summary-heading">执行摘要</h2>
+        <section id="execution" class="sidebar-section sidebar-summary" aria-labelledby="summary-heading" hidden>
+          <h3 id="summary-heading">执行摘要</h3>
           <p id="summary" class="muted"></p>
         </section>
-      </aside>
-    </div>
-  </main>
+      </div>
+    </aside>
 
-  <dialog id="details" aria-labelledby="detail-heading">
+    <main class="main">
+      <header class="toolbar">
+        <div class="toolbar-title">
+          <button id="sidebar-toggle" type="button" class="icon-button quiet" aria-label="侧栏"
+                  title="显示或收起侧栏" aria-controls="desktop-sidebar" aria-expanded="true">
+            <span class="icon sidebar-icon" aria-hidden="true"></span>
+          </button>
+          <h1>电商售后助手</h1>
+        </div>
+        <button id="refresh" type="button" class="icon-button quiet" aria-label="刷新状态" title="刷新状态">
+          <span class="symbol" aria-hidden="true">↻</span>
+        </button>
+        <div id="toolbar-account"></div>
+      </header>
+      <p id="notice" class="notice" role="status">正在读取演示账号…</p>
+
+      <section id="welcome" class="welcome" aria-labelledby="welcome-heading">
+        <div class="welcome-content">
+          <span class="app-mark" aria-hidden="true"><span class="icon parcel-icon"></span></span>
+          <h2 id="welcome-heading" class="display-heading">开始办理售后</h2>
+          <p class="intro">进入演示账号，申请退货、处理物流异常或查看工单。</p>
+          <div id="welcome-account">
+            <form id="account-form" class="account-form">
+              <label for="account">演示账号</label>
+              <div class="controls account-controls">
+                <select id="account" required disabled>
+                  <option value="">请选择账号</option>
+                </select>
+                <button id="switch-account" type="submit" disabled>进入</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="workspace" class="workspace" aria-label="售后对话" hidden>
+        <div id="chat-scroll" class="chat-scroll" role="region" aria-label="对话内容" tabindex="0">
+          <div class="thread">
+            <section id="chat-start" class="chat-start" aria-labelledby="start-heading">
+              <span class="app-mark" aria-hidden="true"><span class="icon parcel-icon"></span></span>
+              <h2 id="start-heading" class="display-heading">需要什么售后帮助？</h2>
+              <p class="intro">描述遇到的问题，也可以从下面的示例开始。</p>
+              <div class="prompts">
+                <button type="button" class="secondary prompt" data-prompt="我想退蓝牙耳机。">
+                  <strong>申请退货</strong>
+                  <span class="prompt-arrow" aria-hidden="true">→</span>
+                  <span class="muted">我想退蓝牙耳机</span>
+                </button>
+                <button type="button" class="secondary prompt" data-prompt="我的物流四天没更新了。">
+                  <strong>处理物流异常</strong>
+                  <span class="prompt-arrow" aria-hidden="true">→</span>
+                  <span class="muted">物流四天没更新</span>
+                </button>
+                <button type="button" class="secondary prompt" data-prompt="帮我查询已提交的工单。">
+                  <strong>查询工单</strong>
+                  <span class="prompt-arrow" aria-hidden="true">→</span>
+                  <span class="muted">查询已提交的工单</span>
+                </button>
+              </div>
+            </section>
+
+            <ol id="messages" class="messages" aria-label="会话消息" hidden></ol>
+            <section id="candidates" class="inline-panel" aria-labelledby="candidate-heading" hidden>
+              <h3 id="candidate-heading">请选择一笔订单</h3>
+              <div id="candidate-list" class="action-list"></div>
+            </section>
+            <section id="confirmation" class="inline-panel proposal" aria-labelledby="confirmation-heading" hidden>
+              <h3 id="confirmation-heading">待确认方案</h3>
+              <dl id="proposal-fields" class="fields"></dl>
+              <div class="controls">
+                <button id="confirm" type="button">确认提交</button>
+                <button id="cancel" type="button" class="secondary">取消方案</button>
+              </div>
+            </section>
+            <section id="submission" class="inline-panel" aria-labelledby="submission-heading" hidden>
+              <h3 id="submission-heading">提交结果</h3>
+              <p id="submission-text"></p>
+              <div class="controls">
+                <button id="check-submission" type="button" class="secondary" hidden>核查提交结果</button>
+                <button id="submitted-ticket" type="button" hidden>查看工单详情</button>
+              </div>
+            </section>
+            <section id="policy-references" class="policy-references" aria-labelledby="sources-heading" hidden>
+              <h3 id="sources-heading">政策依据</h3>
+              <div id="sources" class="action-list"></div>
+            </section>
+          </div>
+        </div>
+
+        <div class="composer-dock">
+          <div class="composer-content">
+            <p id="conversation-status" class="muted conversation-status"></p>
+            <form id="message-form" class="composer">
+              <label for="message" class="visually-hidden">你的消息</label>
+              <textarea id="message" rows="2" maxlength="4000" required placeholder="描述你的售后问题…"></textarea>
+              <button id="send" type="submit" class="icon-button send-button" aria-label="发送" title="发送">
+                <span class="symbol" aria-hidden="true">↑</span>
+              </button>
+              <button id="retry-message" type="button" class="secondary" hidden>用原消息重试</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="mobile-sidebar" class="sidebar sidebar-sheet" aria-label="售后导航"></dialog>
+  <dialog id="details" class="detail-sheet" aria-labelledby="detail-heading">
     <header class="section-heading">
       <h2 id="detail-heading"></h2>
       <form method="dialog"><button type="submit" class="secondary">关闭</button></form>

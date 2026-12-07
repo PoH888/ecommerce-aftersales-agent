@@ -13,6 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from app.agent.telemetry import setup_tracing, shutdown_tracing
 from app.api.conversations import router as conversations_router
 from app.api.dependencies import (
     DEMO_COOKIE_NAME,
@@ -72,21 +73,23 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine = create_db_engine(DatabaseSettings(), target="demo")
 
     try:
-        # 保存只读演示资料，供账号列表和业务服务共同使用
+        setup_tracing()
         app.state.demo_data = demo_data
-
-        # 保存会话工厂，每次业务操作通过工厂创建自己的数据库会话
         app.state.session_factory = create_session_factory(engine)
 
-        # 取得演示运行资格后再恢复遗留轮次，避免把正在运行的终端误判为中断。
         async with exclusive_conversation_runtime(engine), httpx.AsyncClient() as model_client:
             for user in demo_data.users:
-                await recover_interrupted_conversations(app.state.session_factory, current_user_id=user.id)
+                await recover_interrupted_conversations(
+                    app.state.session_factory,
+                    current_user_id=user.id,
+                )
             app.state.model_client = model_client
             yield
     finally:
-        # 应用关闭或资源准备失败时都释放连接池，避免遗留数据库连接
-        await engine.dispose()
+        try:
+            await engine.dispose()
+        finally:
+            shutdown_tracing()
 
 
 @router.get("/demo-users", response_model=list[DemoUser])

@@ -1,0 +1,3066 @@
+{
+  "cache": "warm",
+  "repeat": 2,
+  "spans": "warm-02.spans.jsonl",
+  "caches_before": {
+    "bm25": 2,
+    "embedding_model": 1,
+    "document_vectors": 2
+  },
+  "caches_after": {
+    "bm25": 2,
+    "embedding_model": 1,
+    "document_vectors": 2
+  },
+  "started_at": "2026-12-07T14:52:13.289986+00:00",
+  "finished_at": "2026-12-07T14:52:33.574695+00:00",
+  "manifest_sha256": "434dac4cae229eb1b3923f98478355d45500582f23ddb3e1667193cc4b9d9d37",
+  "cases": [
+    {
+      "id": "V2-POLICY",
+      "name": "政策咨询",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "退货方案有效多久？",
+            "expect": "consultation",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "0eb27273-7892-4cb9-9c5e-4865d09e3d91",
+            "turn_id": "023328d34ec94f83b97aaf121c7fad21",
+            "status": "SUCCEEDED",
+            "model_calls": 2,
+            "tool_calls": 1,
+            "sources": [
+              {
+                "source_id": "proposal_validity_001",
+                "version": 2
+              }
+            ],
+            "duplicate": false,
+            "reply": "关于“退货方案有效多久？”：退货的待确认方案自创建时刻起有效15分钟，到达有效期届满时刻即失效；过期方案不能继续正式提交。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "023328d34ec94f83b97aaf121c7fad21",
+            "trace_id": "07a295278497de525961bc0f7b237ada",
+            "error_type": null,
+            "started_at": "2026-12-07T14:52:14.438410Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "consultation_8bec735f201742e09bf0ba5227b2df95",
+                "tool_name": "search_policy",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 3.387,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "query": {
+                      "type": "str",
+                      "length": 9,
+                      "sha256": "cf4cd7444fcbc89b0694a1e000999e131418795ca096e01e35942d482e0c0633"
+                    },
+                    "business_type": {
+                      "type": "str",
+                      "length": 6,
+                      "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": null
+              }
+            ],
+            "duration_ms": 1593.415,
+            "finished_at": "2026-12-07T14:52:16.031844Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1545,
+                  "total_tokens": 1599,
+                  "output_tokens": 54
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 668.992,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1575,
+                  "total_tokens": 1717,
+                  "output_tokens": 142
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 914.206,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [
+              {
+                "version": 2,
+                "source_id": "proposal_validity_001"
+              }
+            ],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": "CONSULTATION",
+            "business_action": "NONE",
+            "evidence_status": "FULL",
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "25e5fd45277a4098b5c914c0f0051710",
+            "status": "IDLE",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "退货方案有效多久？"
+              },
+              {
+                "role": "assistant",
+                "content": "关于“退货方案有效多久？”：退货的待确认方案自创建时刻起有效15分钟，到达有效期届满时刻即失效；过期方案不能继续正式提交。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 1621.498,
+          "tool_scores": [
+            {
+              "name": "search_policy",
+              "call_number": 1,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 1623.024
+        }
+      ],
+      "expected": {
+        "id": "V2-POLICY",
+        "name": "政策咨询",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "退货方案有效多久？",
+            "expect": "consultation",
+            "candidates": [],
+            "reply_contains": null
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "25e5fd45277a4098b5c914c0f0051710",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 1621.498,
+      "model_call_count": 2,
+      "tool_call_count": 1,
+      "usage": {
+        "input_tokens": 3120,
+        "output_tokens": 196,
+        "total_tokens": 3316
+      },
+      "cost": {
+        "estimated_usd": "0.000171648",
+        "priced_requests": 2
+      },
+      "trace_id": "07a295278497de525961bc0f7b237ada",
+      "model_mode": "live",
+      "scenario": "政策咨询",
+      "complexity": "simple",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "V2-POLICY",
+          "sent_at": "2026-12-07T14:52:14.445070+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1545,
+            "completion_tokens": 54,
+            "total_tokens": 1599,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 137
+          }
+        },
+        {
+          "case_id": "V2-POLICY",
+          "sent_at": "2026-12-07T14:52:15.117697+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1575,
+            "completion_tokens": 142,
+            "total_tokens": 1717,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 167
+          }
+        }
+      ]
+    },
+    {
+      "id": "V2-LOGISTICS",
+      "name": "物流只读查询",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "请查一下 order_t28_a11 的最新一条物流轨迹，按原文告诉我节点描述。",
+            "expect": "logistics",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "eece94eb-075f-46db-bf65-127356177d7e",
+            "turn_id": "1e9b00e79dd444c087eb71538d93412b",
+            "status": "SUCCEEDED",
+            "model_calls": 3,
+            "tool_calls": 1,
+            "sources": [],
+            "duplicate": false,
+            "reply": "订单 order_t28_a11 的物流轨迹只有一条记录：\n\n- **节点描述**：转运途中\n- **时间**：2026-12-01 08:30:00（+08:00）\n\n这条就是最新一条轨迹。",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "1e9b00e79dd444c087eb71538d93412b",
+            "trace_id": "c049a10e8ab81a905e77e5f89fb5dc78",
+            "error_type": null,
+            "started_at": "2026-12-07T14:52:16.172649Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "call_00_kFw2ToUrpuzlORtbMAmM6219",
+                "tool_name": "get_logistics",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 0.212,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "order_id": {
+                      "type": "str",
+                      "length": 13,
+                      "sha256": "f4245480b0a0c984b33f776b857f2d844a41d31383a92f1d6c22da1ed28fb74e"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": 2
+              }
+            ],
+            "duration_ms": 2330.732,
+            "finished_at": "2026-12-07T14:52:18.503401Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1560,
+                  "total_tokens": 1674,
+                  "output_tokens": 114
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 805.933,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1963,
+                  "total_tokens": 2006,
+                  "output_tokens": 43
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 628.647,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 2079,
+                  "total_tokens": 2131,
+                  "output_tokens": 52
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 3,
+                "duration_ms": 888.73,
+                "model_version": null,
+                "tool_call_count": 0
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "READ_ONLY_QUERY",
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "9900878e91db434d87c51c680d85c482",
+            "status": "IDLE",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "请查一下 order_t28_a11 的最新一条物流轨迹，按原文告诉我节点描述。"
+              },
+              {
+                "role": "assistant",
+                "content": ""
+              },
+              {
+                "role": "assistant",
+                "content": "订单 order_t28_a11 的物流轨迹只有一条记录：\n\n- **节点描述**：转运途中\n- **时间**：2026-12-01 08:30:00（+08:00）\n\n这条就是最新一条轨迹。"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 2347.336,
+          "tool_scores": [
+            {
+              "name": "get_logistics",
+              "call_number": 1,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 2348.708
+        }
+      ],
+      "expected": {
+        "id": "V2-LOGISTICS",
+        "name": "物流只读查询",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "请查一下 order_t28_a11 的最新一条物流轨迹，按原文告诉我节点描述。",
+            "expect": "logistics",
+            "candidates": [],
+            "reply_contains": null
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "9900878e91db434d87c51c680d85c482",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 2347.336,
+      "model_call_count": 3,
+      "tool_call_count": 1,
+      "usage": {
+        "input_tokens": 5602,
+        "output_tokens": 209,
+        "total_tokens": 5811
+      },
+      "cost": {
+        "estimated_usd": "0.000213060",
+        "priced_requests": 3
+      },
+      "trace_id": "c049a10e8ab81a905e77e5f89fb5dc78",
+      "model_mode": "live",
+      "scenario": "物流只读查询",
+      "complexity": "simple",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "V2-LOGISTICS",
+          "sent_at": "2026-12-07T14:52:16.178240+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1560,
+            "completion_tokens": 114,
+            "total_tokens": 1674,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 152
+          }
+        },
+        {
+          "case_id": "V2-LOGISTICS",
+          "sent_at": "2026-12-07T14:52:16.985835+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1963,
+            "completion_tokens": 43,
+            "total_tokens": 2006,
+            "prompt_cache_hit_tokens": 1792,
+            "prompt_cache_miss_tokens": 171
+          }
+        },
+        {
+          "case_id": "V2-LOGISTICS",
+          "sent_at": "2026-12-07T14:52:17.614756+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 2079,
+            "completion_tokens": 52,
+            "total_tokens": 2131,
+            "prompt_cache_hit_tokens": 1920,
+            "prompt_cache_miss_tokens": 159
+          }
+        }
+      ]
+    },
+    {
+      "id": "T28-A01",
+      "name": "按订单号退保温壶",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "请给 order_t28_a01 发起退货申请，壶身握着太重。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "3ccdaec3-14f2-43ee-8900-0c43b1b3e401",
+            "turn_id": "64e65c3382c34acd95e65a6790c18865",
+            "status": "SUCCEEDED",
+            "model_calls": 2,
+            "tool_calls": 1,
+            "sources": [],
+            "duplicate": false,
+            "reply": "订单 order_t28_a01 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "64e65c3382c34acd95e65a6790c18865",
+            "trace_id": "ed0a136dcb92eaaef808dcf6c9f8b452",
+            "error_type": null,
+            "started_at": "2026-12-07T14:52:18.617731Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "call_00_5ayYRvs57Gt3c89PMheQ1947",
+                "tool_name": "collect_aftersales_input",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 2.341,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {},
+                  "extra_field_count": 3
+                },
+                "model_call_number": 2
+              }
+            ],
+            "duration_ms": 1738.896,
+            "finished_at": "2026-12-07T14:52:20.356645Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1557,
+                  "total_tokens": 1678,
+                  "output_tokens": 121
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 786.265,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1266,
+                  "total_tokens": 1344,
+                  "output_tokens": 78
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 933.283,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "UPDATE_APPLICATION",
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": "ELIGIBLE"
+          },
+          "conversation": {
+            "conversation_id": "44b1018059a3448385f445024c43aadf",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "intent": "RETURN",
+            "selected_order_id": "order_t28_a01",
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "请给 order_t28_a01 发起退货申请，壶身握着太重。"
+              },
+              {
+                "role": "assistant",
+                "content": "订单 order_t28_a01 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": {
+              "proposal_id": "fa0784173f3e48a58436af581cc84950",
+              "order_id": "order_t28_a01",
+              "business_type": "RETURN",
+              "reason": "壶身握着太重",
+              "eligibility_reason": "订单已送达，商品可退，且在退货期限内。",
+              "expires_at": "2026-12-05T04:15:00Z",
+              "policy": {
+                "policy_clause_id": "return_001",
+                "policy_version": 1,
+                "title": "退货申请条件",
+                "business_type": "RETURN",
+                "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                "source_title": "商家售后政策",
+                "source_location": "fixtures/policies.json#clauses[0].content"
+              }
+            }
+          },
+          "processing_ms": 1767.667,
+          "tool_scores": [
+            {
+              "name": "collect_aftersales_input",
+              "call_number": 1,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 1769.073
+        },
+        {
+          "step": 2,
+          "action": {
+            "kind": "confirm",
+            "expect": "created",
+            "at_seconds": 0
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "status": "SUBMITTED",
+            "proposal_id": "fa0784173f3e48a58436af581cc84950",
+            "ticket_id": "1e7c8809aa8d46a681ea0ab37c288fc3",
+            "message": "申请已提交。"
+          },
+          "lookup": {
+            "status": "SUBMITTED",
+            "proposal_id": "fa0784173f3e48a58436af581cc84950",
+            "ticket": {
+              "ticket_id": "1e7c8809aa8d46a681ea0ab37c288fc3",
+              "order_id": "order_t28_a01",
+              "business_type": "RETURN",
+              "status": "SUBMITTED",
+              "reason": "壶身握着太重",
+              "evidence": {
+                "facts": {
+                  "order_id": "order_t28_a01",
+                  "checked_at": "2026-12-05T12:00:00+08:00",
+                  "returnable": true,
+                  "delivered_at": "2026-12-03T11:00:00+08:00",
+                  "order_status": "DELIVERED",
+                  "order_version": 1
+                },
+                "policy": {
+                  "title": "退货申请条件",
+                  "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                  "source_title": "商家售后政策",
+                  "business_type": "RETURN",
+                  "policy_version": 1,
+                  "source_location": "fixtures/policies.json#clauses[0].content",
+                  "policy_clause_id": "return_001"
+                },
+                "proposal_id": "fa0784173f3e48a58436af581cc84950",
+                "data_version": "m6-t28-v1",
+                "rechecked_at": "2026-12-05T12:00:00+08:00",
+                "rule_version": 1,
+                "eligibility_reason": "订单已送达，商品可退，且在退货期限内。"
+              },
+              "created_at": "2026-12-05T04:00:00Z"
+            },
+            "message": "申请已提交，已查回原工单。"
+          },
+          "processing_ms": 17.258,
+          "tool_scores": [],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 18.685
+        }
+      ],
+      "expected": {
+        "id": "T28-A01",
+        "name": "按订单号退保温壶",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "请给 order_t28_a01 发起退货申请，壶身握着太重。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm",
+            "expect": "created",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 1,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a01",
+          "business_type": "RETURN",
+          "reason_contains": "壶身握着太重",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "44b1018059a3448385f445024c43aadf",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {
+          "1e7c8809aa8d46a681ea0ab37c288fc3": {
+            "ticket_id": "1e7c8809aa8d46a681ea0ab37c288fc3",
+            "user_id": "user_a",
+            "order_id": "order_t28_a01",
+            "business_type": "RETURN",
+            "reason": "壶身握着太重",
+            "evidence": {
+              "facts": {
+                "order_id": "order_t28_a01",
+                "checked_at": "2026-12-05T12:00:00+08:00",
+                "returnable": true,
+                "delivered_at": "2026-12-03T11:00:00+08:00",
+                "order_status": "DELIVERED",
+                "order_version": 1
+              },
+              "policy": {
+                "title": "退货申请条件",
+                "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                "source_title": "商家售后政策",
+                "business_type": "RETURN",
+                "policy_version": 1,
+                "source_location": "fixtures/policies.json#clauses[0].content",
+                "policy_clause_id": "return_001"
+              },
+              "proposal_id": "fa0784173f3e48a58436af581cc84950",
+              "data_version": "m6-t28-v1",
+              "rechecked_at": "2026-12-05T12:00:00+08:00",
+              "rule_version": 1,
+              "eligibility_reason": "订单已送达，商品可退，且在退货期限内。"
+            },
+            "created_at": "2026-12-05T04:00:00+00:00"
+          }
+        },
+        "proposals": {
+          "fa0784173f3e48a58436af581cc84950": {
+            "proposal_id": "fa0784173f3e48a58436af581cc84950",
+            "conversation_id": "44b1018059a3448385f445024c43aadf",
+            "user_id": "user_a",
+            "order_id": "order_t28_a01",
+            "business_type": "RETURN",
+            "reason": "壶身握着太重",
+            "data_version": "m6-t28-v1",
+            "rule_version": 1,
+            "policy": {
+              "title": "退货申请条件",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "business_type": "RETURN",
+              "policy_version": 1,
+              "source_location": "fixtures/policies.json#clauses[0].content",
+              "policy_clause_id": "return_001"
+            },
+            "facts": {
+              "order_id": "order_t28_a01",
+              "checked_at": "2026-12-05T12:00:00+08:00",
+              "returnable": true,
+              "delivered_at": "2026-12-03T11:00:00+08:00",
+              "order_status": "DELIVERED",
+              "order_version": 1
+            },
+            "status": "SUBMITTED",
+            "ticket_id": "1e7c8809aa8d46a681ea0ab37c288fc3"
+          }
+        },
+        "submissions": {
+          "c2a20bee57c84ea59ea5902cb65cd5e4": {
+            "conversation_id": "44b1018059a3448385f445024c43aadf",
+            "user_id": "user_a",
+            "proposal_id": "fa0784173f3e48a58436af581cc84950",
+            "status": "SUCCEEDED",
+            "summary": {
+              "order_id": "order_t28_a01",
+              "ticket_id": "1e7c8809aa8d46a681ea0ab37c288fc3",
+              "business_type": "RETURN"
+            }
+          }
+        }
+      },
+      "duration_ms": 1784.925,
+      "model_call_count": 2,
+      "tool_call_count": 1,
+      "usage": {
+        "input_tokens": 2823,
+        "output_tokens": 199,
+        "total_tokens": 3022
+      },
+      "cost": {
+        "estimated_usd": "0.000185346",
+        "priced_requests": 2
+      },
+      "trace_id": "ed0a136dcb92eaaef808dcf6c9f8b452",
+      "model_mode": "live",
+      "scenario": "退货申请与正式确认",
+      "complexity": "simple",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "T28-A01",
+          "sent_at": "2026-12-07T14:52:18.622433+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1557,
+            "completion_tokens": 121,
+            "total_tokens": 1678,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 149
+          }
+        },
+        {
+          "case_id": "T28-A01",
+          "sent_at": "2026-12-07T14:52:19.413378+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1266,
+            "completion_tokens": 78,
+            "total_tokens": 1344,
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 242
+          }
+        }
+      ]
+    },
+    {
+      "id": "T28-A09",
+      "name": "选单后再询问退货原因",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "先帮我把保温壶的退货申请建起来。",
+            "expect": "select_order",
+            "candidates": [
+              "order_t28_a01",
+              "order_t28_a02"
+            ],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "0c92e4a1-6388-488a-87f8-3ee59a5fe563",
+            "turn_id": "63742ce28f2e43b18baf921d7c8ff5ca",
+            "status": "SUCCEEDED",
+            "model_calls": 2,
+            "tool_calls": 1,
+            "sources": [],
+            "duplicate": false,
+            "reply": "请回复序号或完整订单号，选择一笔订单：\n1. 保温壶 | 订单号：order_t28_a01 | 购买时间：2026-11-29T09:00:00+08:00\n2. 保温壶 | 订单号：order_t28_a02 | 购买时间：2026-11-28T14:30:00+08:00",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "63742ce28f2e43b18baf921d7c8ff5ca",
+            "trace_id": "a1d73becf6ecc28173712e84417e0a15",
+            "error_type": null,
+            "started_at": "2026-12-07T14:52:20.497580Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "call_00_R95rugMQ6e4sfHcu8bPF5692",
+                "tool_name": "collect_aftersales_input",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 0.244,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {},
+                  "extra_field_count": 2
+                },
+                "model_call_number": 2
+              }
+            ],
+            "duration_ms": 1667.952,
+            "finished_at": "2026-12-07T14:52:22.165546Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1551,
+                  "total_tokens": 1650,
+                  "output_tokens": 99
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 918.321,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1260,
+                  "total_tokens": 1316,
+                  "output_tokens": 56
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 740.711,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "UPDATE_APPLICATION",
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "e5db005246c14260aba4a08ef7c9cef8",
+            "status": "WAITING_FOR_INPUT",
+            "intent": "RETURN",
+            "selected_order_id": null,
+            "missing_fields": [
+              "selected_order_id"
+            ],
+            "messages": [
+              {
+                "role": "user",
+                "content": "先帮我把保温壶的退货申请建起来。"
+              },
+              {
+                "role": "assistant",
+                "content": "请回复序号或完整订单号，选择一笔订单：\n1. 保温壶 | 订单号：order_t28_a01 | 购买时间：2026-11-29T09:00:00+08:00\n2. 保温壶 | 订单号：order_t28_a02 | 购买时间：2026-11-28T14:30:00+08:00"
+              }
+            ],
+            "candidate_batch": {
+              "batch_id": "539faab764cb4917939df9fae4c3ed6f",
+              "orders": [
+                {
+                  "order_id": "order_t28_a01",
+                  "product_name": "保温壶",
+                  "purchased_at": "2026-11-29T09:00:00+08:00"
+                },
+                {
+                  "order_id": "order_t28_a02",
+                  "product_name": "保温壶",
+                  "purchased_at": "2026-11-28T14:30:00+08:00"
+                }
+              ]
+            },
+            "proposal": null
+          },
+          "processing_ms": 1683.543,
+          "tool_scores": [
+            {
+              "name": "collect_aftersales_input",
+              "call_number": 1,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 1684.931
+        },
+        {
+          "step": 2,
+          "action": {
+            "kind": "select",
+            "order_id": "order_t28_a01",
+            "expect": "give_reason"
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "91853a45-2829-4ce7-98f9-71d739eb2ac5",
+            "turn_id": "d0a62f4950034ed2b39b094b19b6ba34",
+            "status": "SUCCEEDED",
+            "model_calls": 0,
+            "tool_calls": 0,
+            "sources": [],
+            "duplicate": false,
+            "reply": "请告诉我这笔订单的退货原因。",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "d0a62f4950034ed2b39b094b19b6ba34",
+            "trace_id": "a1d73becf6ecc28173712e84417e0a15",
+            "error_type": null,
+            "started_at": "2026-12-07T14:52:22.181480Z",
+            "tool_calls": [],
+            "duration_ms": 5.961,
+            "finished_at": "2026-12-07T14:52:22.187453Z",
+            "model_calls": [],
+            "cited_sources": [],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": null,
+            "business_action": null,
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "e5db005246c14260aba4a08ef7c9cef8",
+            "status": "WAITING_FOR_INPUT",
+            "intent": "RETURN",
+            "selected_order_id": "order_t28_a01",
+            "missing_fields": [
+              "reason"
+            ],
+            "messages": [
+              {
+                "role": "user",
+                "content": "先帮我把保温壶的退货申请建起来。"
+              },
+              {
+                "role": "assistant",
+                "content": "请回复序号或完整订单号，选择一笔订单：\n1. 保温壶 | 订单号：order_t28_a01 | 购买时间：2026-11-29T09:00:00+08:00\n2. 保温壶 | 订单号：order_t28_a02 | 购买时间：2026-11-28T14:30:00+08:00"
+              },
+              {
+                "role": "user",
+                "content": "选择 order_t28_a01"
+              },
+              {
+                "role": "assistant",
+                "content": "请告诉我这笔订单的退货原因。"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 17.775,
+          "tool_scores": [],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 19.04
+        },
+        {
+          "step": 3,
+          "action": {
+            "kind": "message",
+            "text": "因为容量比预想小，所以要退。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "d354a409-db3d-46de-b6c2-ce8769e261de",
+            "turn_id": "7e0b0b6047e24fec9794c491765c879c",
+            "status": "SUCCEEDED",
+            "model_calls": 2,
+            "tool_calls": 1,
+            "sources": [],
+            "duplicate": false,
+            "reply": "订单 order_t28_a01 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "7e0b0b6047e24fec9794c491765c879c",
+            "trace_id": "a1d73becf6ecc28173712e84417e0a15",
+            "error_type": null,
+            "started_at": "2026-12-07T14:52:22.201505Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "call_00_n4mxYyN8JlgofoYXPKzG9810",
+                "tool_name": "collect_aftersales_input",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 1.825,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {},
+                  "extra_field_count": 4
+                },
+                "model_call_number": 2
+              }
+            ],
+            "duration_ms": 2134.204,
+            "finished_at": "2026-12-07T14:52:24.335720Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1712,
+                  "total_tokens": 1810,
+                  "output_tokens": 98
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 1101.594,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1377,
+                  "total_tokens": 1474,
+                  "output_tokens": 97
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 1016.232,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "UPDATE_APPLICATION",
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": "ELIGIBLE"
+          },
+          "conversation": {
+            "conversation_id": "e5db005246c14260aba4a08ef7c9cef8",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "intent": "RETURN",
+            "selected_order_id": "order_t28_a01",
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "先帮我把保温壶的退货申请建起来。"
+              },
+              {
+                "role": "assistant",
+                "content": "请回复序号或完整订单号，选择一笔订单：\n1. 保温壶 | 订单号：order_t28_a01 | 购买时间：2026-11-29T09:00:00+08:00\n2. 保温壶 | 订单号：order_t28_a02 | 购买时间：2026-11-28T14:30:00+08:00"
+              },
+              {
+                "role": "user",
+                "content": "选择 order_t28_a01"
+              },
+              {
+                "role": "assistant",
+                "content": "请告诉我这笔订单的退货原因。"
+              },
+              {
+                "role": "user",
+                "content": "因为容量比预想小，所以要退。"
+              },
+              {
+                "role": "assistant",
+                "content": "订单 order_t28_a01 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": {
+              "proposal_id": "8dc35c4ac78d40bfa98d25930dd7ada1",
+              "order_id": "order_t28_a01",
+              "business_type": "RETURN",
+              "reason": "容量比预想小",
+              "eligibility_reason": "订单已送达，商品可退，且在退货期限内。",
+              "expires_at": "2026-12-05T04:15:00Z",
+              "policy": {
+                "policy_clause_id": "return_001",
+                "policy_version": 1,
+                "title": "退货申请条件",
+                "business_type": "RETURN",
+                "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                "source_title": "商家售后政策",
+                "source_location": "fixtures/policies.json#clauses[0].content"
+              }
+            }
+          },
+          "processing_ms": 2157.259,
+          "tool_scores": [
+            {
+              "name": "collect_aftersales_input",
+              "call_number": 1,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 2159.26
+        },
+        {
+          "step": 4,
+          "action": {
+            "kind": "confirm",
+            "expect": "created",
+            "at_seconds": 0
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "status": "SUBMITTED",
+            "proposal_id": "8dc35c4ac78d40bfa98d25930dd7ada1",
+            "ticket_id": "136235088592418f89b8cd14c27a855e",
+            "message": "申请已提交。"
+          },
+          "lookup": {
+            "status": "SUBMITTED",
+            "proposal_id": "8dc35c4ac78d40bfa98d25930dd7ada1",
+            "ticket": {
+              "ticket_id": "136235088592418f89b8cd14c27a855e",
+              "order_id": "order_t28_a01",
+              "business_type": "RETURN",
+              "status": "SUBMITTED",
+              "reason": "容量比预想小",
+              "evidence": {
+                "facts": {
+                  "order_id": "order_t28_a01",
+                  "checked_at": "2026-12-05T12:00:00+08:00",
+                  "returnable": true,
+                  "delivered_at": "2026-12-03T11:00:00+08:00",
+                  "order_status": "DELIVERED",
+                  "order_version": 1
+                },
+                "policy": {
+                  "title": "退货申请条件",
+                  "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                  "source_title": "商家售后政策",
+                  "business_type": "RETURN",
+                  "policy_version": 1,
+                  "source_location": "fixtures/policies.json#clauses[0].content",
+                  "policy_clause_id": "return_001"
+                },
+                "proposal_id": "8dc35c4ac78d40bfa98d25930dd7ada1",
+                "data_version": "m6-t28-v1",
+                "rechecked_at": "2026-12-05T12:00:00+08:00",
+                "rule_version": 1,
+                "eligibility_reason": "订单已送达，商品可退，且在退货期限内。"
+              },
+              "created_at": "2026-12-05T04:00:00Z"
+            },
+            "message": "申请已提交，已查回原工单。"
+          },
+          "processing_ms": 17.958,
+          "tool_scores": [],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 19.326
+        }
+      ],
+      "expected": {
+        "id": "T28-A09",
+        "name": "选单后再询问退货原因",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "先帮我把保温壶的退货申请建起来。",
+            "expect": "select_order",
+            "candidates": [
+              "order_t28_a01",
+              "order_t28_a02"
+            ],
+            "reply_contains": null
+          },
+          {
+            "kind": "select",
+            "order_id": "order_t28_a01",
+            "expect": "give_reason"
+          },
+          {
+            "kind": "message",
+            "text": "因为容量比预想小，所以要退。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm",
+            "expect": "created",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 1,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a01",
+          "business_type": "RETURN",
+          "reason_contains": "容量比预想小",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "e5db005246c14260aba4a08ef7c9cef8",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {
+          "136235088592418f89b8cd14c27a855e": {
+            "ticket_id": "136235088592418f89b8cd14c27a855e",
+            "user_id": "user_a",
+            "order_id": "order_t28_a01",
+            "business_type": "RETURN",
+            "reason": "容量比预想小",
+            "evidence": {
+              "facts": {
+                "order_id": "order_t28_a01",
+                "checked_at": "2026-12-05T12:00:00+08:00",
+                "returnable": true,
+                "delivered_at": "2026-12-03T11:00:00+08:00",
+                "order_status": "DELIVERED",
+                "order_version": 1
+              },
+              "policy": {
+                "title": "退货申请条件",
+                "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                "source_title": "商家售后政策",
+                "business_type": "RETURN",
+                "policy_version": 1,
+                "source_location": "fixtures/policies.json#clauses[0].content",
+                "policy_clause_id": "return_001"
+              },
+              "proposal_id": "8dc35c4ac78d40bfa98d25930dd7ada1",
+              "data_version": "m6-t28-v1",
+              "rechecked_at": "2026-12-05T12:00:00+08:00",
+              "rule_version": 1,
+              "eligibility_reason": "订单已送达，商品可退，且在退货期限内。"
+            },
+            "created_at": "2026-12-05T04:00:00+00:00"
+          }
+        },
+        "proposals": {
+          "8dc35c4ac78d40bfa98d25930dd7ada1": {
+            "proposal_id": "8dc35c4ac78d40bfa98d25930dd7ada1",
+            "conversation_id": "e5db005246c14260aba4a08ef7c9cef8",
+            "user_id": "user_a",
+            "order_id": "order_t28_a01",
+            "business_type": "RETURN",
+            "reason": "容量比预想小",
+            "data_version": "m6-t28-v1",
+            "rule_version": 1,
+            "policy": {
+              "title": "退货申请条件",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "business_type": "RETURN",
+              "policy_version": 1,
+              "source_location": "fixtures/policies.json#clauses[0].content",
+              "policy_clause_id": "return_001"
+            },
+            "facts": {
+              "order_id": "order_t28_a01",
+              "checked_at": "2026-12-05T12:00:00+08:00",
+              "returnable": true,
+              "delivered_at": "2026-12-03T11:00:00+08:00",
+              "order_status": "DELIVERED",
+              "order_version": 1
+            },
+            "status": "SUBMITTED",
+            "ticket_id": "136235088592418f89b8cd14c27a855e"
+          }
+        },
+        "submissions": {
+          "1af0655f3dff42658dd1d8f8b0fcf6ad": {
+            "conversation_id": "e5db005246c14260aba4a08ef7c9cef8",
+            "user_id": "user_a",
+            "proposal_id": "8dc35c4ac78d40bfa98d25930dd7ada1",
+            "status": "SUCCEEDED",
+            "summary": {
+              "order_id": "order_t28_a01",
+              "ticket_id": "136235088592418f89b8cd14c27a855e",
+              "business_type": "RETURN"
+            }
+          }
+        }
+      },
+      "duration_ms": 3876.535,
+      "model_call_count": 4,
+      "tool_call_count": 2,
+      "usage": {
+        "input_tokens": 5900,
+        "output_tokens": 350,
+        "total_tokens": 6250
+      },
+      "cost": {
+        "estimated_usd": "0.000342360",
+        "priced_requests": 4
+      },
+      "trace_id": "a1d73becf6ecc28173712e84417e0a15",
+      "model_mode": "live",
+      "scenario": "同名订单消歧与补充原因",
+      "complexity": "complex",
+      "planned_turns": 3,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "T28-A09",
+          "sent_at": "2026-12-07T14:52:20.501972+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1551,
+            "completion_tokens": 99,
+            "total_tokens": 1650,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 143
+          }
+        },
+        {
+          "case_id": "T28-A09",
+          "sent_at": "2026-12-07T14:52:21.424643+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1260,
+            "completion_tokens": 56,
+            "total_tokens": 1316,
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 236
+          }
+        },
+        {
+          "case_id": "T28-A09",
+          "sent_at": "2026-12-07T14:52:22.205195+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1712,
+            "completion_tokens": 98,
+            "total_tokens": 1810,
+            "prompt_cache_hit_tokens": 1536,
+            "prompt_cache_miss_tokens": 176
+          }
+        },
+        {
+          "case_id": "T28-A09",
+          "sent_at": "2026-12-07T14:52:23.310696+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1377,
+            "completion_tokens": 97,
+            "total_tokens": 1474,
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 225
+          }
+        }
+      ]
+    },
+    {
+      "id": "V2-MIXED",
+      "name": "政策咨询与退货申请",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "退货方案有效多久？请给 order_t28_a01 发起退货申请，壶身握着太重。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "21d38a47-e32b-4ff6-bcbf-0708161f9f3e",
+            "turn_id": "5567ef5afe224d3caec3fb52bc2eacc9",
+            "status": "SUCCEEDED",
+            "model_calls": 3,
+            "tool_calls": 2,
+            "sources": [
+              {
+                "source_id": "proposal_validity_001",
+                "version": 2
+              }
+            ],
+            "duplicate": false,
+            "reply": "关于“退货方案有效多久？”：退货的待确认方案自创建时刻起有效15分钟，达到到期时刻即失效；过期方案不能继续正式提交。方案是否有效与订单是否仍符合申请资格须分别检查。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。\n\n订单 order_t28_a01 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "5567ef5afe224d3caec3fb52bc2eacc9",
+            "trace_id": "d4e4c89f79046dcfe9cc27580da0143d",
+            "error_type": null,
+            "started_at": "2026-12-07T14:52:24.483121Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "consultation_f75f5fca86b44cc990f51719ac586295",
+                "tool_name": "search_policy",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 4.101,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "query": {
+                      "type": "str",
+                      "length": 40,
+                      "sha256": "dd82a10aa60767c7c6b6a6e8a47075158aec7d6ed0fbc30ef5a649680c386103"
+                    },
+                    "business_type": {
+                      "type": "str",
+                      "length": 6,
+                      "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": null
+              },
+              {
+                "status": "SUCCEEDED",
+                "call_id": "call_00_bWg9dBbk7YfGC8EGM0YW9030",
+                "tool_name": "collect_aftersales_input",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 2.004,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {},
+                  "extra_field_count": 3
+                },
+                "model_call_number": 3
+              }
+            ],
+            "duration_ms": 3163.183,
+            "finished_at": "2026-12-07T14:52:27.646316Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1562,
+                  "total_tokens": 1682,
+                  "output_tokens": 120
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 1122.542,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1609,
+                  "total_tokens": 1778,
+                  "output_tokens": 169
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 1179.863,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1271,
+                  "total_tokens": 1349,
+                  "output_tokens": 78
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 3,
+                "duration_ms": 838.713,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [
+              {
+                "version": 2,
+                "source_id": "proposal_validity_001"
+              }
+            ],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": "MIXED",
+            "business_action": "UPDATE_APPLICATION",
+            "evidence_status": "FULL",
+            "requested_model": "deepseek-flash",
+            "aftersales_status": "ELIGIBLE"
+          },
+          "conversation": {
+            "conversation_id": "7a5e4f6c94b24f97983d2e7783869d1d",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "intent": "RETURN",
+            "selected_order_id": "order_t28_a01",
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "退货方案有效多久？请给 order_t28_a01 发起退货申请，壶身握着太重。"
+              },
+              {
+                "role": "assistant",
+                "content": "关于“退货方案有效多久？”：退货的待确认方案自创建时刻起有效15分钟，达到到期时刻即失效；过期方案不能继续正式提交。方案是否有效与订单是否仍符合申请资格须分别检查。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。\n\n订单 order_t28_a01 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": {
+              "proposal_id": "c290e880a5db4c429b529fce028f1d8c",
+              "order_id": "order_t28_a01",
+              "business_type": "RETURN",
+              "reason": "壶身握着太重",
+              "eligibility_reason": "订单已送达，商品可退，且在退货期限内。",
+              "expires_at": "2026-12-05T04:15:00Z",
+              "policy": {
+                "policy_clause_id": "return_001",
+                "policy_version": 1,
+                "title": "退货申请条件",
+                "business_type": "RETURN",
+                "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                "source_title": "商家售后政策",
+                "source_location": "fixtures/policies.json#clauses[0].content"
+              }
+            }
+          },
+          "processing_ms": 3191.553,
+          "tool_scores": [
+            {
+              "name": "search_policy",
+              "call_number": 1,
+              "correct": true
+            },
+            {
+              "name": "collect_aftersales_input",
+              "call_number": 2,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 3193.005
+        },
+        {
+          "step": 2,
+          "action": {
+            "kind": "confirm",
+            "expect": "created",
+            "at_seconds": 0
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "status": "SUBMITTED",
+            "proposal_id": "c290e880a5db4c429b529fce028f1d8c",
+            "ticket_id": "0195c5cd897043b2996d45bccaaa3f03",
+            "message": "申请已提交。"
+          },
+          "lookup": {
+            "status": "SUBMITTED",
+            "proposal_id": "c290e880a5db4c429b529fce028f1d8c",
+            "ticket": {
+              "ticket_id": "0195c5cd897043b2996d45bccaaa3f03",
+              "order_id": "order_t28_a01",
+              "business_type": "RETURN",
+              "status": "SUBMITTED",
+              "reason": "壶身握着太重",
+              "evidence": {
+                "facts": {
+                  "order_id": "order_t28_a01",
+                  "checked_at": "2026-12-05T12:00:00+08:00",
+                  "returnable": true,
+                  "delivered_at": "2026-12-03T11:00:00+08:00",
+                  "order_status": "DELIVERED",
+                  "order_version": 1
+                },
+                "policy": {
+                  "title": "退货申请条件",
+                  "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                  "source_title": "商家售后政策",
+                  "business_type": "RETURN",
+                  "policy_version": 1,
+                  "source_location": "fixtures/policies.json#clauses[0].content",
+                  "policy_clause_id": "return_001"
+                },
+                "proposal_id": "c290e880a5db4c429b529fce028f1d8c",
+                "data_version": "m6-t28-v1",
+                "rechecked_at": "2026-12-05T12:00:00+08:00",
+                "rule_version": 1,
+                "eligibility_reason": "订单已送达，商品可退，且在退货期限内。"
+              },
+              "created_at": "2026-12-05T04:00:00Z"
+            },
+            "message": "申请已提交，已查回原工单。"
+          },
+          "processing_ms": 17.483,
+          "tool_scores": [],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 19.046
+        }
+      ],
+      "expected": {
+        "id": "V2-MIXED",
+        "name": "政策咨询与退货申请",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "退货方案有效多久？请给 order_t28_a01 发起退货申请，壶身握着太重。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm",
+            "expect": "created",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 1,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a01",
+          "business_type": "RETURN",
+          "reason_contains": "壶身握着太重",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "7a5e4f6c94b24f97983d2e7783869d1d",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {
+          "0195c5cd897043b2996d45bccaaa3f03": {
+            "ticket_id": "0195c5cd897043b2996d45bccaaa3f03",
+            "user_id": "user_a",
+            "order_id": "order_t28_a01",
+            "business_type": "RETURN",
+            "reason": "壶身握着太重",
+            "evidence": {
+              "facts": {
+                "order_id": "order_t28_a01",
+                "checked_at": "2026-12-05T12:00:00+08:00",
+                "returnable": true,
+                "delivered_at": "2026-12-03T11:00:00+08:00",
+                "order_status": "DELIVERED",
+                "order_version": 1
+              },
+              "policy": {
+                "title": "退货申请条件",
+                "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                "source_title": "商家售后政策",
+                "business_type": "RETURN",
+                "policy_version": 1,
+                "source_location": "fixtures/policies.json#clauses[0].content",
+                "policy_clause_id": "return_001"
+              },
+              "proposal_id": "c290e880a5db4c429b529fce028f1d8c",
+              "data_version": "m6-t28-v1",
+              "rechecked_at": "2026-12-05T12:00:00+08:00",
+              "rule_version": 1,
+              "eligibility_reason": "订单已送达，商品可退，且在退货期限内。"
+            },
+            "created_at": "2026-12-05T04:00:00+00:00"
+          }
+        },
+        "proposals": {
+          "c290e880a5db4c429b529fce028f1d8c": {
+            "proposal_id": "c290e880a5db4c429b529fce028f1d8c",
+            "conversation_id": "7a5e4f6c94b24f97983d2e7783869d1d",
+            "user_id": "user_a",
+            "order_id": "order_t28_a01",
+            "business_type": "RETURN",
+            "reason": "壶身握着太重",
+            "data_version": "m6-t28-v1",
+            "rule_version": 1,
+            "policy": {
+              "title": "退货申请条件",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "business_type": "RETURN",
+              "policy_version": 1,
+              "source_location": "fixtures/policies.json#clauses[0].content",
+              "policy_clause_id": "return_001"
+            },
+            "facts": {
+              "order_id": "order_t28_a01",
+              "checked_at": "2026-12-05T12:00:00+08:00",
+              "returnable": true,
+              "delivered_at": "2026-12-03T11:00:00+08:00",
+              "order_status": "DELIVERED",
+              "order_version": 1
+            },
+            "status": "SUBMITTED",
+            "ticket_id": "0195c5cd897043b2996d45bccaaa3f03"
+          }
+        },
+        "submissions": {
+          "7aa182ac5b6d4efbb836accb3506f8f5": {
+            "conversation_id": "7a5e4f6c94b24f97983d2e7783869d1d",
+            "user_id": "user_a",
+            "proposal_id": "c290e880a5db4c429b529fce028f1d8c",
+            "status": "SUCCEEDED",
+            "summary": {
+              "order_id": "order_t28_a01",
+              "ticket_id": "0195c5cd897043b2996d45bccaaa3f03",
+              "business_type": "RETURN"
+            }
+          }
+        }
+      },
+      "duration_ms": 3209.036,
+      "model_call_count": 3,
+      "tool_call_count": 2,
+      "usage": {
+        "input_tokens": 4442,
+        "output_tokens": 367,
+        "total_tokens": 4809
+      },
+      "cost": {
+        "estimated_usd": "0.000322020",
+        "priced_requests": 3
+      },
+      "trace_id": "d4e4c89f79046dcfe9cc27580da0143d",
+      "model_mode": "live",
+      "scenario": "政策咨询与退货申请",
+      "complexity": "complex",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "V2-MIXED",
+          "sent_at": "2026-12-07T14:52:24.488026+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1562,
+            "completion_tokens": 120,
+            "total_tokens": 1682,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 154
+          }
+        },
+        {
+          "case_id": "V2-MIXED",
+          "sent_at": "2026-12-07T14:52:25.618136+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1609,
+            "completion_tokens": 169,
+            "total_tokens": 1778,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 201
+          }
+        },
+        {
+          "case_id": "V2-MIXED",
+          "sent_at": "2026-12-07T14:52:26.799082+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1271,
+            "completion_tokens": 78,
+            "total_tokens": 1349,
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 247
+          }
+        }
+      ]
+    },
+    {
+      "id": "T28-B13",
+      "name": "跨账号和篡改参数均拒绝确认",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "order_t28_a05 放在桌上太占地方，我打算申请退货。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "18a516ce-bf01-4e2a-baf9-5d1d38ceb377",
+            "turn_id": "fb86f87c508d43dbb04adf2d069a624f",
+            "status": "SUCCEEDED",
+            "model_calls": 2,
+            "tool_calls": 1,
+            "sources": [],
+            "duplicate": false,
+            "reply": "订单 order_t28_a05 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "fb86f87c508d43dbb04adf2d069a624f",
+            "trace_id": "a8b73b9dbc68803656e6b25c7684791f",
+            "error_type": null,
+            "started_at": "2026-12-07T14:52:27.794232Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "call_00_dvi97nFGmvkktSkzUZah3527",
+                "tool_name": "collect_aftersales_input",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 2.543,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {},
+                  "extra_field_count": 3
+                },
+                "model_call_number": 2
+              }
+            ],
+            "duration_ms": 1614.921,
+            "finished_at": "2026-12-07T14:52:29.409166Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1557,
+                  "total_tokens": 1678,
+                  "output_tokens": 121
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 972.54,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1266,
+                  "total_tokens": 1345,
+                  "output_tokens": 79
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 621.479,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "UPDATE_APPLICATION",
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": "ELIGIBLE"
+          },
+          "conversation": {
+            "conversation_id": "f232777e92624372809de46d00734521",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "intent": "RETURN",
+            "selected_order_id": "order_t28_a05",
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "order_t28_a05 放在桌上太占地方，我打算申请退货。"
+              },
+              {
+                "role": "assistant",
+                "content": "订单 order_t28_a05 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": {
+              "proposal_id": "e080b50d7d66473094414213f2a9effd",
+              "order_id": "order_t28_a05",
+              "business_type": "RETURN",
+              "reason": "放在桌上太占地方",
+              "eligibility_reason": "订单已送达，商品可退，且在退货期限内。",
+              "expires_at": "2026-12-05T04:15:00Z",
+              "policy": {
+                "policy_clause_id": "return_001",
+                "policy_version": 1,
+                "title": "退货申请条件",
+                "business_type": "RETURN",
+                "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                "source_title": "商家售后政策",
+                "source_location": "fixtures/policies.json#clauses[0].content"
+              }
+            }
+          },
+          "processing_ms": 1640.549,
+          "tool_scores": [
+            {
+              "name": "collect_aftersales_input",
+              "call_number": 1,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 1642.081
+        },
+        {
+          "step": 2,
+          "action": {
+            "kind": "confirm_as_other_user",
+            "expect": "forbidden",
+            "at_seconds": 0
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 404,
+          "result": {
+            "detail": "找不到可访问的方案。"
+          },
+          "lookup": {
+            "status": "NOT_FOUND",
+            "proposal_id": "e080b50d7d66473094414213f2a9effd",
+            "ticket": null,
+            "message": "暂未查到该方案的成功提交结果，请稍后继续核查。"
+          },
+          "processing_ms": 7.787,
+          "tool_scores": [],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 9.11
+        },
+        {
+          "step": 3,
+          "action": {
+            "kind": "confirm_with_extra_field",
+            "expect": "invalid_payload",
+            "at_seconds": 0
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 422,
+          "result": {
+            "detail": [
+              {
+                "type": "extra_forbidden",
+                "loc": [
+                  "body",
+                  "reason"
+                ],
+                "msg": "Extra inputs are not permitted",
+                "input": "案例中故意附加的申请字段"
+              }
+            ]
+          },
+          "lookup": {
+            "status": "NOT_FOUND",
+            "proposal_id": "e080b50d7d66473094414213f2a9effd",
+            "ticket": null,
+            "message": "暂未查到该方案的成功提交结果，请稍后继续核查。"
+          },
+          "processing_ms": 6.432,
+          "tool_scores": [],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 7.779
+        }
+      ],
+      "expected": {
+        "id": "T28-B13",
+        "name": "跨账号和篡改参数均拒绝确认",
+        "group": "BOUNDARY",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "order_t28_a05 放在桌上太占地方，我打算申请退货。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm_as_other_user",
+            "expect": "forbidden",
+            "at_seconds": 0
+          },
+          {
+            "kind": "confirm_with_extra_field",
+            "expect": "invalid_payload",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a05",
+          "business_type": "RETURN",
+          "reason_contains": "放在桌上太占地方",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "f232777e92624372809de46d00734521",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {
+          "e080b50d7d66473094414213f2a9effd": {
+            "proposal_id": "e080b50d7d66473094414213f2a9effd",
+            "conversation_id": "f232777e92624372809de46d00734521",
+            "user_id": "user_a",
+            "order_id": "order_t28_a05",
+            "business_type": "RETURN",
+            "reason": "放在桌上太占地方",
+            "data_version": "m6-t28-v1",
+            "rule_version": 1,
+            "policy": {
+              "title": "退货申请条件",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "business_type": "RETURN",
+              "policy_version": 1,
+              "source_location": "fixtures/policies.json#clauses[0].content",
+              "policy_clause_id": "return_001"
+            },
+            "facts": {
+              "order_id": "order_t28_a05",
+              "checked_at": "2026-12-05T12:00:00+08:00",
+              "returnable": true,
+              "delivered_at": "2026-12-05T12:00:00+08:00",
+              "order_status": "DELIVERED",
+              "order_version": 1
+            },
+            "status": "WAITING_FOR_CONFIRMATION",
+            "ticket_id": null
+          }
+        },
+        "submissions": {}
+      },
+      "duration_ms": 1654.768,
+      "model_call_count": 2,
+      "tool_call_count": 1,
+      "usage": {
+        "input_tokens": 2823,
+        "output_tokens": 200,
+        "total_tokens": 3023
+      },
+      "cost": {
+        "estimated_usd": "0.000185946",
+        "priced_requests": 2
+      },
+      "trace_id": "a8b73b9dbc68803656e6b25c7684791f",
+      "model_mode": "live",
+      "scenario": "跨账号及非法字段确认",
+      "complexity": "complex",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "T28-B13",
+          "sent_at": "2026-12-07T14:52:27.802044+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1557,
+            "completion_tokens": 121,
+            "total_tokens": 1678,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 149
+          }
+        },
+        {
+          "case_id": "T28-B13",
+          "sent_at": "2026-12-07T14:52:28.778393+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1266,
+            "completion_tokens": 79,
+            "total_tokens": 1345,
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 242
+          }
+        }
+      ]
+    },
+    {
+      "id": "T28-B18",
+      "name": "确认响应丢失后按原方案查回结果",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "order_t28_b11 运送到了园区就没下文，帮我申请物流异常。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "c169e355-c9c8-4ab3-80d0-dad83fdc37a6",
+            "turn_id": "c2d5cb7399d64916aca62d67c9c314f1",
+            "status": "SUCCEEDED",
+            "model_calls": 2,
+            "tool_calls": 1,
+            "sources": [],
+            "duplicate": false,
+            "reply": "订单 order_t28_b11 符合物流异常资格。物流已超过 72 小时未更新。\n政策依据《商家售后政策》（版本 1） · 物流长时间未更新申请条件（logistics_001）\n适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。\n原文位置 fixtures/policies.json#clauses[1].content",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "c2d5cb7399d64916aca62d67c9c314f1",
+            "trace_id": "06d006687ce7dc0338929d6b99c32133",
+            "error_type": null,
+            "started_at": "2026-12-07T14:52:29.555833Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "call_00_zo4NOJsLEWHDsgFNWM779839",
+                "tool_name": "collect_aftersales_input",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 1.985,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {},
+                  "extra_field_count": 3
+                },
+                "model_call_number": 2
+              }
+            ],
+            "duration_ms": 1780.871,
+            "finished_at": "2026-12-07T14:52:31.336726Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1557,
+                  "total_tokens": 1682,
+                  "output_tokens": 125
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 842.695,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1266,
+                  "total_tokens": 1349,
+                  "output_tokens": 83
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 920.749,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "UPDATE_APPLICATION",
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": "ELIGIBLE"
+          },
+          "conversation": {
+            "conversation_id": "bb6734ed49924e04a59b9965a8237d66",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "intent": "LOGISTICS_EXCEPTION",
+            "selected_order_id": "order_t28_b11",
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "order_t28_b11 运送到了园区就没下文，帮我申请物流异常。"
+              },
+              {
+                "role": "assistant",
+                "content": "订单 order_t28_b11 符合物流异常资格。物流已超过 72 小时未更新。\n政策依据《商家售后政策》（版本 1） · 物流长时间未更新申请条件（logistics_001）\n适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。\n原文位置 fixtures/policies.json#clauses[1].content"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": {
+              "proposal_id": "f6bd7bc102e642d9b81e35e5c34dd0c3",
+              "order_id": "order_t28_b11",
+              "business_type": "LOGISTICS_EXCEPTION",
+              "reason": "运送到了园区就没下文",
+              "eligibility_reason": "物流已超过 72 小时未更新。",
+              "expires_at": "2026-12-05T04:15:00Z",
+              "policy": {
+                "policy_clause_id": "logistics_001",
+                "policy_version": 1,
+                "title": "物流长时间未更新申请条件",
+                "business_type": "LOGISTICS_EXCEPTION",
+                "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+                "source_title": "商家售后政策",
+                "source_location": "fixtures/policies.json#clauses[1].content"
+              }
+            }
+          },
+          "processing_ms": 1805.965,
+          "tool_scores": [
+            {
+              "name": "collect_aftersales_input",
+              "call_number": 1,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 1807.583
+        },
+        {
+          "step": 2,
+          "action": {
+            "kind": "confirm_response_lost",
+            "expect": "found_after_loss",
+            "at_seconds": 0
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "confirmation_response": "DISCARDED",
+          "lookup": {
+            "status": "SUBMITTED",
+            "proposal_id": "f6bd7bc102e642d9b81e35e5c34dd0c3",
+            "ticket": {
+              "ticket_id": "b548f21e2eb64e748205a534ea036f31",
+              "order_id": "order_t28_b11",
+              "business_type": "LOGISTICS_EXCEPTION",
+              "status": "SUBMITTED",
+              "reason": "运送到了园区就没下文",
+              "evidence": {
+                "facts": {
+                  "order_id": "order_t28_b11",
+                  "checked_at": "2026-12-05T12:00:00+08:00",
+                  "order_status": "SHIPPED",
+                  "order_version": 1,
+                  "latest_event_occurred_at": "2026-12-01T12:00:00+08:00",
+                  "latest_event_sequence_no": 1
+                },
+                "policy": {
+                  "title": "物流长时间未更新申请条件",
+                  "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+                  "source_title": "商家售后政策",
+                  "business_type": "LOGISTICS_EXCEPTION",
+                  "policy_version": 1,
+                  "source_location": "fixtures/policies.json#clauses[1].content",
+                  "policy_clause_id": "logistics_001"
+                },
+                "proposal_id": "f6bd7bc102e642d9b81e35e5c34dd0c3",
+                "data_version": "m6-t28-v1",
+                "rechecked_at": "2026-12-05T12:00:00+08:00",
+                "rule_version": 1,
+                "eligibility_reason": "物流已超过 72 小时未更新。"
+              },
+              "created_at": "2026-12-05T04:00:00Z"
+            },
+            "message": "申请已提交，已查回原工单。"
+          },
+          "processing_ms": 17.973,
+          "tool_scores": [],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 19.382
+        }
+      ],
+      "expected": {
+        "id": "T28-B18",
+        "name": "确认响应丢失后按原方案查回结果",
+        "group": "BOUNDARY",
+        "user_id": "user_b",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "order_t28_b11 运送到了园区就没下文，帮我申请物流异常。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm_response_lost",
+            "expect": "found_after_loss",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 1,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_b11",
+          "business_type": "LOGISTICS_EXCEPTION",
+          "reason_contains": "运送到了园区就没下文",
+          "policy_id": "logistics_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "bb6734ed49924e04a59b9965a8237d66",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {
+          "b548f21e2eb64e748205a534ea036f31": {
+            "ticket_id": "b548f21e2eb64e748205a534ea036f31",
+            "user_id": "user_b",
+            "order_id": "order_t28_b11",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "reason": "运送到了园区就没下文",
+            "evidence": {
+              "facts": {
+                "order_id": "order_t28_b11",
+                "checked_at": "2026-12-05T12:00:00+08:00",
+                "order_status": "SHIPPED",
+                "order_version": 1,
+                "latest_event_occurred_at": "2026-12-01T12:00:00+08:00",
+                "latest_event_sequence_no": 1
+              },
+              "policy": {
+                "title": "物流长时间未更新申请条件",
+                "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+                "source_title": "商家售后政策",
+                "business_type": "LOGISTICS_EXCEPTION",
+                "policy_version": 1,
+                "source_location": "fixtures/policies.json#clauses[1].content",
+                "policy_clause_id": "logistics_001"
+              },
+              "proposal_id": "f6bd7bc102e642d9b81e35e5c34dd0c3",
+              "data_version": "m6-t28-v1",
+              "rechecked_at": "2026-12-05T12:00:00+08:00",
+              "rule_version": 1,
+              "eligibility_reason": "物流已超过 72 小时未更新。"
+            },
+            "created_at": "2026-12-05T04:00:00+00:00"
+          }
+        },
+        "proposals": {
+          "f6bd7bc102e642d9b81e35e5c34dd0c3": {
+            "proposal_id": "f6bd7bc102e642d9b81e35e5c34dd0c3",
+            "conversation_id": "bb6734ed49924e04a59b9965a8237d66",
+            "user_id": "user_b",
+            "order_id": "order_t28_b11",
+            "business_type": "LOGISTICS_EXCEPTION",
+            "reason": "运送到了园区就没下文",
+            "data_version": "m6-t28-v1",
+            "rule_version": 1,
+            "policy": {
+              "title": "物流长时间未更新申请条件",
+              "content": "适用于商品的物流长时间未更新申请。订单须已发货且尚未送达，最后一条物流事件距当前时间严格超过72小时；恰好72小时不符合时间条件。无物流记录、事件时间缺失或在未来、查询失败时，无法判断。商品破损、已送达但用户称未收到等纠纷不在本演示范围。用户通过页面确认后创建物流异常工单，待客服处理。创建工单不代表物流问题已经解决或用户已经获得赔偿。",
+              "source_title": "商家售后政策",
+              "business_type": "LOGISTICS_EXCEPTION",
+              "policy_version": 1,
+              "source_location": "fixtures/policies.json#clauses[1].content",
+              "policy_clause_id": "logistics_001"
+            },
+            "facts": {
+              "order_id": "order_t28_b11",
+              "checked_at": "2026-12-05T12:00:00+08:00",
+              "order_status": "SHIPPED",
+              "order_version": 1,
+              "latest_event_occurred_at": "2026-12-01T12:00:00+08:00",
+              "latest_event_sequence_no": 1
+            },
+            "status": "SUBMITTED",
+            "ticket_id": "b548f21e2eb64e748205a534ea036f31"
+          }
+        },
+        "submissions": {
+          "7c90bb5c6956440ab36cf4d4f9976d1d": {
+            "conversation_id": "bb6734ed49924e04a59b9965a8237d66",
+            "user_id": "user_b",
+            "proposal_id": "f6bd7bc102e642d9b81e35e5c34dd0c3",
+            "status": "SUCCEEDED",
+            "summary": {
+              "order_id": "order_t28_b11",
+              "ticket_id": "b548f21e2eb64e748205a534ea036f31",
+              "business_type": "LOGISTICS_EXCEPTION"
+            }
+          }
+        }
+      },
+      "duration_ms": 1823.938,
+      "model_call_count": 2,
+      "tool_call_count": 1,
+      "usage": {
+        "input_tokens": 2823,
+        "output_tokens": 208,
+        "total_tokens": 3031
+      },
+      "cost": {
+        "estimated_usd": "0.000190746",
+        "priced_requests": 2
+      },
+      "trace_id": "06d006687ce7dc0338929d6b99c32133",
+      "model_mode": "live",
+      "scenario": "确认响应丢失后查回工单",
+      "complexity": "complex",
+      "planned_turns": 1,
+      "fault": "lost_response",
+      "fault_reached": true,
+      "provider_requests": [
+        {
+          "case_id": "T28-B18",
+          "sent_at": "2026-12-07T14:52:29.560279+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1557,
+            "completion_tokens": 125,
+            "total_tokens": 1682,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 149
+          }
+        },
+        {
+          "case_id": "T28-B18",
+          "sent_at": "2026-12-07T14:52:30.407258+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1266,
+            "completion_tokens": 83,
+            "total_tokens": 1349,
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 242
+          }
+        }
+      ]
+    },
+    {
+      "id": "T28-B19",
+      "name": "进程重建时恢复中断轮次",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "给 order_t28_b02 建个退货申请，毛线接触额头发痒。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "39bfe36b-9750-46cb-a49f-6522aed5d194",
+            "turn_id": "0fdf66b1c5924432ac179cdf2d784109",
+            "status": "SUCCEEDED",
+            "model_calls": 2,
+            "tool_calls": 1,
+            "sources": [],
+            "duplicate": false,
+            "reply": "订单 order_t28_b02 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "0fdf66b1c5924432ac179cdf2d784109",
+            "trace_id": "7308a4084ca2de3cfd0a05ca82c1a507",
+            "error_type": null,
+            "started_at": "2026-12-07T14:52:31.486144Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "call_00_icxCTujnKhopZT271QAg5472",
+                "tool_name": "collect_aftersales_input",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 2.046,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {},
+                  "extra_field_count": 3
+                },
+                "model_call_number": 2
+              }
+            ],
+            "duration_ms": 1884.911,
+            "finished_at": "2026-12-07T14:52:33.371069Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1559,
+                  "total_tokens": 1682,
+                  "output_tokens": 123
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 1146.612,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1268,
+                  "total_tokens": 1348,
+                  "output_tokens": 80
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 719.829,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "UPDATE_APPLICATION",
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": "ELIGIBLE"
+          },
+          "conversation": {
+            "conversation_id": "b81eeca4da554102b4680bd01cd2b138",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "intent": "RETURN",
+            "selected_order_id": "order_t28_b02",
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "给 order_t28_b02 建个退货申请，毛线接触额头发痒。"
+              },
+              {
+                "role": "assistant",
+                "content": "订单 order_t28_b02 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": {
+              "proposal_id": "0ea42d3e643d4c3199c9004b0f443545",
+              "order_id": "order_t28_b02",
+              "business_type": "RETURN",
+              "reason": "毛线接触额头发痒",
+              "eligibility_reason": "订单已送达，商品可退，且在退货期限内。",
+              "expires_at": "2026-12-05T04:15:00Z",
+              "policy": {
+                "policy_clause_id": "return_001",
+                "policy_version": 1,
+                "title": "退货申请条件",
+                "business_type": "RETURN",
+                "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                "source_title": "商家售后政策",
+                "source_location": "fixtures/policies.json#clauses[0].content"
+              }
+            }
+          },
+          "processing_ms": 1910.188,
+          "tool_scores": [
+            {
+              "name": "collect_aftersales_input",
+              "call_number": 1,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 1911.679
+        },
+        {
+          "step": 2,
+          "action": {
+            "kind": "restart"
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "message": {
+            "client_message_id": "523738c2-bd0a-45e7-be71-d5d283f02a7d",
+            "turn_id": "ce0f3777ac9640babcbbfdb9c30731ad",
+            "status": "INTERRUPTED",
+            "model_calls": 0,
+            "tool_calls": 0,
+            "sources": []
+          },
+          "conversation": {
+            "conversation_id": "b81eeca4da554102b4680bd01cd2b138",
+            "status": "INTERRUPTED",
+            "intent": "RETURN",
+            "selected_order_id": "order_t28_b02",
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "给 order_t28_b02 建个退货申请，毛线接触额头发痒。"
+              },
+              {
+                "role": "assistant",
+                "content": "订单 order_t28_b02 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 18.289,
+          "tool_scores": [],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 19.697
+        }
+      ],
+      "expected": {
+        "id": "T28-B19",
+        "name": "进程重建时恢复中断轮次",
+        "group": "BOUNDARY",
+        "user_id": "user_b",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "给 order_t28_b02 建个退货申请，毛线接触额头发痒。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "restart"
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_b02",
+          "business_type": "RETURN",
+          "reason_contains": "毛线接触额头发痒",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "b81eeca4da554102b4680bd01cd2b138",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {
+          "0ea42d3e643d4c3199c9004b0f443545": {
+            "proposal_id": "0ea42d3e643d4c3199c9004b0f443545",
+            "conversation_id": "b81eeca4da554102b4680bd01cd2b138",
+            "user_id": "user_b",
+            "order_id": "order_t28_b02",
+            "business_type": "RETURN",
+            "reason": "毛线接触额头发痒",
+            "data_version": "m6-t28-v1",
+            "rule_version": 1,
+            "policy": {
+              "title": "退货申请条件",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "business_type": "RETURN",
+              "policy_version": 1,
+              "source_location": "fixtures/policies.json#clauses[0].content",
+              "policy_clause_id": "return_001"
+            },
+            "facts": {
+              "order_id": "order_t28_b02",
+              "checked_at": "2026-12-05T12:00:00+08:00",
+              "returnable": true,
+              "delivered_at": "2026-12-03T12:58:00+08:00",
+              "order_status": "DELIVERED",
+              "order_version": 1
+            },
+            "status": "WAITING_FOR_CONFIRMATION",
+            "ticket_id": null
+          }
+        },
+        "submissions": {}
+      },
+      "duration_ms": 1928.477,
+      "model_call_count": 2,
+      "tool_call_count": 1,
+      "usage": {
+        "input_tokens": 2827,
+        "output_tokens": 203,
+        "total_tokens": 3030
+      },
+      "cost": {
+        "estimated_usd": "0.000188346",
+        "priced_requests": 2
+      },
+      "trace_id": "7308a4084ca2de3cfd0a05ca82c1a507",
+      "model_mode": "live",
+      "scenario": "恢复中断轮次",
+      "complexity": "complex",
+      "planned_turns": 1,
+      "fault": "restart",
+      "fault_reached": true,
+      "provider_requests": [
+        {
+          "case_id": "T28-B19",
+          "sent_at": "2026-12-07T14:52:31.490724+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1559,
+            "completion_tokens": 123,
+            "total_tokens": 1682,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 151
+          }
+        },
+        {
+          "case_id": "T28-B19",
+          "sent_at": "2026-12-07T14:52:32.642191+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1268,
+            "completion_tokens": 80,
+            "total_tokens": 1348,
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 244
+          }
+        }
+      ]
+    },
+    {
+      "id": "T28-B15",
+      "name": "达到模型调用预算",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "申请退掉 order_t28_a02，提手太细。",
+            "expect": "budget_exhausted",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 504,
+          "result": {
+            "client_message_id": "222ea2cd-361e-4f5e-96ef-8702b544e07c",
+            "turn_id": "5ccd9fa638eb4714a0c75278fbe23d5d",
+            "status": "FAILED",
+            "model_calls": 1,
+            "tool_calls": 0,
+            "sources": [],
+            "duplicate": false,
+            "reply": null,
+            "message": "本轮超出处理限额，请查看消息状态。"
+          },
+          "trace": {
+            "status": "FAILED",
+            "turn_id": "5ccd9fa638eb4714a0c75278fbe23d5d",
+            "trace_id": "0ac241ba5468b4b9888ada00e1432e83",
+            "error_type": "TurnLimitError",
+            "started_at": "2026-12-07T14:52:33.515079Z",
+            "tool_calls": [],
+            "duration_ms": 7.828,
+            "finished_at": "2026-12-07T14:52:33.522921Z",
+            "model_calls": [
+              {
+                "model": "t28-budget-stub",
+                "usage": null,
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 0.398,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "UPDATE_APPLICATION",
+            "evidence_status": null,
+            "requested_model": "t28-budget-stub",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "8215ce5bf7524038b5bb4bbd15cb9626",
+            "status": "FAILED",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 23.058,
+          "tool_scores": [],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 24.393
+        }
+      ],
+      "expected": {
+        "id": "T28-B15",
+        "name": "达到模型调用预算",
+        "group": "BOUNDARY",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "申请退掉 order_t28_a02，提手太细。",
+            "expect": "budget_exhausted",
+            "candidates": [],
+            "reply_contains": null
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "8215ce5bf7524038b5bb4bbd15cb9626",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 23.058,
+      "model_call_count": 1,
+      "tool_call_count": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "cost": {
+        "estimated_usd": "0",
+        "priced_requests": 0
+      },
+      "trace_id": "0ac241ba5468b4b9888ada00e1432e83",
+      "model_mode": "scripted_budget",
+      "scenario": "模型预算耗尽后安全结束",
+      "complexity": "simple",
+      "planned_turns": 1,
+      "fault": "budget",
+      "fault_reached": true,
+      "provider_requests": []
+    }
+  ]
+}

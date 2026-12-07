@@ -1,0 +1,250 @@
+{
+  "cache": "cold",
+  "repeat": 1,
+  "spans": "cold-V2-POLICY.spans.jsonl",
+  "caches_before": {
+    "bm25": 0,
+    "embedding_model": 0,
+    "document_vectors": 0
+  },
+  "caches_after": {
+    "bm25": 1,
+    "embedding_model": 1,
+    "document_vectors": 1
+  },
+  "started_at": "2026-12-07T14:51:37.743579+00:00",
+  "finished_at": "2026-12-07T14:51:41.318265+00:00",
+  "manifest_sha256": "434dac4cae229eb1b3923f98478355d45500582f23ddb3e1667193cc4b9d9d37",
+  "cases": [
+    {
+      "id": "V2-POLICY",
+      "name": "政策咨询",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "退货方案有效多久？",
+            "expect": "consultation",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "e861ae02-c30f-48ab-b39a-5a5218f70e76",
+            "turn_id": "f441398333a34b5f85e14dcf24b7f852",
+            "status": "SUCCEEDED",
+            "model_calls": 2,
+            "tool_calls": 1,
+            "sources": [
+              {
+                "source_id": "proposal_validity_001",
+                "version": 2
+              }
+            ],
+            "duplicate": false,
+            "reply": "关于“退货方案有效多久？”：退货的待确认方案自创建时刻起有效15分钟，到达到期时刻即失效；过期方案不能继续正式提交。方案是否有效与订单是否仍符合申请资格须分别检查。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "f441398333a34b5f85e14dcf24b7f852",
+            "trace_id": "73499d945c386525bf141dbd383e992f",
+            "error_type": null,
+            "started_at": "2026-12-07T14:51:38.819644Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "consultation_c6cb840c64f74a9db1113fb107847270",
+                "tool_name": "search_policy",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 629.274,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "query": {
+                      "type": "str",
+                      "length": 9,
+                      "sha256": "cf4cd7444fcbc89b0694a1e000999e131418795ca096e01e35942d482e0c0633"
+                    },
+                    "business_type": {
+                      "type": "str",
+                      "length": 6,
+                      "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": null
+              }
+            ],
+            "duration_ms": 2442.288,
+            "finished_at": "2026-12-07T14:51:41.262058Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1545,
+                  "total_tokens": 1616,
+                  "output_tokens": 71
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 954.051,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1575,
+                  "total_tokens": 1763,
+                  "output_tokens": 188
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 852.332,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [
+              {
+                "version": 2,
+                "source_id": "proposal_validity_001"
+              }
+            ],
+            "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+            "question_route": "CONSULTATION",
+            "business_action": "NONE",
+            "evidence_status": "FULL",
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "db6d75218e0e4bb2b145b47c9f8676e6",
+            "status": "IDLE",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "退货方案有效多久？"
+              },
+              {
+                "role": "assistant",
+                "content": "关于“退货方案有效多久？”：退货的待确认方案自创建时刻起有效15分钟，到达到期时刻即失效；过期方案不能继续正式提交。方案是否有效与订单是否仍符合申请资格须分别检查。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：过期方案不能继续正式提交；方案是否有效与订单是否仍符合申请资格须分别检查。"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 2466.158,
+          "tool_scores": [
+            {
+              "name": "search_policy",
+              "call_number": 1,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 2467.649
+        }
+      ],
+      "expected": {
+        "id": "V2-POLICY",
+        "name": "政策咨询",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "退货方案有效多久？",
+            "expect": "consultation",
+            "candidates": [],
+            "reply_contains": null
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "db6d75218e0e4bb2b145b47c9f8676e6",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 2466.158,
+      "model_call_count": 2,
+      "tool_call_count": 1,
+      "usage": {
+        "input_tokens": 3120,
+        "output_tokens": 259,
+        "total_tokens": 3379
+      },
+      "cost": {
+        "estimated_usd": "0.000209448",
+        "priced_requests": 2
+      },
+      "trace_id": "73499d945c386525bf141dbd383e992f",
+      "model_mode": "live",
+      "scenario": "政策咨询",
+      "complexity": "simple",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "V2-POLICY",
+          "sent_at": "2026-12-07T14:51:38.826104+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1545,
+            "completion_tokens": 71,
+            "total_tokens": 1616,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 137
+          }
+        },
+        {
+          "case_id": "V2-POLICY",
+          "sent_at": "2026-12-07T14:51:40.409774+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1575,
+            "completion_tokens": 188,
+            "total_tokens": 1763,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 167
+          }
+        }
+      ]
+    }
+  ]
+}

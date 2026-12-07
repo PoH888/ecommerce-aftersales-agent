@@ -1,0 +1,225 @@
+{
+  "protocol": {
+    "version": "v2.0-before-changes-v1",
+    "warm_repetitions": 3,
+    "cold_cases": [
+      "V2-POLICY",
+      "V2-MIXED"
+    ],
+    "cases": [
+      {
+        "id": "V2-POLICY",
+        "scenario": "政策咨询",
+        "complexity": "simple"
+      },
+      {
+        "id": "V2-LOGISTICS",
+        "scenario": "物流只读查询",
+        "complexity": "simple"
+      },
+      {
+        "id": "T28-A01",
+        "scenario": "退货申请与正式确认",
+        "complexity": "simple"
+      },
+      {
+        "id": "T28-A09",
+        "scenario": "同名订单消歧与补充原因",
+        "complexity": "complex"
+      },
+      {
+        "id": "V2-MIXED",
+        "scenario": "政策咨询与退货申请",
+        "complexity": "complex"
+      },
+      {
+        "id": "T28-B13",
+        "scenario": "跨账号及非法字段确认",
+        "complexity": "complex"
+      },
+      {
+        "id": "T28-B18",
+        "scenario": "确认响应丢失后查回工单",
+        "complexity": "complex",
+        "fault": "lost_response"
+      },
+      {
+        "id": "T28-B19",
+        "scenario": "恢复中断轮次",
+        "complexity": "complex",
+        "fault": "restart"
+      },
+      {
+        "id": "T28-B15",
+        "scenario": "模型预算耗尽后安全结束",
+        "complexity": "simple",
+        "fault": "budget"
+      }
+    ],
+    "added": {
+      "V2-POLICY": {
+        "kind": "consultation",
+        "text": "退货方案有效多久？",
+        "source_id": "proposal_validity_001",
+        "answer_pattern": "15\\s*分钟|十五分钟"
+      },
+      "V2-LOGISTICS": {
+        "kind": "logistics",
+        "text": "请查一下 order_t28_a11 的最新一条物流轨迹，按原文告诉我节点描述。",
+        "order_id": "order_t28_a11",
+        "description": "转运途中"
+      },
+      "V2-MIXED": {
+        "source_case": "T28-A01",
+        "consultation": "退货方案有效多久？"
+      }
+    },
+    "pricing": {
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "utc_date": "2026-12-07",
+      "model": "deepseek-flash",
+      "peak_hours_utc": [
+        [
+          1,
+          4
+        ],
+        [
+          6,
+          10
+        ]
+      ],
+      "off_peak": {
+        "prompt_cache_hit_tokens": "0.003",
+        "prompt_cache_miss_tokens": "0.15",
+        "completion_tokens": "0.6"
+      },
+      "peak": {
+        "prompt_cache_hit_tokens": "0.006",
+        "prompt_cache_miss_tokens": "0.30",
+        "completion_tokens": "1.20"
+      }
+    }
+  },
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "dependencies": {
+      "httpx": "0.28.1",
+      "pydantic": "2.14.2",
+      "pydantic-settings": "2.16.2",
+      "fastapi": "0.165.1",
+      "uvicorn": "0.55.0",
+      "SQLAlchemy": "2.0.46",
+      "asyncpg": "0.31.0",
+      "alembic": "1.20.1",
+      "bm25s": "0.3.16",
+      "fastembed": "0.9.1",
+      "jieba": "0.42.1",
+      "numpy": "2.5.5",
+      "onnxruntime": "1.32.0",
+      "opentelemetry-sdk": "1.46.1",
+      "opentelemetry-api": "1.46.1"
+    },
+    "postgresql": "18.6",
+    "database": "aftersales_test",
+    "database_role": "aftersales_test",
+    "requested_model": "deepseek-flash",
+    "official_deepseek_origin": true,
+    "model_endpoint_sha256": "e0f99172792a7284bfb60378c8711e9aec2c2cbe2a0ad6654523774917ce0d9d",
+    "prompt_version": "0f0aba81af28b7b2bbe8c56ad55e60409d7b05c2e85934aadf2921df54af0535",
+    "budgets": {
+      "max_model_calls": 6,
+      "max_tool_calls": 8,
+      "max_turn_seconds": 60
+    }
+  },
+  "source_sha256": {
+    "alembic.ini": "3eb1557ef7ee604077c702a6d6c17950b0df986e56f7b04efcbb1e790dcb1e56",
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/agent/aftersales_turn.py": "ee0b509eaa1a050615ef0ae6d186bcd5568427006397598e4f37e1edad8c774a",
+    "app/agent/clarification.py": "cda4f26e36bf665d26531fa236d430e19c3e8ddb571311af87de3ca6ed2c44b7",
+    "app/agent/consultation_turn.py": "06bcdf5705c64bcc4671c5f6d18fac8aeccea33cf84c9b794be8a36b3ca6f540",
+    "app/agent/conversation.py": "f6b714f3a4ba4a540e48e503075b8912aa5e032d8a7fe138fcda4a033c1469bc",
+    "app/agent/conversation_storage.py": "ba2d9ec2f07d32e81f5700f67eeaa8c9cd7270d745fac3ebc02533c1a8e91609",
+    "app/agent/conversation_store.py": "42e36d628e062b9e4e5d528cecdbd387328249bcc265858d6f029638c3d71781",
+    "app/agent/evidence_assessment.py": "c78f9b34403cbfde5251c23cd169cc7bed376e7ccb5b75398d99cb880fe751f6",
+    "app/agent/execution_budget.py": "ca98044adf9e8768d9304049746bcbe4c3685f3a667febf4a97311d9ca17bfdf",
+    "app/agent/model_client.py": "999b9d0f57e607e372d2684fad49930d9e9f28c7e70de2fbdd6dddf20ab39af0",
+    "app/agent/order_selection.py": "09ef3f321bbb2d5499d697e197c3099113e0a565a8c7db40729fe256b3a1b671",
+    "app/agent/persistent_turn.py": "7b5f53cc2b47c6b391d85d94e533be5ffe1a32708bafe6046b98b528b68bf769",
+    "app/agent/prompts.py": "f085c8f51420f246e38128641eac119738539616474a08ac1213a47d624d8d8a",
+    "app/agent/question_routing.py": "46d585034129e45ee601ae5739f34c66868f6857f4051cf103ccd5b11b02b757",
+    "app/agent/runtime.py": "534814e4b264f894c159617f655549ee9eccd1c65d8b342beeb708938ef6e268",
+    "app/agent/telemetry.py": "17253fb03b54b18a4f107ab006051bf485cd9f7beeb2735b78f862a15f0600af",
+    "app/agent/tools.py": "14a36e66ff148b721a84520743457ef3f499ea5c15290604d052432d1ae85d1e",
+    "app/agent/trace_store.py": "d84cdd1d798483635b00e5989f0b9a9dc96a9b16629b26fd5ee8f4712f52c871",
+    "app/agent/tracing.py": "c3fec2d8c307125bae5dd5dbe5b4fb0031a776521e334dd8f75bd97c570c26d0",
+    "app/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/api/conversations.py": "59d37069be8dba364000194a250dcf8b9ec3b2c1c8dfba4cc47f8883da51b088",
+    "app/api/dependencies.py": "1efbe98e88421a85e015e1904ec56db31d3123ce592ed76151321327fef71b18",
+    "app/api/main.py": "e85e8b874049f53904ad70e50c423a5f2f364b49eb18bf1278d02cfeb4003608",
+    "app/api/messages.py": "2016c4934a0be2bcbd4d213b99e1daa2d66da853a019cb31aee815e263c3fe94",
+    "app/api/proposals.py": "8308d8347e7ed3dab90eb0d4b4d83e2d01e80a9caf35fc0d363d8a343783d722",
+    "app/api/queries.py": "864d6d2c925ca6c5bbeb550f9c3d20da0f037fc850004a6545d1ca2bdb8ac106",
+    "app/config.py": "1ad278e931ee4c19b779a3e245367ec2993c1c4b0eff42970f50b3db3b3d8320",
+    "app/data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/data/loader.py": "67de1a17733998cb20979bfe37db6b7211eb7f3fc5e0245cbf2929d43de64c6b",
+    "app/data/project_rules.py": "1a8157b27dd11675d972136631c6f287a760aa2a0824cc0eaf84555c55e181d7",
+    "app/db.py": "db54171bd9ad62c6e968ead0cc5c6ac5a718772848d9ec4ac6b0ce1adee583c7",
+    "app/db_models.py": "9a0ba5a673ad83216d6bf8ec508e5a9736b040a3bbbbb11d11dd4d7d611b9929",
+    "app/main.py": "63f14196000b404ecce84640d1ce2b8983b9df6b41ef55cb40044f8907413188",
+    "app/services/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/services/consultation_search.py": "7db381af6508b356a710caf36453b29a9c932248d172a6e94a6bcc7199ac19c1",
+    "app/services/conversation_recovery.py": "223742a5abda4f96b77b7c6ef8d6553085e8c6adfe653f0f8362da8d0807ac50",
+    "app/services/conversation_service.py": "f17d916d88800863525820592588aad20e162ee750f25d4a9db026b1fe5d42d4",
+    "app/services/conversation_turn_service.py": "ac59d50f0c95f0a3956ad020c158753b472e23da83fc42f07562c1cfc14fc4ba",
+    "app/services/demo_login_service.py": "4022bf10040dfca70d5718cf3fa41827c6aaa2abc97221980657c96646338a40",
+    "app/services/eligibility.py": "54f3461d5c495cce292e44fa628fe9e3e6000200c12232189a66c3465917084d",
+    "app/services/hybrid_search.py": "81b06abf89efee289bcdbdac87eb268b944c8297be2fc77a2f1244225cdf9c91",
+    "app/services/policy_search.py": "95e69c12559eca3cedad3da182827b72fd9c6c1aa2aad28ea31fd01290932334",
+    "app/services/proposal.py": "ae2f04351498de54bab798b999d8e9fcc05fe4a29a2c85fdf46033c43b2fba78",
+    "app/services/proposal_service.py": "de7a80ed6a351ac39cf426f34853233b8e965131613e9c28550fc0842ba2ca3f",
+    "app/services/proposal_storage.py": "27a9ebd94d0c0d36f15b5b6cecb1c3501cc78a8cab624a9bc32b0c28d02bb583",
+    "app/services/submit_service.py": "5a75348255b6db003f83f6003a6135bdd54ded68b4b96d28059ffc545945de18",
+    "app/services/ticket_query_service.py": "7efabad968a32b51332b51e49ac9f2ee4599471387268c852fc41c1cdc925fdd",
+    "app/storage.py": "c268dfeaff07b5a330a14cc8fe0c9119483b7b2c867670e435dc70ea981d054a",
+    "app/web/index.html": "7c803b8808ae8216497471c8ea4d9e2eba5423116ff71f11ae6ed33f53b40ba6",
+    "fixtures/logistics.json": "3edabc68efeb7b31feefb77d4d8a83bdd2cd74f6a75fad81afff17ee0aa8cd3f",
+    "fixtures/orders.json": "8de275c9abb17abd3e3674e5ec6ce2f72449c2813dc8f0dd04964b17d1d82b61",
+    "fixtures/policies.json": "915f23455a002e1bcc0e9314bea49e5cae420bccc696b1d548c0de3da7419ae0",
+    "fixtures/users.json": "7f0adedd27f9259af7dea1331fa04b45285cc7744c3dfb526a06f58c71d87443",
+    "migrations/env.py": "c07148d3f430a4c8763844e58714aa040494f1eb2e8d391534546233583f6bd5",
+    "migrations/versions/0001_create_storage.py": "e2773d4b939c34e213464b1ee6f25435f8ffffc64c17920ca4ea2b02a368f38f",
+    "migrations/versions/0002_record_fixture_versions.py": "b0b177c37f6455264bba0b465d65f5d1b2b74ffc2a49865235bb9437541136ea",
+    "migrations/versions/0003_create_demo_logins.py": "2d249f92de24b1acd36c496299698adfdf13f061855cd9145e1c9ef850e17c10",
+    "migrations/versions/0004_record_client_message_ids.py": "de57e5f1af3f44b3606d603be537f15ed103db444e2b0419ab566640572cf942",
+    "requirements.txt": "95bd34a508cb0a0b6528a976d7aed7a665fb513dd2f0801bb310a3a529740b88",
+    "scripts/dev_cases.py": "abcd2c529c07a58ff0229e32fa2459c02e9de6292e222de836fc8d4c6cbd0210",
+    "scripts/evaluate_m6.py": "e620616d44e275aac07ad7c86620f47517c90feeca8efea7378a070f63fe7572",
+    "scripts/evaluation_report.py": "6c3f7d476deffb845c8b75b652671d74a953b89ac98e997c601d646381391836",
+    "scripts/m6_report.py": "5b15fa60b5dfe70464437801f62026e5cefc77d9f4252b54324afa16e914fd95",
+    "evaluation/holdout/m6_t28/cases.json": "7526cf7a777b3fa23c1aef55377d0470eff4d5fd7bac22b39b87bed52aae7393",
+    "evaluation/holdout/m6_t28/fixtures.json": "40ed5af78f5af65ce9529d163b8ff5bc0daea1f2624855609778291d3e9d0bfa",
+    "knowledge_base/project_rules.json": "95062cd9d89ab3bbd107ce2bbb10b540d746ba7a7b6fc8c552b1e06e8927a529",
+    "scripts/acceptance_cases.py": "e9b74caeaf273a598ec384b8410574310ad1ae8217ccd77bc806f03ec4041e7b",
+    "scripts/evaluate_acceptance.py": "05831e8990c455cb7f4033df18bbfc8cfb687937db66f459a937ae0a07b0dd06",
+    "evaluation/baselines/v2_0/suite.json": "fa48a003085a5fa590ecf6c9bb01c444d38968a29f8fec5febca0d7647b84a01",
+    "scripts/evaluate_v2_baseline.py": "231a0b6d222fc9f445049fc30234a7452373bd014f015a5a8e5489f2636dcfcd",
+    "scripts/v2_baseline_replay.py": "c3a3cdf2aa3116e43fb668bacc1cc2114bd9e8da106967ecfd16be889df55bdf",
+    "evaluation/holdout/m6_t28/manifest.json": "e9fc336620c5b575f3fcb08b19cb6ceb4495dc2be8a195d088ec53598b9d3a11",
+    "evaluation/dev_cases.json": "e8736d8d53591232846c5519b425ceac1a0fb588d456dcd0fd72e4c7a4dec050",
+    "app/web/assets/demo.css": "ec0547f1fa9a6265ea8fdc7a47c3e2afa07c8498acf020ab04c6ffeef6f39533",
+    "app/web/assets/demo.js": "85bad54cef9ab795ea3b7e5abf135278d6ae2ed41955839df47e01c470035034"
+  },
+  "data_version": "m6-t28-v1",
+  "policy_version": 1,
+  "workflow_corpus_version": 2,
+  "embedding": {
+    "model": "BAAI/bge-small-zh-v1.5",
+    "revision": "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59"
+  },
+  "git_head": "3a2c8ea0d63c7b5ed267c83ae15c278059217321",
+  "frozen_at": "2026-12-07T14:51:35.427894+00:00",
+  "source_archive_sha256": "b3ecb965fe4ed2650f04d9433bea2f42e8fd98a16f281b9e2e4f0e22f15a5a6a"
+}

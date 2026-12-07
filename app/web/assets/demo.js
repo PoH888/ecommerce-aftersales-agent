@@ -8,7 +8,7 @@ const view = {
 const loginSignal = "aftersales:account-changed";
 const businessNames = { RETURN: "退货", LOGISTICS_EXCEPTION: "物流异常" };
 const conversationLabels = {
-  IDLE: "可以发起或继续申请",
+  IDLE: "",
   RUNNING: "会话正在处理，可刷新状态查看进度",
   WAITING_FOR_INPUT: "等待补充信息",
   WAITING_FOR_CONFIRMATION: "等待确认",
@@ -17,6 +17,24 @@ const conversationLabels = {
 };
 const turnLabels = { RUNNING: "处理中", SUCCEEDED: "处理完成", FAILED: "处理失败", INTERRUPTED: "已中断" };
 const formatDate = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" });
+const compactLayout = matchMedia("(max-width: 48rem)");
+const desktopSidebar = byId("desktop-sidebar");
+const mobileSidebar = byId("mobile-sidebar");
+const sidebarToggle = byId("sidebar-toggle");
+
+function syncSidebar() {
+  const compact = compactLayout.matches;
+  const sidebar = compact ? mobileSidebar : desktopSidebar;
+  const content = byId("sidebar-content");
+  if (content.parentElement !== sidebar) {
+    const hadFocus = content.contains(document.activeElement);
+    mobileSidebar.close();
+    sidebar.append(content);
+    if (hadFocus) sidebarToggle.focus();
+  }
+  sidebarToggle.setAttribute("aria-controls", sidebar.id);
+  sidebarToggle.setAttribute("aria-expanded", String(compact ? mobileSidebar.open : !desktopSidebar.hidden));
+}
 
 class ApiError extends Error {
   constructor(status, payload) {
@@ -131,6 +149,7 @@ function openSource(sourceId, version) {
 }
 
 function openTicket(ticketId) {
+  mobileSidebar.close();
   return run("正在读取工单详情…", async () => {
     const ticket = await api(`/tickets/${encodeURIComponent(ticketId)}`);
     const fields = element("dl", undefined, "fields");
@@ -153,19 +172,16 @@ function openTicket(ticketId) {
 
 function renderMessages(messages) {
   const list = byId("messages");
-  if (list.renderedMessages === messages) return;
+  if (list.renderedMessages === messages) return false;
   list.renderedMessages = messages;
-  if (!messages?.length) {
-    list.replaceChildren(element("li", "描述你遇到的售后问题，助手会提示接下来的操作。", "empty muted"));
-    return;
-  }
-  list.replaceChildren(...messages.map(({ role, content }) => {
+  list.hidden = !messages?.length;
+  list.replaceChildren(...(messages ?? []).map(({ role, content }) => {
     const item = element("li", undefined, role === "user" ? "user" : "assistant");
     // 回复、原因和原文都当作纯文本写入，避免把资料或模型内容交给 HTML 解析器。
     item.append(element("p", role === "user" ? "你" : "售后助手", "author"), element("p", content, "body"));
     return item;
   }));
-  list.scrollTop = list.scrollHeight;
+  return true;
 }
 
 function renderSources(proposal) {
@@ -183,7 +199,8 @@ function renderSources(proposal) {
   const links = Array.from(sources.values(), ({ source_id, version, label }) => actionButton(
     `${label ?? source_id}\n查看原文 · 版本 ${version}`, () => openSource(source_id, version),
   ));
-  byId("sources").replaceChildren(...(links.length ? links : [element("p", "本轮暂无引用。", "muted")]));
+  byId("policy-references").hidden = !links.length;
+  byId("sources").replaceChildren(...links);
 }
 
 function render() {
@@ -191,13 +208,23 @@ function render() {
   const proposal = view.conversationUnavailable ? null : conversation?.proposal;
   const batch = view.conversationUnavailable ? null : conversation?.candidate_batch;
   const submission = view.submission;
-  byId("workspace").hidden = !view.user;
-  byId("welcome").hidden = Boolean(view.user);
+  const messages = conversation?.messages ?? null;
+  const signedIn = Boolean(view.user);
+  const accountForm = byId("account-form");
+  const accountSlot = byId(signedIn ? "toolbar-account" : "welcome-account");
+  if (accountForm.parentElement !== accountSlot) accountSlot.append(accountForm);
+  byId("workspace").hidden = !signedIn;
+  byId("welcome").hidden = signedIn;
   byId("switch-account").textContent = view.user ? "切换" : "进入";
+  byId("current-conversation").hidden = !signedIn;
+  const firstMessage = messages?.find(({ role }) => role === "user");
+  byId("conversation-label").textContent = firstMessage?.content.split("\n", 1)[0].trim() || "新对话";
+  const hasContent = Boolean(messages?.length || batch || proposal || submission);
+  byId("chat-start").hidden = hasContent;
   byId("conversation-status").textContent = view.conversationUnavailable
     ? "会话状态暂不可用，请刷新后继续"
     : conversationLabels[conversation?.status ?? "IDLE"];
-  renderMessages(conversation?.messages ?? null);
+  const messagesChanged = renderMessages(messages);
 
   byId("candidates").hidden = !batch;
   byId("candidate-list").replaceChildren(...(batch?.orders ?? []).map((order) => actionButton(
@@ -222,28 +249,38 @@ function render() {
     `${businessNames[ticket.business_type]} · ${ticket.order_id}\n工单编号 ${ticket.ticket_id}`,
     () => openTicket(ticket.ticket_id),
   ));
-  const emptyText = view.tickets === null ? "尚未读取工单，请刷新状态。" : "暂无已提交的工单。";
+  let emptyText = "暂无已提交的工单。";
+  if (!signedIn) emptyText = "选择账号后可查看工单。";
+  else if (view.tickets === null) emptyText = "尚未读取工单，请刷新状态。";
   byId("tickets").replaceChildren(...(tickets?.length ? tickets : [element("p", emptyText, "muted")]));
 
   const turn = view.turn;
+  byId("execution").hidden = !turn && !view.saved.pendingMessage;
   byId("summary").textContent = view.saved.pendingMessage ? "消息结果待核查。可以刷新状态或用原消息重试。"
     : turn ? `${turnLabels[turn.status]} · 模型调用 ${turn.model_calls} 次 · 工具调用 ${turn.tool_calls} 次`
     : "发送消息后可查看本轮调用情况。";
   syncControls();
+  if (messagesChanged) {
+    const scroll = byId("chat-scroll");
+    scroll.scrollTop = hasContent ? scroll.scrollHeight : 0;
+  }
 }
 
 function syncControls() {
   const busy = view.busy;
   const waiting = view.conversationUnavailable || view.conversation?.status === "RUNNING";
   const hasPending = Boolean(view.saved.pendingMessage);
-  for (const button of document.querySelectorAll("#workspace button")) button.disabled = busy;
+  const message = byId("message");
+  for (const button of document.querySelectorAll("#workspace button, #tickets button")) button.disabled = busy;
+  byId("new-conversation").disabled = busy || !view.user;
   byId("account").disabled = busy || !view.accounts.length;
   byId("switch-account").disabled = busy || !byId("account").value || byId("account").value === view.user?.id;
   byId("refresh").disabled = busy;
-  byId("message").disabled = busy || waiting || hasPending;
-  byId("send").disabled = busy || waiting || hasPending;
+  message.disabled = busy || waiting || hasPending;
+  byId("send").disabled = message.disabled || !message.value.trim();
   byId("retry-message").hidden = !hasPending;
   byId("retry-message").disabled = busy || waiting;
+  for (const button of document.querySelectorAll("[data-prompt]")) button.disabled = message.disabled;
 }
 
 async function run(waiting, action) {
@@ -251,10 +288,9 @@ async function run(waiting, action) {
   view.busy = true;
   syncControls();
   setNotice(waiting);
-  if (view.user) byId("conversation-status").textContent = waiting;
   try {
     const message = await action();
-    setNotice(message ?? (view.user ? `当前账号 ${view.user.display_name}` : "请选择演示账号。"));
+    setNotice(message ?? "");
   } catch (error) {
     if (error.status === 401) setUser(null);
     setNotice(error instanceof ApiError ? error.message : "页面操作遇到问题，请刷新状态。", true);
@@ -425,29 +461,57 @@ async function restore() {
 }
 
 byId("account").addEventListener("change", syncControls);
-byId("account-form").addEventListener("submit", (event) => {
+byId("account-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const userId = byId("account").value;
   if (!userId || userId === view.user?.id) return;
-  run("正在切换演示账号…", async () => {
+  await run("正在切换演示账号…", async () => {
     clearWorkspace();
     const user = await api("/demo-login", { method: "POST", body: { user_id: userId } });
     localStorage.setItem(loginSignal, crypto.randomUUID());
     setUser(user);
     await reloadWorkspace();
   });
+  if (view.user?.id === userId) byId("chat-scroll").focus({ preventScroll: true });
 });
 
+compactLayout.addEventListener("change", syncSidebar);
+sidebarToggle.addEventListener("click", () => {
+  if (compactLayout.matches) {
+    mobileSidebar.showModal();
+  } else {
+    desktopSidebar.hidden = !desktopSidebar.hidden;
+  }
+  syncSidebar();
+});
+byId("sidebar-close").addEventListener("click", () => mobileSidebar.close());
+mobileSidebar.addEventListener("close", syncSidebar);
+mobileSidebar.addEventListener("click", (event) => {
+  if (event.target === mobileSidebar) mobileSidebar.close();
+});
+
+for (const button of document.querySelectorAll("[data-prompt]")) {
+  button.addEventListener("click", () => {
+    const message = byId("message");
+    if (!message.value.trim()) message.value = button.dataset.prompt;
+    message.focus();
+    syncControls();
+  });
+}
+byId("message").addEventListener("input", syncControls);
 byId("message-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const message = byId("message").value.trim();
   if (message) sendTurn("messages", { message });
 });
 byId("refresh").addEventListener("click", () => run("正在读取最新状态…", restore));
-byId("new-conversation").addEventListener("click", () => run("正在创建会话…", async () => {
-  await createConversation();
-  byId("message").value = "";
-}));
+byId("new-conversation").addEventListener("click", () => {
+  mobileSidebar.close();
+  return run("正在创建会话…", async () => {
+    await createConversation();
+    byId("message").value = "";
+  });
+});
 byId("retry-message").addEventListener("click", () => run("正在核查原消息…", () => submitTurn(view.saved.pendingMessage)));
 byId("confirm").addEventListener("click", confirmProposal);
 byId("cancel").addEventListener("click", () => run("正在取消方案…", async () => {
@@ -475,4 +539,5 @@ window.addEventListener("storage", (event) => {
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) window.location.reload();
 });
+syncSidebar();
 run("正在读取演示账号…", restore);

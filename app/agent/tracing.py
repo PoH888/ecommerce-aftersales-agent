@@ -133,6 +133,7 @@ class TurnTrace(BaseModel):
         cited_sources: 已通过引用核对的资料编号和版本，供页面回查。
         aftersales_status: 本轮实际得到的订单查验结果或售后资格结论。
             只追问信息时为 None。
+        trace_id: OpenTelemetry 链路编号，旧记录或未启用追踪时为空。
     """
     model_config = ConfigDict(strict=True, extra="forbid")
 
@@ -158,6 +159,7 @@ class TurnTrace(BaseModel):
     aftersales_status: Literal[
         "ORDER_UNAVAILABLE", "ELIGIBLE", "INELIGIBLE", "UNDETERMINED"
     ] | None = None
+    trace_id: str | None = None
 
     # 保存进程内的计时起点，供结束时计算耗时
     _started_clock: float = PrivateAttr(default_factory=perf_counter)

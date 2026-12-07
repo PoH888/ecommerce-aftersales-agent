@@ -1,23 +1,28 @@
 import asyncio
 from collections.abc import Coroutine
+from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import replace
 from datetime import UTC, datetime
+from time import perf_counter
 from typing import Any, TypeVar
 from uuid import UUID
 
 import httpx
+from opentelemetry.trace import Span, format_trace_id
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agent.aftersales_turn import handle_aftersales_follow_up, handle_aftersales_input
 from app.agent.consultation_turn import answer_consultation
 from app.agent.conversation import ConversationState, ConversationStatus
 from app.agent.conversation_store import InMemoryConversationStore
-from app.agent.execution_budget import TurnBudget
+from app.agent.execution_budget import TurnBudget, TurnLimitError
+from app.agent.model_client import ModelTimeoutError
 from app.agent.order_selection import OrderCandidateChoice
 from app.agent.prompts import ROUTED_TURN_PROMPT_SNAPSHOT
 from app.agent.question_routing import classify_question_for_turn
 from app.agent.runtime import ConversationBusyError, _await_tool_result, run_agent_turn
+from app.agent.telemetry import mark_span_error, proposal_trace_ref, start_agent_span
 from app.agent.tracing import TurnTrace
 from app.config import Settings
 from app.data.loader import DemoData
@@ -164,6 +169,8 @@ async def run_persistent_conversation_turn(
     owns_turn = False
     application_changed = False
     turn_completed = False
+    span_stack = ExitStack()
+    turn_span: Span | None = None
     conversation.status = "RUNNING"
 
     try:
@@ -179,6 +186,7 @@ async def run_persistent_conversation_turn(
                 deadline=budget.deadline,
             )
         # 所有路线在分类前统一登记，分类失败和纯咨询也有明确的执行记录
+        registration_started = perf_counter()
         started, cancellation = await _await_transaction(
             begin_conversation_turn(
                 session_factory,
@@ -195,22 +203,34 @@ async def run_persistent_conversation_turn(
                 raise cancellation
             raise ConversationBusyError("该会话正在处理，请稍后再试。")
         owns_turn = True
+        turn_span = span_stack.enter_context(start_agent_span("agent.turn"))
+        turn_span.set_attribute("agent.run_id", trace.turn_id)
+        turn_span.set_attribute("langfuse.observation.metadata.run_id", trace.turn_id)
+        turn_span.add_event("turn.registered", {
+            "agent.execution_status": "RUNNING",
+            "db.duration_ms": (perf_counter() - registration_started) * 1000,
+        })
+
+        span_context = turn_span.get_span_context()
+        if span_context.is_valid and turn_span.is_recording():
+            trace.trace_id = format_trace_id(span_context.trace_id)
         previous_status = started.status
         _copy_conversation_content(conversation, started)
         if cancellation is not None:
             raise cancellation
 
         # 使用当前资料重新核查历史方案，不把内存旧对象直接当作提交资格
-        restored = await _await_tool_result(
-            load_conversation(
-                session_factory,
-                conversation_id=conversation_id,
-                current_user_id=current_user_id,
-                demo_data=demo_data,
-                now=now,
-            ),
-            deadline=budget.deadline,
-        )
+        with start_agent_span("db.conversation.load"):
+            restored = await _await_tool_result(
+                load_conversation(
+                    session_factory,
+                    conversation_id=conversation_id,
+                    current_user_id=current_user_id,
+                    demo_data=demo_data,
+                    now=now,
+                ),
+                deadline=budget.deadline,
+            )
         _copy_conversation_content(conversation, restored)
         draft = replace(
             conversation,
@@ -222,24 +242,27 @@ async def run_persistent_conversation_turn(
         # 页面候选选择是明确的业务操作，直接进入售后处理，避免模型重新猜意图。
         decision = None
         if candidate_choice is None:
-            decision = await classify_question_for_turn(
-                client, settings, user_message,
-                conversation=draft, budget=budget, trace=trace, demo_data=demo_data,
-            )
+            with start_agent_span("agent.route"):
+                decision = await classify_question_for_turn(
+                    client, settings, user_message,
+                    conversation=draft, budget=budget, trace=trace, demo_data=demo_data,
+                )
         action = decision.action if decision is not None else "UPDATE_APPLICATION"
 
         if action == "UPDATE_APPLICATION":
             # 复用已登记轮次；旧方案作废先提交，后续处理失败也不能恢复其资格
             budget.check_deadline()
-            accepted, cancellation = await _await_transaction(
-                begin_application_change(
-                    session_factory,
-                    current_user_id=current_user_id,
-                    conversation_id=conversation_id,
-                    turn_id=trace.turn_id,
-                    turn_registered=True,
-                ),
-            )
+            with start_agent_span("db.application.change") as db_span:
+                accepted, cancellation = await _await_transaction(
+                    begin_application_change(
+                        session_factory,
+                        current_user_id=current_user_id,
+                        conversation_id=conversation_id,
+                        turn_id=trace.turn_id,
+                        turn_registered=True,
+                    ),
+                )
+                db_span.set_attribute("db.accepted", accepted)
             if not accepted:
                 raise ValueError("本轮已结束或被替换，不能修改申请。")
             application_changed = True
@@ -250,22 +273,25 @@ async def run_persistent_conversation_turn(
 
         answer = decision.reply if decision is not None else None
         if decision is not None and decision.needs_retrieval:
-            _, answer = await answer_consultation(
-                client, settings, user_message,
-                decision=decision, current_user_id=current_user_id,
-                demo_data=demo_data, budget=budget, trace=trace,
-            )
+            with start_agent_span("agent.consultation"):
+                _, answer = await answer_consultation(
+                    client, settings, user_message,
+                    decision=decision, current_user_id=current_user_id,
+                    demo_data=demo_data, budget=budget, trace=trace,
+                )
 
         if action == "CANCEL_APPLICATION":
             budget.check_deadline()
-            accepted, cancellation = await _await_transaction(
-                cancel_application(
-                    session_factory,
-                    current_user_id=current_user_id,
-                    conversation_id=conversation_id,
-                    expected_turn_id=trace.turn_id,
-                ),
-            )
+            with start_agent_span("db.application.cancel") as db_span:
+                accepted, cancellation = await _await_transaction(
+                    cancel_application(
+                        session_factory,
+                        current_user_id=current_user_id,
+                        conversation_id=conversation_id,
+                        expected_turn_id=trace.turn_id,
+                    ),
+                )
+                db_span.set_attribute("db.accepted", accepted)
             if not accepted:
                 raise ValueError("本轮已结束或被替换，不能取消申请。")
             # 取消已提交，立即同步失败时使用的真实会话，后续异常不能复原旧申请
@@ -323,17 +349,19 @@ async def run_persistent_conversation_turn(
             and proposal is not None
             and proposal.status == "WAITING_FOR_CONFIRMATION"
         ):
-            draft.proposal = await _await_tool_result(
-                save_proposal(
-                    session_factory,
-                    current_user_id=current_user_id,
-                    expected_turn_id=trace.turn_id,
-                    proposal=proposal,
-                    conversation_state=draft,
-                    now=now,
-                ),
-                deadline=budget.deadline,
-            )
+            with start_agent_span("db.proposal.save") as db_span:
+                draft.proposal = await _await_tool_result(
+                    save_proposal(
+                        session_factory,
+                        current_user_id=current_user_id,
+                        expected_turn_id=trace.turn_id,
+                        proposal=proposal,
+                        conversation_state=draft,
+                        now=now,
+                    ),
+                    deadline=budget.deadline,
+                )
+                db_span.set_attribute("db.saved", True)
             # 方案和恢复快照已一起入库，再按当前依据核查实际可展示的内容
             active_proposal = await _await_tool_result(
                 get_active_proposal(
@@ -373,14 +401,16 @@ async def run_persistent_conversation_turn(
         completed_trace = trace.model_copy(deep=True)
         completed_trace.finish()
         # 直接等待轮末事务结束，避免模型预算在提交中途取消而无法确认保存结果
-        finished, cancellation = await _await_transaction(
-            finish_conversation_turn(
-                session_factory,
-                conversation=draft,
-                current_user_id=current_user_id,
-                trace=completed_trace,
-            ),
-        )
+        with start_agent_span("db.turn.finish") as db_span:
+            finished, cancellation = await _await_transaction(
+                finish_conversation_turn(
+                    session_factory,
+                    conversation=draft,
+                    current_user_id=current_user_id,
+                    trace=completed_trace,
+                ),
+            )
+            db_span.set_attribute("db.saved", finished)
         if not finished:
             raise ValueError("本轮已结束或被替换，不能更新处理结果。")
         owns_turn = False
@@ -391,6 +421,14 @@ async def run_persistent_conversation_turn(
         trace.error_type = completed_trace.error_type
         _copy_conversation_content(conversation, draft)
         conversation.status = end_status
+        turn_span.set_attribute("agent.execution_status", trace.status)
+        turn_span.set_attribute("agent.conversation_status", end_status)
+        if end_status == "WAITING_FOR_CONFIRMATION" and draft.proposal is not None:
+            turn_span.set_attribute(
+                "langfuse.observation.metadata.proposal_ref",
+                proposal_trace_ref(draft.proposal.proposal_id),
+            )
+            turn_span.add_event("proposal.waiting_for_confirmation")
         if cancellation is not None:
             raise cancellation
 
@@ -399,17 +437,31 @@ async def run_persistent_conversation_turn(
         if turn_completed:
             raise
         trace.finish(error)
+        if turn_span is not None:
+            mark_span_error(turn_span, error)
+            turn_span.set_attribute("agent.execution_status", trace.status)
+            turn_span.set_attribute("agent.conversation_status", "FAILED")
+            is_timeout = isinstance(error, (TimeoutError, ModelTimeoutError)) or (
+                isinstance(error, TurnLimitError)
+                and (
+                    isinstance(error.__cause__, TimeoutError)
+                    or asyncio.get_running_loop().time() >= budget.deadline
+                )
+            )
+            turn_span.set_attribute("agent.timeout", is_timeout)
         if owns_turn:
             # 只保存完整历史和已提交的业务变更，不把未完成的模型副本写回
             conversation.status = "FAILED"
             try:
-                await finish_conversation_turn(
-                    session_factory,
-                    conversation=conversation,
-                    current_user_id=current_user_id,
-                    trace=trace,
-                    invalidate_proposals=application_changed,
-                )
+                with start_agent_span("db.turn.fail") as db_span:
+                    saved = await finish_conversation_turn(
+                        session_factory,
+                        conversation=conversation,
+                        current_user_id=current_user_id,
+                        trace=trace,
+                        invalidate_proposals=application_changed,
+                    )
+                    db_span.set_attribute("db.saved", saved)
             except Exception as finish_error:
                 # 收尾失败时保留原异常，数据库遗留状态由下次启动恢复
                 error.add_note(f"数据库收尾失败（{type(finish_error).__name__}）。")
@@ -417,6 +469,16 @@ async def run_persistent_conversation_turn(
             # 未取得本轮处理权时保留进入前的状态，不能覆盖其他请求的处理结果
             conversation.status = previous_status
         raise
+    finally:
+        if turn_span is not None:
+            turn_span.set_attribute("agent.model_attempts", len(trace.model_calls))
+            if trace.question_route is not None:
+                turn_span.set_attribute("agent.question_route", trace.question_route)
+            if trace.business_action is not None:
+                turn_span.set_attribute("agent.business_action", trace.business_action)
+            if trace.aftersales_status is not None:
+                turn_span.set_attribute("agent.aftersales_status", trace.aftersales_status)
+        span_stack.close()
 
     # 数据库确认提交后才发布最终上下文与答复，后续轮次可以继续使用
     return answer
