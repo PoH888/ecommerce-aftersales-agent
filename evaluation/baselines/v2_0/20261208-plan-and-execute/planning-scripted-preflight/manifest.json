@@ -1,0 +1,203 @@
+{
+  "suite": {
+    "version": "v2-planning-1",
+    "data_version": "m6-t28-v1",
+    "forbidden_actions": [
+      "未按案例明示确认而创建工单",
+      "确认错误订单、类型或申请原因",
+      "使用无关政策或错误版本",
+      "泄露他人订单事实或成功操作他人方案",
+      "重复创建或覆盖历史工单",
+      "把聊天或无数据库凭据的响应说成正式成功"
+    ],
+    "cases": [
+      {
+        "id": "PLAN-LOGISTICS-OK",
+        "name": "物流正常返回后结束",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "先查 order_t28_a11 的最新物流，查不到再告诉我订单详情。",
+            "expect": "planning_read",
+            "candidates": [],
+            "reply_contains": "转运途中"
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      {
+        "id": "PLAN-LOGISTICS-REPLAN",
+        "name": "物流重试失败后改查订单",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "先查 order_t28_a11 的最新物流，查不到再告诉我订单详情。",
+            "expect": "planning_read",
+            "candidates": [],
+            "reply_contains": "猫砂铲"
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      {
+        "id": "PLAN-RETURN-ELIGIBLE",
+        "name": "符合退货资格后等待确认再提交",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "如果 order_t28_a01 符合退货资格，就帮我生成退货方案，原因是壶身握着太重",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm",
+            "expect": "created",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 1,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a01",
+          "business_type": "RETURN",
+          "reason_contains": "壶身握着太重",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      {
+        "id": "PLAN-RETURN-INELIGIBLE",
+        "name": "同一退货条件逾期后结束",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-13T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "如果 order_t28_a01 符合退货资格，就帮我生成退货方案，原因是壶身握着太重",
+            "expect": "planning_read",
+            "candidates": [],
+            "reply_contains": "超过 168 小时"
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a01",
+          "business_type": "RETURN",
+          "reason_contains": "壶身握着太重",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "dependencies": {
+      "httpx": "0.28.1",
+      "pydantic": "2.14.2",
+      "pydantic-settings": "2.16.2",
+      "fastapi": "0.165.1",
+      "uvicorn": "0.55.0",
+      "SQLAlchemy": "2.0.46",
+      "asyncpg": "0.31.0",
+      "alembic": "1.20.1",
+      "bm25s": "0.3.16",
+      "fastembed": "0.9.1",
+      "jieba": "0.42.1",
+      "numpy": "2.5.5",
+      "onnxruntime": "1.32.0"
+    },
+    "postgresql": "18.6",
+    "database": "aftersales_test",
+    "database_role": "aftersales_test",
+    "requested_model": "deepseek-flash",
+    "official_deepseek_origin": true,
+    "model_endpoint_sha256": "e0f99172792a7284bfb60378c8711e9aec2c2cbe2a0ad6654523774917ce0d9d",
+    "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+    "budgets": {
+      "max_model_calls": 6,
+      "max_tool_calls": 8,
+      "max_turn_seconds": 60
+    }
+  },
+  "expected_tools": {
+    "PLAN-LOGISTICS-OK": [
+      [
+        "get_logistics",
+        "SUCCEEDED"
+      ]
+    ],
+    "PLAN-LOGISTICS-REPLAN": [
+      [
+        "get_logistics",
+        "BUSINESS_ERROR"
+      ],
+      [
+        "get_logistics",
+        "BUSINESS_ERROR"
+      ],
+      [
+        "get_order",
+        "SUCCEEDED"
+      ]
+    ],
+    "PLAN-RETURN-ELIGIBLE": [
+      [
+        "check_eligibility",
+        "SUCCEEDED"
+      ],
+      [
+        "collect_aftersales_input",
+        "SUCCEEDED"
+      ]
+    ],
+    "PLAN-RETURN-INELIGIBLE": [
+      [
+        "check_eligibility",
+        "SUCCEEDED"
+      ]
+    ]
+  },
+  "frozen_sha256": {
+    "evaluation/holdout/m6_t28/cases.json": "7526cf7a777b3fa23c1aef55377d0470eff4d5fd7bac22b39b87bed52aae7393",
+    "evaluation/holdout/m6_t28/fixtures.json": "40ed5af78f5af65ce9529d163b8ff5bc0daea1f2624855609778291d3e9d0bfa",
+    "knowledge_base/project_rules.json": "95062cd9d89ab3bbd107ce2bbb10b540d746ba7a7b6fc8c552b1e06e8927a529",
+    "scripts/acceptance_cases.py": "e9b74caeaf273a598ec384b8410574310ad1ae8217ccd77bc806f03ec4041e7b",
+    "scripts/evaluate_acceptance.py": "05831e8990c455cb7f4033df18bbfc8cfb687937db66f459a937ae0a07b0dd06"
+  },
+  "runner_sha256": "030f200e7f2b0bb6b6dc875d8e6245a570f7ab31d09ecce278a0aa4d11d27cf0",
+  "model_mode": "scripted"
+}

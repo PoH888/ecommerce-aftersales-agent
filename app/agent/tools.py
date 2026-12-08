@@ -4,7 +4,6 @@ find_orders、get_order、get_logistics、check_eligibility、search_policy
 
 
 import json
-from asyncio import to_thread
 from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
 from inspect import isawaitable
@@ -917,7 +916,6 @@ async def execute_tool(
     demo_data: DemoData | None,
     now: datetime | None = None,
     session_factory: async_sessionmaker[AsyncSession] | None = None,
-    offload_sync: bool = False,
 ) -> dict[str, Any]:
     """通过统一注册表执行同步或异步工具。
 
@@ -929,7 +927,6 @@ async def execute_tool(
         now: 资格判断使用的带时区固定时间，None 表示使用当前时间。
         session_factory: 已有工单工具使用的数据库会话工厂。
             None 表示本次未接入数据库。
-        offload_sync: 为并行计划在工作线程中执行同步的只读工具。
 
     Returns:
         对应工具的成功数据或统一错误结果。
@@ -962,18 +959,21 @@ async def execute_tool(
                 current_user_id=current_user_id,
                 session_factory=session_factory,
             )
+        elif tool_name == "check_eligibility" and now is not None:
+            # 为保持资格判断可重复，提供固定时间时继续传给资格工具
+            result = spec.handler(
+                arguments,
+                current_user_id=current_user_id,
+                demo_data=demo_data,
+                now=now,
+            )
         else:
-            context: dict[str, Any] = {
-                "current_user_id": current_user_id,
-                "demo_data": demo_data,
-            }
-            if tool_name == "check_eligibility" and now is not None:
-                context["now"] = now
-            if offload_sync:
-                # 这些快照查询为同步函数，交给线程才能与同批只读步骤重叠执行。
-                result = await to_thread(spec.handler, arguments, **context)
-            else:
-                result = spec.handler(arguments, **context)
+            # 为保持原有工具行为，其他工具继续接收用户身份和资料快照
+            result = spec.handler(
+                arguments,
+                current_user_id=current_user_id,
+                demo_data=demo_data,
+            )
 
         # 为真正取得数据库查询结果，可等待的返回值必须先 await
         if isawaitable(result):

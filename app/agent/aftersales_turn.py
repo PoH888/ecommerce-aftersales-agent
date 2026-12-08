@@ -13,7 +13,6 @@ from app.agent.order_selection import (
     build_order_candidate_batch,
     is_order_number_reply,
     mentioned_order_ids,
-    order_id_from_reply,
     resolve_order_selection,
 )
 from app.agent.telemetry import start_agent_span
@@ -244,21 +243,6 @@ _LOGISTICS_STOP_PATTERN = re.compile(
 )
 _REASON_LABEL = re.compile(r"^(?:退货|申请|售后|物流异常)?原因\s*(?:是|为|[:：])\s*(.+)$")
 _HYPOTHETICAL_OR_QUOTED = ("如果", "假如", "假设", "要是", '"', "'", "“", "”", "「", "」", "『", "』")
-
-
-def logistics_delay_reason(user_message: str) -> str | None:
-    """提取独立停滞反馈里的物流原话，带申请动作或条件的请求继续正常分流。"""
-    text = user_message.strip().rstrip("。！？.!?").rstrip()
-    match = _LOGISTICS_DELAY_PATTERN.search(text) or _LOGISTICS_STOP_PATTERN.search(text)
-    if match is None:
-        return None
-    prefix = text[:match.start()].strip().rstrip("，,：:").strip()
-    prefix = prefix.removeprefix("我的").strip().removesuffix("的").strip()
-    if prefix in {"", "物流", "快递", "包裹", "运单", "这单", "我这单", "这笔订单", "我这笔订单"} or (
-        order_id_from_reply(prefix, None) is not None
-    ):
-        return match.group()
-    return None
 
 
 def _reason_clauses(user_message: str) -> list[str]:

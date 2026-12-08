@@ -15,7 +15,7 @@ from app.agent import consultation_turn as consult
 from app.agent.conversation_store import InMemoryConversationStore, ConversationNotFoundError
 from app.agent.execution_budget import TurnBudget, TurnLimitError
 from app.agent.model_client import ModelResponseError, ModelRetryableError
-from app.agent.tracing import ToolCallTrace, TurnTrace
+from app.agent.tracing import TurnTrace
 from app.services.consultation_search import ConsultationChunk
 from app.services.policy_search import PolicyChunk
 from app.services.proposal import create_proposal
@@ -206,28 +206,35 @@ def test_mixed_update_preserves_combined_history():
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("unanswered", ["", "退款多久到账", "发起退货申请后多久能撤回"])
-def test_mixed_action_statement_is_not_an_unanswered_question(unanswered):
+@pytest.mark.parametrize(("action_text", "action_point"), [
+    ("请给 order_a_001 发起退货申请，壶身握着太重。", "order_a_001 发起退货申请，壶身握着太重"),
+    ("发起退货申请", "请给 order_a_001 发起退货申请，壶身握着太重。"),
+])
+def test_mixed_evidence_excludes_the_application_statement(action_text, action_point):
     async def run():
-        instruction = "请给 order_a_001 发起退货申请，壶身握着太重。"
-        mixed = route("MIXED", action="UPDATE_APPLICATION", action_text="发起退货申请")
-        case = _Scenario(mixed, raw=f"{question}{instruction}{unanswered}")
-        case.points = [support(), {
-            "question": instruction, "has_sufficient_evidence": False,
-            "answer": None, "citations": [],
-        }]
-        if unanswered:
-            case.points.append({
-                "question": unanswered, "has_sufficient_evidence": False,
-                "answer": None, "citations": [],
-            })
+        decision = route("MIXED", action="UPDATE_APPLICATION", action_text=action_text)
+        case = _Scenario(decision, raw=question + "请给 order_a_001 发起退货申请，壶身握着太重。")
+        case.points = [support(), {"question": action_point, "has_sufficient_evidence": False}]
 
         answer = await case.run()
-        assert "15分钟" in answer and answer.endswith("请提供订单号。")
-        assert instruction not in answer
-        assert case.trace.evidence_status == ("PARTIAL" if unanswered else "FULL")
-        if unanswered:
-            assert unanswered in answer
+
+        assert case.trace.evidence_status == "FULL" and case.applied == 1
+        assert "15分钟" in answer and "无法确定" not in answer
+
+    asyncio.run(run())
+
+
+def test_mixed_evidence_preserves_a_question_that_overlaps_the_action():
+    async def run():
+        unsupported = "提交退货申请后多久能撤回？"
+        decision = route("MIXED", action="UPDATE_APPLICATION", action_text="提交退货申请")
+        case = _Scenario(decision, raw=question + unsupported + "请给这单提交退货申请。")
+        case.points = [support(), {"question": unsupported, "has_sufficient_evidence": False}]
+
+        answer = await case.run()
+
+        assert case.trace.evidence_status == "PARTIAL" and case.applied == 1
+        assert unsupported in answer and "无法确定" in answer
 
     asyncio.run(run())
 
@@ -251,6 +258,23 @@ def test_conditional_consultation_preserves_application():
         h.points=[{"question":h.raw,"has_sufficient_evidence":False,"answer":None,"citations":[]}]
         await h.run()
         assert h.c.proposal is h.old and h.applied==0
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(("action", "action_text", "message"), [
+    ("UPDATE_APPLICATION", "帮我退货", "如果快递确认丢了，就帮我退货。"),
+    ("CANCEL_APPLICATION", "取消申请", "如果还没送达，就取消申请。"),
+])
+def test_routing_cannot_drop_conditions_on_application_changes(action, action_text, message):
+    async def run():
+        decision = route("BUSINESS_ACTION", action=action, action_text=action_text)
+        case = _Scenario(decision, raw=message)
+        await case.run()
+
+        assert case.trace.question_route == "CLARIFY" and case.trace.business_action == "NONE"
+        assert case.trace.tool_calls == [] and case.applied == 0
+        assert case.c.proposal is case.old and case.c.status == "WAITING_FOR_CONFIRMATION"
 
     asyncio.run(run())
 
@@ -372,14 +396,11 @@ def test_shared_model_budget_is_not_reset():
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("action,planned_application,show_summary", [
-    ("NONE", False, False), ("READ_ONLY_QUERY", False, False),
-    ("VIEW_PROPOSAL", False, True), ("UPDATE_APPLICATION", False, True),
-    ("PLAN_TASK", False, False), ("PLAN_TASK", True, True),
+@pytest.mark.parametrize("action,show_summary", [
+    ("NONE", False), ("READ_ONLY_QUERY", False), ("VIEW_PROPOSAL", True),
+    ("UPDATE_APPLICATION", True),
 ])
-def test_cli_keeps_answer_visible_with_pending_proposal(
-    monkeypatch, capsys, action, planned_application, show_summary,
-):
+def test_cli_keeps_answer_visible_with_pending_proposal(monkeypatch, capsys, action, show_summary):
     """已有方案时仍展示本轮答复，查看或更新时再展示方案摘要。"""
     from scripts import run_agent
 
@@ -391,11 +412,6 @@ def test_cli_keeps_answer_visible_with_pending_proposal(
 
     async def run_once(*args, trace, **kwargs):
         trace.business_action = action
-        if planned_application:
-            trace.tool_calls.append(ToolCallTrace(
-                call_id="planned-application", call_number=1,
-                tool_name=r.AFTERSALES_TOOL_NAME, status="SUCCEEDED",
-            ))
         return "这是本轮咨询或业务答复。"
 
     monkeypatch.setattr(run_agent, "_run_once", run_once)

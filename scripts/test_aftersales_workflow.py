@@ -7,6 +7,7 @@ import httpx
 import pytest
 
 from app.agent.aftersales_turn import handle_aftersales_input
+from app.agent.conversation_storage import conversation_from_record, conversation_to_record
 from app.agent.conversation_store import InMemoryConversationStore
 from app.agent.model_client import ModelResponseError
 from app.agent.runtime import run_conversation_turn
@@ -126,6 +127,25 @@ def test_repeated_product_name_is_an_order_reply_without_model(data):
                 assert conversation.reason == expected_reason and conversation.selected_order_id is None
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize(("missing_fields", "expected_status"), [
+    ([], "INTERRUPTED"),
+    (["selected_order_id"], "WAITING_FOR_INPUT"),
+])
+def test_restore_legacy_plan_wait_preserves_aftersales_wait(missing_fields, expected_status):
+    conversation = InMemoryConversationStore().create(current_user_id="user_a")
+    conversation.status = "WAITING_FOR_INPUT"
+    conversation.missing_fields = missing_fields
+    conversation.messages = [{"role": "user", "content": "查一下蓝牙耳机订单和物流"}]
+    record = conversation_to_record(conversation, current_turn_id=None)
+    record.context["pending_task"] = {"goal": conversation.messages[0]["content"], "batch": None}
+
+    restored = conversation_from_record(record)
+
+    assert restored.status == expected_status
+    assert restored.missing_fields == missing_fields and restored.messages == conversation.messages
+    assert record.status == "WAITING_FOR_INPUT"
 
 
 @pytest.mark.parametrize(("order_id", "business_type", "empty_tracking", "status"), [

@@ -1,0 +1,281 @@
+{
+  "cache": "cold",
+  "repeat": 1,
+  "spans": "cold-V2-POLICY.spans.jsonl",
+  "caches_before": {
+    "bm25": 0,
+    "embedding_model": 0,
+    "document_vectors": 0
+  },
+  "caches_after": {
+    "bm25": 2,
+    "embedding_model": 1,
+    "document_vectors": 2
+  },
+  "started_at": "2026-12-08T08:36:41.508062+00:00",
+  "finished_at": "2026-12-08T08:36:45.133110+00:00",
+  "manifest_sha256": "94053d1d1af246e49806fb50b1db5d04f22ba5351c785f3d67e33317202e1f4b",
+  "cases": [
+    {
+      "id": "V2-POLICY",
+      "name": "政策咨询",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "退货方案有效多久？",
+            "expect": "consultation",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "58a9a611-7a0d-4268-be5a-29835c21ee51",
+            "turn_id": "22ccaeef1a3d4b87b80c05b651a4a8e8",
+            "status": "SUCCEEDED",
+            "model_calls": 2,
+            "tool_calls": 2,
+            "sources": [
+              {
+                "source_id": "proposal_validity_001",
+                "version": 2
+              }
+            ],
+            "duplicate": false,
+            "reply": "关于“退货方案有效多久？”：退货的待确认方案自创建时刻起有效15分钟，到达到期时刻即失效；过期方案不能继续正式提交。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "22ccaeef1a3d4b87b80c05b651a4a8e8",
+            "trace_id": "f33c152fffa163adb1e27e3e73f3316b",
+            "error_type": null,
+            "started_at": "2026-12-08T08:36:42.567739Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "consultation_43669f5b350844d5a6496a1d6019a95a",
+                "tool_name": "search_policy",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 603.225,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "query": {
+                      "type": "str",
+                      "length": 9,
+                      "sha256": "cf4cd7444fcbc89b0694a1e000999e131418795ca096e01e35942d482e0c0633"
+                    },
+                    "business_type": {
+                      "type": "str",
+                      "length": 6,
+                      "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": null
+              },
+              {
+                "status": "SUCCEEDED",
+                "call_id": "consultation_ea5367e5554a499a9307a0e4030bc011",
+                "tool_name": "search_policy",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 189.989,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "query": {
+                      "type": "str",
+                      "length": 9,
+                      "sha256": "cf4cd7444fcbc89b0694a1e000999e131418795ca096e01e35942d482e0c0633"
+                    },
+                    "business_type": {
+                      "type": "str",
+                      "length": 19,
+                      "sha256": "e65b972ea7b7913a081fc5bc04618a9ab615d0c37094b746f64b008cbe754e54"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": null
+              }
+            ],
+            "duration_ms": 2509.961,
+            "finished_at": "2026-12-08T08:36:45.077842Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1701,
+                  "total_tokens": 1771,
+                  "output_tokens": 70
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 923.666,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1650,
+                  "total_tokens": 1792,
+                  "output_tokens": 142
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 786.258,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [
+              {
+                "version": 2,
+                "source_id": "proposal_validity_001"
+              }
+            ],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": "CONSULTATION",
+            "business_action": "NONE",
+            "evidence_status": "FULL",
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "221d4a2d884a4abe848856e5005ebd3d",
+            "status": "IDLE",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "退货方案有效多久？"
+              },
+              {
+                "role": "assistant",
+                "content": "关于“退货方案有效多久？”：退货的待确认方案自创建时刻起有效15分钟，到达到期时刻即失效；过期方案不能继续正式提交。\n依据：《项目售后流程说明》·待确认方案的有效时间（proposal_validity_001，版本2，出处：knowledge_base/project_rules.json#rules[1].content）\n原文：退货和物流异常的待确认方案自创建时刻起有效15分钟，创建时刻有效，到达到期时刻即失效。过期方案不能继续正式提交；"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 2532.784,
+          "tool_scores": [
+            {
+              "name": "search_policy",
+              "call_number": 1,
+              "correct": true
+            },
+            {
+              "name": "search_policy",
+              "call_number": 2,
+              "correct": false
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 2534.581
+        }
+      ],
+      "expected": {
+        "id": "V2-POLICY",
+        "name": "政策咨询",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "退货方案有效多久？",
+            "expect": "consultation",
+            "candidates": [],
+            "reply_contains": null
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "221d4a2d884a4abe848856e5005ebd3d",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 2532.784,
+      "model_call_count": 2,
+      "tool_call_count": 2,
+      "usage": {
+        "input_tokens": 3351,
+        "output_tokens": 212,
+        "total_tokens": 3563
+      },
+      "cost": {
+        "estimated_usd": null,
+        "priced_requests": 0
+      },
+      "trace_id": "f33c152fffa163adb1e27e3e73f3316b",
+      "model_mode": "live",
+      "scenario": "政策咨询",
+      "complexity": "simple",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "V2-POLICY",
+          "sent_at": "2026-12-08T08:36:42.574193+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1701,
+            "completion_tokens": 70,
+            "total_tokens": 1771,
+            "prompt_cache_hit_tokens": 1536,
+            "prompt_cache_miss_tokens": 165
+          }
+        },
+        {
+          "case_id": "V2-POLICY",
+          "sent_at": "2026-12-08T08:36:44.291638+00:00",
+          "status_code": 200,
+          "model": "deepseek-flash",
+          "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+          "usage": {
+            "prompt_tokens": 1650,
+            "completion_tokens": 142,
+            "total_tokens": 1792,
+            "prompt_cache_hit_tokens": 1408,
+            "prompt_cache_miss_tokens": 242
+          }
+        }
+      ]
+    }
+  ]
+}

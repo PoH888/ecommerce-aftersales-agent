@@ -11,7 +11,6 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agent.telemetry import setup_tracing, shutdown_tracing
-from app.agent.aftersales_turn import AFTERSALES_TOOL_NAME
 from app.agent.consultation_turn import ConsultationSearchError
 from app.agent.conversation import ConversationState
 from app.agent.conversation_store import InMemoryConversationStore
@@ -184,16 +183,10 @@ async def _run_logged_turn(
 
         # 本轮咨询答复必须展示；已有方案不能覆盖用户刚问的问题。
         print(answer)
-        show_proposal = trace.business_action not in {"NONE", "READ_ONLY_QUERY"}
-        if trace.business_action == "PLAN_TASK":
-            show_proposal = any(
-                call.tool_name == AFTERSALES_TOOL_NAME and call.status == "SUCCEEDED"
-                for call in trace.tool_calls
-            )
         if (
             conversation.status == "WAITING_FOR_CONFIRMATION"
             and proposal is not None
-            and show_proposal
+            and trace.business_action not in {"NONE", "READ_ONLY_QUERY"}
         ):
             if proposal.is_active(now=datetime.now(UTC)):
                 print(_format_proposal_summary(proposal))

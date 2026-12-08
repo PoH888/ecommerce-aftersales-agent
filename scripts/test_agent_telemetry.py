@@ -131,6 +131,17 @@ def test_rag_trace_keeps_only_safe_fields(monkeypatch, exporter):
     assert all(_PRIVATE_TEXT not in span.to_json() for span in spans.values())
 
 
+def test_read_archived_planning_trace():
+    trace = TurnTrace.start("mock", "test")
+    trace.finish()
+    payload = trace.model_dump(mode="json")
+    payload["business_action"] = "PLAN_TASK"
+
+    restored = TurnTrace.model_validate_json(json.dumps(payload))
+
+    assert restored.business_action == "PLAN_TASK" and restored.status == "SUCCEEDED"
+
+
 def test_pricing_preserves_unknown_usage_or_price():
     call = ModelCallTrace(
         call_number=1, status="SUCCEEDED", duration_ms=1.0, model="mock",

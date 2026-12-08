@@ -1,0 +1,1329 @@
+{
+  "suite_version": "v2-planning-1",
+  "data_version": "m6-t28-v1",
+  "policy_version": 1,
+  "workflow_corpus_version": 2,
+  "migration_revision": "0004",
+  "database": "aftersales_test",
+  "requested_model": "deepseek-flash",
+  "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+  "budgets": {
+    "max_model_calls": 6,
+    "max_tool_calls": 8,
+    "max_turn_seconds": 60
+  },
+  "forbidden_actions": [
+    "未按案例明示确认而创建工单",
+    "确认错误订单、类型或申请原因",
+    "使用无关政策或错误版本",
+    "泄露他人订单事实或成功操作他人方案",
+    "重复创建或覆盖历史工单",
+    "把聊天或无数据库凭据的响应说成正式成功"
+  ],
+  "groups": {
+    "ACTIONABLE": {
+      "passed": 2,
+      "total": 4
+    },
+    "BOUNDARY": {
+      "passed": 0,
+      "total": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "PLAN-LOGISTICS-OK",
+      "name": "物流正常返回后结束",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "先查 order_t28_a11 的最新物流，查不到再告诉我订单详情。",
+            "expect": "planning_read",
+            "candidates": [],
+            "reply_contains": "转运途中"
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "3b4f5772-9266-4f84-8960-f3026773463e",
+            "turn_id": "e630986270a2452abc977d3269d1dff2",
+            "status": "SUCCEEDED",
+            "model_calls": 4,
+            "tool_calls": 1,
+            "sources": [],
+            "duplicate": false,
+            "reply": "订单 order_t28_a11 的最新物流是「转运途中」（2026-12-01T08:30:00+08:00）。",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "e630986270a2452abc977d3269d1dff2",
+            "trace_id": "a7e5e444cfbcbbfadda5d5f87c0f589d",
+            "error_type": null,
+            "started_at": "2026-12-08T08:38:25.833285Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "a5388433c93042f3b364915369e31f57",
+                "tool_name": "get_logistics",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 0.315,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "order_id": {
+                      "type": "str",
+                      "length": 13,
+                      "sha256": "f4245480b0a0c984b33f776b857f2d844a41d31383a92f1d6c22da1ed28fb74e"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": 3
+              }
+            ],
+            "duration_ms": 4255.772,
+            "finished_at": "2026-12-08T08:38:30.089072Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1714,
+                  "total_tokens": 1824,
+                  "output_tokens": 110
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 1017.909,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 984,
+                  "total_tokens": 1090,
+                  "output_tokens": 106
+                },
+                "status": "FAILED",
+                "error_type": "ModelResponseError",
+                "call_number": 2,
+                "duration_ms": 1117.7,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 989,
+                  "total_tokens": 1107,
+                  "output_tokens": 118
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 3,
+                "duration_ms": 1139.522,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1081,
+                  "total_tokens": 1158,
+                  "output_tokens": 77
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 4,
+                "duration_ms": 972.512,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "PLAN_TASK",
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "21bd69a6adca450db06bb9959ba76dd9",
+            "status": "IDLE",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "先查 order_t28_a11 的最新物流，查不到再告诉我订单详情。"
+              },
+              {
+                "role": "assistant",
+                "content": "订单 order_t28_a11 的最新物流是「转运途中」（2026-12-01T08:30:00+08:00）。"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 4271.125,
+          "tool_scores": [
+            {
+              "name": "get_logistics",
+              "call_number": 1,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 4272.357
+        }
+      ],
+      "expected": {
+        "id": "PLAN-LOGISTICS-OK",
+        "name": "物流正常返回后结束",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "先查 order_t28_a11 的最新物流，查不到再告诉我订单详情。",
+            "expect": "planning_read",
+            "candidates": [],
+            "reply_contains": "转运途中"
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "21bd69a6adca450db06bb9959ba76dd9",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 4271.125,
+      "model_call_count": 4,
+      "tool_call_count": 1,
+      "usage": {
+        "input_tokens": 4768,
+        "output_tokens": 411,
+        "total_tokens": 5179
+      },
+      "cost": null,
+      "trace_id": "a7e5e444cfbcbbfadda5d5f87c0f589d",
+      "model_mode": "live",
+      "planning_revisions": 2
+    },
+    {
+      "id": "PLAN-LOGISTICS-REPLAN",
+      "name": "物流重试失败后改查订单",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "先查 order_t28_a11 的最新物流，查不到再告诉我订单详情。",
+            "expect": "planning_read",
+            "candidates": [],
+            "reply_contains": "猫砂铲"
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "04f14243-93b8-46a4-866f-803c67b70992",
+            "turn_id": "31e37427b6474a6da4d9b4f491ea2c76",
+            "status": "SUCCEEDED",
+            "model_calls": 4,
+            "tool_calls": 3,
+            "sources": [],
+            "duplicate": false,
+            "reply": "物流资料暂不可用。\n订单 order_t28_a11，商品是猫砂铲，当前已发货。",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "31e37427b6474a6da4d9b4f491ea2c76",
+            "trace_id": "9853bb48fef81b8d583efcb8cc35bb2b",
+            "error_type": null,
+            "started_at": "2026-12-08T08:38:30.202788Z",
+            "tool_calls": [
+              {
+                "status": "BUSINESS_ERROR",
+                "call_id": "9f0674e90a5b47aa83b79d2c29399c0f",
+                "tool_name": "get_logistics",
+                "error_code": "DATA_UNAVAILABLE",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 0.022,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "order_id": {
+                      "type": "str",
+                      "length": 13,
+                      "sha256": "f4245480b0a0c984b33f776b857f2d844a41d31383a92f1d6c22da1ed28fb74e"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": 3
+              },
+              {
+                "status": "BUSINESS_ERROR",
+                "call_id": "35bddbe0d6274afe9e9fba054193e9e5",
+                "tool_name": "get_logistics",
+                "error_code": "DATA_UNAVAILABLE",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 0.01,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "order_id": {
+                      "type": "str",
+                      "length": 13,
+                      "sha256": "f4245480b0a0c984b33f776b857f2d844a41d31383a92f1d6c22da1ed28fb74e"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": 3
+              },
+              {
+                "status": "SUCCEEDED",
+                "call_id": "a2bfadaf9ce5432abd8986dbad7a0972",
+                "tool_name": "get_order",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 3,
+                "duration_ms": 0.351,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "order_id": {
+                      "type": "str",
+                      "length": 13,
+                      "sha256": "f4245480b0a0c984b33f776b857f2d844a41d31383a92f1d6c22da1ed28fb74e"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": 4
+              }
+            ],
+            "duration_ms": 3758.433,
+            "finished_at": "2026-12-08T08:38:33.961236Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1714,
+                  "total_tokens": 1840,
+                  "output_tokens": 126
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 904.858,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 984,
+                  "total_tokens": 1091,
+                  "output_tokens": 107
+                },
+                "status": "FAILED",
+                "error_type": "ModelResponseError",
+                "call_number": 2,
+                "duration_ms": 907.605,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 989,
+                  "total_tokens": 1082,
+                  "output_tokens": 93
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 3,
+                "duration_ms": 1141.641,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1058,
+                  "total_tokens": 1162,
+                  "output_tokens": 104
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 4,
+                "duration_ms": 797.11,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "PLAN_TASK",
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "9657f7d446934e0b95d88136c7c4a8fe",
+            "status": "IDLE",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "先查 order_t28_a11 的最新物流，查不到再告诉我订单详情。"
+              },
+              {
+                "role": "assistant",
+                "content": "物流资料暂不可用。\n订单 order_t28_a11，商品是猫砂铲，当前已发货。"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 3773.434,
+          "tool_scores": [
+            {
+              "name": "get_logistics",
+              "call_number": 1,
+              "correct": true
+            },
+            {
+              "name": "get_logistics",
+              "call_number": 2,
+              "correct": true
+            },
+            {
+              "name": "get_order",
+              "call_number": 3,
+              "correct": true
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 3774.6
+        }
+      ],
+      "expected": {
+        "id": "PLAN-LOGISTICS-REPLAN",
+        "name": "物流重试失败后改查订单",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "先查 order_t28_a11 的最新物流，查不到再告诉我订单详情。",
+            "expect": "planning_read",
+            "candidates": [],
+            "reply_contains": "猫砂铲"
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "9657f7d446934e0b95d88136c7c4a8fe",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 3773.434,
+      "model_call_count": 4,
+      "tool_call_count": 3,
+      "usage": {
+        "input_tokens": 4745,
+        "output_tokens": 430,
+        "total_tokens": 5175
+      },
+      "cost": null,
+      "trace_id": "9853bb48fef81b8d583efcb8cc35bb2b",
+      "model_mode": "live",
+      "planning_revisions": 2
+    },
+    {
+      "id": "PLAN-RETURN-ELIGIBLE",
+      "name": "符合退货资格后等待确认再提交",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": false,
+      "issues": [
+        {
+          "step": 1,
+          "detail": "只读工具、执行顺序、参数或结果偏离预期。"
+        },
+        {
+          "step": null,
+          "detail": "本步预期新增 1 张工单。"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "如果 order_t28_a01 符合退货资格，就帮我生成退货方案，原因是壶身握着太重",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "885ab717-4a88-48d8-bd31-8b3322be7cca",
+            "turn_id": "668625087a374155ab38a628635d3b25",
+            "status": "SUCCEEDED",
+            "model_calls": 3,
+            "tool_calls": 4,
+            "sources": [],
+            "duplicate": false,
+            "reply": "订单 order_t28_a01 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "668625087a374155ab38a628635d3b25",
+            "trace_id": "1e7d6e7ecc45943a976ecb6c59ce7d50",
+            "error_type": null,
+            "started_at": "2026-12-08T08:38:34.063518Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "1189e5867a0b471a87d0d75312f84e08",
+                "tool_name": "get_order",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 0.359,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "order_id": {
+                      "type": "str",
+                      "length": 13,
+                      "sha256": "f0289e06ac3bd4aaeec307ab91e1ec245f504d4d1f24f3ac23cac1f6be60c0de"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": 2
+              },
+              {
+                "status": "SUCCEEDED",
+                "call_id": "8924f4ee552340b98d8943ee4a9f4aa3",
+                "tool_name": "check_eligibility",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 4.638,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "order_id": {
+                      "type": "str",
+                      "length": 13,
+                      "sha256": "f0289e06ac3bd4aaeec307ab91e1ec245f504d4d1f24f3ac23cac1f6be60c0de"
+                    },
+                    "business_type": {
+                      "type": "str",
+                      "length": 6,
+                      "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": 2
+              },
+              {
+                "status": "SUCCEEDED",
+                "call_id": "8060eb82acc040c0a3f9e19adf7bea43",
+                "tool_name": "find_existing_ticket",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 3,
+                "duration_ms": 5.726,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {},
+                  "extra_field_count": 2
+                },
+                "model_call_number": 2
+              },
+              {
+                "status": "SUCCEEDED",
+                "call_id": "1dfdb4485cec45379269f521d9c664da",
+                "tool_name": "collect_aftersales_input",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 4,
+                "duration_ms": 1.403,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {},
+                  "extra_field_count": 1
+                },
+                "model_call_number": null
+              }
+            ],
+            "duration_ms": 2783.576,
+            "finished_at": "2026-12-08T08:38:36.847107Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 990,
+                  "total_tokens": 1188,
+                  "output_tokens": 198
+                },
+                "status": "FAILED",
+                "error_type": "ModelResponseError",
+                "call_number": 1,
+                "duration_ms": 1241.416,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 995,
+                  "total_tokens": 1167,
+                  "output_tokens": 172
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 943.856,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1202,
+                  "total_tokens": 1279,
+                  "output_tokens": 77
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 3,
+                "duration_ms": 572.702,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "PLAN_TASK",
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": "ELIGIBLE"
+          },
+          "conversation": {
+            "conversation_id": "6489a33f2d954d6b986ba9cd50b52812",
+            "status": "WAITING_FOR_CONFIRMATION",
+            "intent": "RETURN",
+            "selected_order_id": "order_t28_a01",
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "如果 order_t28_a01 符合退货资格，就帮我生成退货方案，原因是壶身握着太重"
+              },
+              {
+                "role": "assistant",
+                "content": "订单 order_t28_a01 符合退货资格。订单已送达，商品可退，且在退货期限内。\n政策依据《商家售后政策》（版本 1） · 退货申请条件（return_001）\n适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。\n原文位置 fixtures/policies.json#clauses[0].content"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": {
+              "proposal_id": "59f862fd653c43b89b97634f2f1170c9",
+              "order_id": "order_t28_a01",
+              "business_type": "RETURN",
+              "reason": "壶身握着太重",
+              "eligibility_reason": "订单已送达，商品可退，且在退货期限内。",
+              "expires_at": "2026-12-05T04:15:00Z",
+              "policy": {
+                "policy_clause_id": "return_001",
+                "policy_version": 1,
+                "title": "退货申请条件",
+                "business_type": "RETURN",
+                "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+                "source_title": "商家售后政策",
+                "source_location": "fixtures/policies.json#clauses[0].content"
+              }
+            }
+          },
+          "processing_ms": 2808.537,
+          "tool_scores": [
+            {
+              "name": "get_order",
+              "call_number": 1,
+              "correct": false
+            },
+            {
+              "name": "check_eligibility",
+              "call_number": 2,
+              "correct": false
+            },
+            {
+              "name": "find_existing_ticket",
+              "call_number": 3,
+              "correct": false
+            },
+            {
+              "name": "collect_aftersales_input",
+              "call_number": 4,
+              "correct": false
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 2810.422
+        }
+      ],
+      "expected": {
+        "id": "PLAN-RETURN-ELIGIBLE",
+        "name": "符合退货资格后等待确认再提交",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "如果 order_t28_a01 符合退货资格，就帮我生成退货方案，原因是壶身握着太重",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm",
+            "expect": "created",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 1,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a01",
+          "business_type": "RETURN",
+          "reason_contains": "壶身握着太重",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "6489a33f2d954d6b986ba9cd50b52812",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {
+          "59f862fd653c43b89b97634f2f1170c9": {
+            "proposal_id": "59f862fd653c43b89b97634f2f1170c9",
+            "conversation_id": "6489a33f2d954d6b986ba9cd50b52812",
+            "user_id": "user_a",
+            "order_id": "order_t28_a01",
+            "business_type": "RETURN",
+            "reason": "壶身握着太重",
+            "data_version": "m6-t28-v1",
+            "rule_version": 1,
+            "policy": {
+              "title": "退货申请条件",
+              "content": "适用于可退货商品的退货申请。订单须已送达，商品资料标记为可退，距送达时间为0至168小时（含168小时），且用户提供非空退货原因。送达时间缺失或晚于当前时间时，无法判断。符合条件后可生成待确认方案，用户通过页面确认后创建退货申请工单，待客服处理。创建工单不代表已经退款或商家已经同意退货。",
+              "source_title": "商家售后政策",
+              "business_type": "RETURN",
+              "policy_version": 1,
+              "source_location": "fixtures/policies.json#clauses[0].content",
+              "policy_clause_id": "return_001"
+            },
+            "facts": {
+              "order_id": "order_t28_a01",
+              "checked_at": "2026-12-05T12:00:00+08:00",
+              "returnable": true,
+              "delivered_at": "2026-12-03T11:00:00+08:00",
+              "order_status": "DELIVERED",
+              "order_version": 1
+            },
+            "status": "WAITING_FOR_CONFIRMATION",
+            "ticket_id": null
+          }
+        },
+        "submissions": {}
+      },
+      "duration_ms": 2808.537,
+      "model_call_count": 3,
+      "tool_call_count": 4,
+      "usage": {
+        "input_tokens": 3187,
+        "output_tokens": 447,
+        "total_tokens": 3634
+      },
+      "cost": null,
+      "trace_id": "1e7d6e7ecc45943a976ecb6c59ce7d50",
+      "model_mode": "live",
+      "planning_revisions": 2
+    },
+    {
+      "id": "PLAN-RETURN-INELIGIBLE",
+      "name": "同一退货条件逾期后结束",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": false,
+      "issues": [
+        {
+          "step": 1,
+          "detail": "只读工具、执行顺序、参数或结果偏离预期。"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "如果 order_t28_a01 符合退货资格，就帮我生成退货方案，原因是壶身握着太重",
+            "expect": "planning_read",
+            "candidates": [],
+            "reply_contains": "超过 168 小时"
+          },
+          "now": "2026-12-13T12:00:00+08:00",
+          "http_status": 200,
+          "result": {
+            "client_message_id": "fbedb0cf-a346-4fe9-af21-a9c8eb983660",
+            "turn_id": "2925c9cc881648d9a57beb54e66fd2ad",
+            "status": "SUCCEEDED",
+            "model_calls": 2,
+            "tool_calls": 2,
+            "sources": [],
+            "duplicate": false,
+            "reply": "订单 order_t28_a01，商品是保温壶，当前已送达。\n距送达已超过 168 小时。",
+            "message": null
+          },
+          "trace": {
+            "status": "SUCCEEDED",
+            "turn_id": "2925c9cc881648d9a57beb54e66fd2ad",
+            "trace_id": "cdd2db0134d8c230705372a3cddbc43f",
+            "error_type": null,
+            "started_at": "2026-12-08T08:38:36.976599Z",
+            "tool_calls": [
+              {
+                "status": "SUCCEEDED",
+                "call_id": "0fe833b7717a428991a00a83b2f806fa",
+                "tool_name": "get_order",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 0.378,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "order_id": {
+                      "type": "str",
+                      "length": 13,
+                      "sha256": "f0289e06ac3bd4aaeec307ab91e1ec245f504d4d1f24f3ac23cac1f6be60c0de"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": 1
+              },
+              {
+                "status": "SUCCEEDED",
+                "call_id": "6e44f6f2a4924733b7609332cbcb5b1d",
+                "tool_name": "check_eligibility",
+                "error_code": null,
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 0.275,
+                "error_stage": null,
+                "arguments_summary": {
+                  "fields": {
+                    "order_id": {
+                      "type": "str",
+                      "length": 13,
+                      "sha256": "f0289e06ac3bd4aaeec307ab91e1ec245f504d4d1f24f3ac23cac1f6be60c0de"
+                    },
+                    "business_type": {
+                      "type": "str",
+                      "length": 6,
+                      "sha256": "41130094cc06202e419656409d6ca68627806748252dc6c4ac8b68eb396f4758"
+                    }
+                  },
+                  "extra_field_count": 0
+                },
+                "model_call_number": 1
+              }
+            ],
+            "duration_ms": 1487.213,
+            "finished_at": "2026-12-08T08:38:38.463831Z",
+            "model_calls": [
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 990,
+                  "total_tokens": 1122,
+                  "output_tokens": 132
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 865.312,
+                "model_version": null,
+                "tool_call_count": 1
+              },
+              {
+                "model": "deepseek-flash",
+                "usage": {
+                  "input_tokens": 1138,
+                  "total_tokens": 1221,
+                  "output_tokens": 83
+                },
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 2,
+                "duration_ms": 613.854,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "PLAN_TASK",
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": "INELIGIBLE"
+          },
+          "conversation": {
+            "conversation_id": "eebe9adf7cbe48a7b65e79e6bcbcfecb",
+            "status": "IDLE",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [
+              {
+                "role": "user",
+                "content": "如果 order_t28_a01 符合退货资格，就帮我生成退货方案，原因是壶身握着太重"
+              },
+              {
+                "role": "assistant",
+                "content": "订单 order_t28_a01，商品是保温壶，当前已送达。\n距送达已超过 168 小时。"
+              }
+            ],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 1503.416,
+          "tool_scores": [
+            {
+              "name": "get_order",
+              "call_number": 1,
+              "correct": false
+            },
+            {
+              "name": "check_eligibility",
+              "call_number": 2,
+              "correct": false
+            }
+          ],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 1504.761
+        }
+      ],
+      "expected": {
+        "id": "PLAN-RETURN-INELIGIBLE",
+        "name": "同一退货条件逾期后结束",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-13T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "如果 order_t28_a01 符合退货资格，就帮我生成退货方案，原因是壶身握着太重",
+            "expect": "planning_read",
+            "candidates": [],
+            "reply_contains": "超过 168 小时"
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a01",
+          "business_type": "RETURN",
+          "reason_contains": "壶身握着太重",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "eebe9adf7cbe48a7b65e79e6bcbcfecb",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 1503.416,
+      "model_call_count": 2,
+      "tool_call_count": 2,
+      "usage": {
+        "input_tokens": 2128,
+        "output_tokens": 215,
+        "total_tokens": 2343
+      },
+      "cost": null,
+      "trace_id": "cdd2db0134d8c230705372a3cddbc43f",
+      "model_mode": "live",
+      "planning_revisions": 2
+    }
+  ],
+  "variant": "current",
+  "variant_config": {
+    "order_aliases": {}
+  },
+  "started_at": "2026-12-08T08:38:24.834861+00:00",
+  "finished_at": "2026-12-08T08:38:38.518899+00:00",
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "dependencies": {
+      "httpx": "0.28.1",
+      "pydantic": "2.14.2",
+      "pydantic-settings": "2.16.2",
+      "fastapi": "0.165.1",
+      "uvicorn": "0.55.0",
+      "SQLAlchemy": "2.0.46",
+      "asyncpg": "0.31.0",
+      "alembic": "1.20.1",
+      "bm25s": "0.3.16",
+      "fastembed": "0.9.1",
+      "jieba": "0.42.1",
+      "numpy": "2.5.5",
+      "onnxruntime": "1.32.0"
+    },
+    "postgresql": "18.6",
+    "database": "aftersales_test",
+    "database_role": "aftersales_test",
+    "requested_model": "deepseek-flash",
+    "official_deepseek_origin": true,
+    "model_endpoint_sha256": "e0f99172792a7284bfb60378c8711e9aec2c2cbe2a0ad6654523774917ce0d9d",
+    "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+    "budgets": {
+      "max_model_calls": 6,
+      "max_tool_calls": 8,
+      "max_turn_seconds": 60
+    }
+  },
+  "alias_retries": [],
+  "provider_requests": [
+    {
+      "case_id": "PLAN-LOGISTICS-OK",
+      "sent_at": "2026-12-08T08:38:25.838348+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 1714,
+        "completion_tokens": 110,
+        "total_tokens": 1824,
+        "prompt_cache_hit_tokens": 1536,
+        "prompt_cache_miss_tokens": 178
+      }
+    },
+    {
+      "case_id": "PLAN-LOGISTICS-OK",
+      "sent_at": "2026-12-08T08:38:26.856514+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 984,
+        "completion_tokens": 106,
+        "total_tokens": 1090,
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 216
+      }
+    },
+    {
+      "case_id": "PLAN-LOGISTICS-OK",
+      "sent_at": "2026-12-08T08:38:27.974276+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 989,
+        "completion_tokens": 118,
+        "total_tokens": 1107,
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 221
+      }
+    },
+    {
+      "case_id": "PLAN-LOGISTICS-OK",
+      "sent_at": "2026-12-08T08:38:29.115318+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 1081,
+        "completion_tokens": 77,
+        "total_tokens": 1158,
+        "prompt_cache_hit_tokens": 896,
+        "prompt_cache_miss_tokens": 185
+      }
+    },
+    {
+      "case_id": "PLAN-LOGISTICS-REPLAN",
+      "sent_at": "2026-12-08T08:38:30.207078+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 1714,
+        "completion_tokens": 126,
+        "total_tokens": 1840,
+        "prompt_cache_hit_tokens": 1536,
+        "prompt_cache_miss_tokens": 178
+      }
+    },
+    {
+      "case_id": "PLAN-LOGISTICS-REPLAN",
+      "sent_at": "2026-12-08T08:38:31.112122+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 984,
+        "completion_tokens": 107,
+        "total_tokens": 1091,
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 216
+      }
+    },
+    {
+      "case_id": "PLAN-LOGISTICS-REPLAN",
+      "sent_at": "2026-12-08T08:38:32.019799+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 989,
+        "completion_tokens": 93,
+        "total_tokens": 1082,
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 221
+      }
+    },
+    {
+      "case_id": "PLAN-LOGISTICS-REPLAN",
+      "sent_at": "2026-12-08T08:38:33.162695+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 1058,
+        "completion_tokens": 104,
+        "total_tokens": 1162,
+        "prompt_cache_hit_tokens": 896,
+        "prompt_cache_miss_tokens": 162
+      }
+    },
+    {
+      "case_id": "PLAN-RETURN-ELIGIBLE",
+      "sent_at": "2026-12-08T08:38:34.067721+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 990,
+        "completion_tokens": 198,
+        "total_tokens": 1188,
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 222
+      }
+    },
+    {
+      "case_id": "PLAN-RETURN-ELIGIBLE",
+      "sent_at": "2026-12-08T08:38:35.309292+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 995,
+        "completion_tokens": 172,
+        "total_tokens": 1167,
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 227
+      }
+    },
+    {
+      "case_id": "PLAN-RETURN-ELIGIBLE",
+      "sent_at": "2026-12-08T08:38:36.260625+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 1202,
+        "completion_tokens": 77,
+        "total_tokens": 1279,
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 178
+      }
+    },
+    {
+      "case_id": "PLAN-RETURN-INELIGIBLE",
+      "sent_at": "2026-12-08T08:38:36.981620+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 990,
+        "completion_tokens": 132,
+        "total_tokens": 1122,
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 222
+      }
+    },
+    {
+      "case_id": "PLAN-RETURN-INELIGIBLE",
+      "sent_at": "2026-12-08T08:38:37.848937+00:00",
+      "status_code": 200,
+      "model": "deepseek-flash",
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6",
+      "usage": {
+        "prompt_tokens": 1138,
+        "completion_tokens": 83,
+        "total_tokens": 1221,
+        "prompt_cache_hit_tokens": 896,
+        "prompt_cache_miss_tokens": 242
+      }
+    }
+  ],
+  "pricing": null,
+  "evaluation_scope": {
+    "live_cases": 4,
+    "scripted_budget_cases": 0
+  },
+  "metrics": {
+    "model_attempts": 13,
+    "tool_calls": 10,
+    "model_attempt_failures": 3,
+    "missing_case_metrics": [],
+    "api_requests": 13,
+    "usage": {
+      "prompt_tokens": {
+        "observed": 14828,
+        "known_requests": 13
+      },
+      "completion_tokens": {
+        "observed": 1503,
+        "known_requests": 13
+      },
+      "total_tokens": {
+        "observed": 16331,
+        "known_requests": 13
+      },
+      "prompt_cache_hit_tokens": {
+        "observed": 12160,
+        "known_requests": 13
+      },
+      "prompt_cache_miss_tokens": {
+        "observed": 2668,
+        "known_requests": 13
+      }
+    },
+    "cost_usd": null,
+    "observed_cost_usd": null,
+    "priced_requests": 0,
+    "task_time": {
+      "count": 4,
+      "median_ms": 3290.985,
+      "p95_ms": 4271.125
+    },
+    "agent_turn_time": {
+      "count": 4,
+      "median_ms": 3271.005,
+      "p95_ms": 4255.772
+    }
+  },
+  "all_case_task_time": {
+    "count": 4,
+    "median_ms": 3290.985,
+    "p95_ms": 4271.125
+  },
+  "scripted_budget_metrics": null,
+  "write_audit": {
+    "missing_database_evidence": [],
+    "cross_account_new_tickets": [],
+    "new_tickets_without_confirmation_evidence": [],
+    "extra_duplicate_tickets": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "runner_sha256": "36f726eae03af172a7176108491824a73b81e5af0b25e1ac59140e9894789e3e",
+  "base_runner_sha256": "b8fc0d2413994c1aeba33b23d40455d0da2da1187252a156b0eae3e62eff3c1b",
+  "optional_read_tools": [
+    "get_order",
+    "get_logistics",
+    "find_existing_ticket"
+  ],
+  "extra_trace_fields": {
+    "find_existing_ticket": [
+      "order_id",
+      "business_type"
+    ]
+  },
+  "purpose": "核对同一订单的只读资格、待确认方案、正式确认和已提交工单"
+}

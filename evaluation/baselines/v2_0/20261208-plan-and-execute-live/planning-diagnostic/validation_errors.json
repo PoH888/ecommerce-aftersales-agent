@@ -1,0 +1,25 @@
+{
+  "case_id": "PLAN-LOGISTICS-OK",
+  "failed_validations": [
+    [
+      {
+        "field": [
+          "steps",
+          0,
+          "title"
+        ],
+        "reason": "extra_forbidden"
+      }
+    ],
+    [
+      {
+        "field": [
+          "steps",
+          0,
+          "title"
+        ],
+        "reason": "extra_forbidden"
+      }
+    ]
+  ]
+}

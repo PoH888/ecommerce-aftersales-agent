@@ -128,7 +128,7 @@ class TurnTrace(BaseModel):
         model_calls: 按请求顺序保存本轮的模型调用事件，包含失败的尝试，default_factory=list 为每轮创建自己的列表
         tool_calls: 按实际执行顺序保存工具事件，每轮使用独立列表
         question_route: 本轮意图路线，分类失败或旧调用时为None。
-        business_action: 本轮识别的业务动作，NONE表示无需执行业务。
+        business_action: 本轮识别的业务动作，NONE表示无需执行业务，PLAN_TASK用于兼容历史记录。
         evidence_status: 本次证据的回答支持情况，不表示办理资格。
         cited_sources: 已通过引用核对的资料编号和版本，供页面回查。
         aftersales_status: 本轮实际得到的订单查验结果或售后资格结论。

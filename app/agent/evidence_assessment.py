@@ -244,19 +244,21 @@ async def assess_evidence(
 
     validate_evidence_assessment(assessment, user_message, matches)
 
-    # 办理语句可能带订单和原因，证据判断容易把整句多列为一个无法回答的问点。
-    # 只排除与已识别动作重叠的陈述，保留有询问含义的问点和已核验的引用。
-    if action_text is not None and len(assessment.points) > 1:
-        action = action_text.strip("。！.! \t\r\n")
-        if action:
-            points = [
-                point for point in assessment.points
-                if point.has_sufficient_evidence
-                or action not in point.question
-                or _QUESTION_MARKER.search(point.question)
-            ]
-            if points:
-                assessment = EvidenceAssessment(points=points)
+    # 两次模型调用可能截取办理语句的不同长度。保留真正的提问和已核实的回答。
+    action = (action_text or "").strip("。！.! \t\r\n")
+    if action and len(assessment.points) > 1:
+        points = []
+        for point in assessment.points:
+            question = point.question.strip("。！.! \t\r\n")
+            if (
+                not point.has_sufficient_evidence
+                and not _QUESTION_MARKER.search(point.question)
+                and (question in action or action in question)
+            ):
+                continue
+            points.append(point)
+        if points:
+            assessment = EvidenceAssessment(points=points)
     return assessment, response
 
 

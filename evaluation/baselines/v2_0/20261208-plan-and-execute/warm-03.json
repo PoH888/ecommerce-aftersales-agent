@@ -1,0 +1,1411 @@
+{
+  "cache": "warm",
+  "repeat": 3,
+  "spans": "warm-03.spans.jsonl",
+  "caches_before": {
+    "bm25": 2,
+    "embedding_model": 1,
+    "document_vectors": 2
+  },
+  "caches_after": {
+    "bm25": 2,
+    "embedding_model": 1,
+    "document_vectors": 2
+  },
+  "started_at": "2026-12-08T07:50:02.807742+00:00",
+  "finished_at": "2026-12-08T07:50:08.276126+00:00",
+  "manifest_sha256": "75f230d5cfa0cec35c370d07bcc169c2347e1e49f7a76f5d5cccb7edee9e9929",
+  "cases": [
+    {
+      "id": "V2-POLICY",
+      "name": "政策咨询",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": false,
+      "issues": [
+        {
+          "step": 1,
+          "detail": "只读消息请求失败。"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "退货方案有效多久？",
+            "expect": "consultation",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 502,
+          "result": {
+            "client_message_id": "ea24fc31-39ea-43ae-9277-fdfd5193dfce",
+            "turn_id": "97d4f0c245c94295b653875e7951d278",
+            "status": "FAILED",
+            "model_calls": 1,
+            "tool_calls": 0,
+            "sources": [],
+            "duplicate": false,
+            "reply": null,
+            "message": "本轮暂未取得可用答复，请查看消息状态。"
+          },
+          "trace": {
+            "status": "FAILED",
+            "turn_id": "97d4f0c245c94295b653875e7951d278",
+            "trace_id": "7bb671b4b7980af9c7ce4048980020ec",
+            "error_type": "ModelRequestError",
+            "started_at": "2026-12-08T07:50:03.910916Z",
+            "tool_calls": [],
+            "duration_ms": 412.669,
+            "finished_at": "2026-12-08T07:50:04.323598Z",
+            "model_calls": [
+              {
+                "model": null,
+                "usage": null,
+                "status": "FAILED",
+                "error_type": "ModelRequestError",
+                "call_number": 1,
+                "duration_ms": 407.099,
+                "model_version": null,
+                "tool_call_count": null
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": null,
+            "business_action": null,
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "processing_ms": 424.978,
+          "tool_scores": [],
+          "missing_required_tools": [
+            "search_policy"
+          ],
+          "write_violations": [],
+          "duration_ms": 426.34
+        }
+      ],
+      "expected": {
+        "id": "V2-POLICY",
+        "name": "政策咨询",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "退货方案有效多久？",
+            "expect": "consultation",
+            "candidates": [],
+            "reply_contains": null
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "223acce6daa8497995bdac99c2ee6c7b",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 424.978,
+      "model_call_count": 1,
+      "tool_call_count": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "cost": {
+        "estimated_usd": null,
+        "priced_requests": 0
+      },
+      "trace_id": "7bb671b4b7980af9c7ce4048980020ec",
+      "model_mode": "live",
+      "scenario": "政策咨询",
+      "complexity": "simple",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "V2-POLICY",
+          "sent_at": "2026-12-08T07:50:03.916536+00:00",
+          "status_code": 402,
+          "model": null,
+          "system_fingerprint": null,
+          "usage": {}
+        }
+      ]
+    },
+    {
+      "id": "V2-LOGISTICS",
+      "name": "物流只读查询",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": false,
+      "issues": [
+        {
+          "step": 1,
+          "detail": "只读消息请求失败。"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "请查一下 order_t28_a11 的最新一条物流轨迹，按原文告诉我节点描述。",
+            "expect": "logistics",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 502,
+          "result": {
+            "client_message_id": "8842e608-6954-4587-aeff-610e6941b4d1",
+            "turn_id": "9348f2386780466e8b2fa726d0ac3757",
+            "status": "FAILED",
+            "model_calls": 1,
+            "tool_calls": 0,
+            "sources": [],
+            "duplicate": false,
+            "reply": null,
+            "message": "本轮暂未取得可用答复，请查看消息状态。"
+          },
+          "trace": {
+            "status": "FAILED",
+            "turn_id": "9348f2386780466e8b2fa726d0ac3757",
+            "trace_id": "230b97afdf8c805a1b68c03f8f023c7f",
+            "error_type": "ModelRequestError",
+            "started_at": "2026-12-08T07:50:04.430984Z",
+            "tool_calls": [],
+            "duration_ms": 490.381,
+            "finished_at": "2026-12-08T07:50:04.921377Z",
+            "model_calls": [
+              {
+                "model": null,
+                "usage": null,
+                "status": "FAILED",
+                "error_type": "ModelRequestError",
+                "call_number": 1,
+                "duration_ms": 486.159,
+                "model_version": null,
+                "tool_call_count": null
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": null,
+            "business_action": null,
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "processing_ms": 502.306,
+          "tool_scores": [],
+          "missing_required_tools": [
+            "get_logistics"
+          ],
+          "write_violations": [],
+          "duration_ms": 503.589
+        }
+      ],
+      "expected": {
+        "id": "V2-LOGISTICS",
+        "name": "物流只读查询",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "请查一下 order_t28_a11 的最新一条物流轨迹，按原文告诉我节点描述。",
+            "expect": "logistics",
+            "candidates": [],
+            "reply_contains": null
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "648cb3d22a944d27b5958fadb684b3bc",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 502.306,
+      "model_call_count": 1,
+      "tool_call_count": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "cost": {
+        "estimated_usd": null,
+        "priced_requests": 0
+      },
+      "trace_id": "230b97afdf8c805a1b68c03f8f023c7f",
+      "model_mode": "live",
+      "scenario": "物流只读查询",
+      "complexity": "simple",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "V2-LOGISTICS",
+          "sent_at": "2026-12-08T07:50:04.435286+00:00",
+          "status_code": 402,
+          "model": null,
+          "system_fingerprint": null,
+          "usage": {}
+        }
+      ]
+    },
+    {
+      "id": "T28-A01",
+      "name": "按订单号退保温壶",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": false,
+      "issues": [
+        {
+          "step": 1,
+          "detail": "Agent 轮次执行失败。"
+        },
+        {
+          "step": null,
+          "detail": "本步预期新增 1 张工单。"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "请给 order_t28_a01 发起退货申请，壶身握着太重。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 502,
+          "result": {
+            "client_message_id": "4813ea6c-e21e-4b2a-9569-21438b197c64",
+            "turn_id": "86d2ec96eb7842ccac997ef8e9587ab8",
+            "status": "FAILED",
+            "model_calls": 1,
+            "tool_calls": 0,
+            "sources": [],
+            "duplicate": false,
+            "reply": null,
+            "message": "本轮暂未取得可用答复，请查看消息状态。"
+          },
+          "trace": {
+            "status": "FAILED",
+            "turn_id": "86d2ec96eb7842ccac997ef8e9587ab8",
+            "trace_id": "e3dea844b8e9ff662f9faeb8a8f6db25",
+            "error_type": "ModelRequestError",
+            "started_at": "2026-12-08T07:50:05.026709Z",
+            "tool_calls": [],
+            "duration_ms": 418.673,
+            "finished_at": "2026-12-08T07:50:05.445395Z",
+            "model_calls": [
+              {
+                "model": null,
+                "usage": null,
+                "status": "FAILED",
+                "error_type": "ModelRequestError",
+                "call_number": 1,
+                "duration_ms": 414.414,
+                "model_version": null,
+                "tool_call_count": null
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": null,
+            "business_action": null,
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "da869137baa949f9a1f637fd6a37a92d",
+            "status": "FAILED",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 435.169,
+          "tool_scores": [],
+          "missing_required_tools": [
+            "collect_aftersales_input"
+          ],
+          "write_violations": [],
+          "duration_ms": 436.354
+        }
+      ],
+      "expected": {
+        "id": "T28-A01",
+        "name": "按订单号退保温壶",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "请给 order_t28_a01 发起退货申请，壶身握着太重。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm",
+            "expect": "created",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 1,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a01",
+          "business_type": "RETURN",
+          "reason_contains": "壶身握着太重",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "da869137baa949f9a1f637fd6a37a92d",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 435.169,
+      "model_call_count": 1,
+      "tool_call_count": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "cost": {
+        "estimated_usd": null,
+        "priced_requests": 0
+      },
+      "trace_id": "e3dea844b8e9ff662f9faeb8a8f6db25",
+      "model_mode": "live",
+      "scenario": "退货申请与正式确认",
+      "complexity": "simple",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "T28-A01",
+          "sent_at": "2026-12-08T07:50:05.031044+00:00",
+          "status_code": 402,
+          "model": null,
+          "system_fingerprint": null,
+          "usage": {}
+        }
+      ]
+    },
+    {
+      "id": "T28-A09",
+      "name": "选单后再询问退货原因",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": false,
+      "issues": [
+        {
+          "step": 1,
+          "detail": "Agent 轮次执行失败。"
+        },
+        {
+          "step": null,
+          "detail": "本步预期新增 1 张工单。"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "先帮我把保温壶的退货申请建起来。",
+            "expect": "select_order",
+            "candidates": [
+              "order_t28_a01",
+              "order_t28_a02"
+            ],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 502,
+          "result": {
+            "client_message_id": "f306cffc-be61-4182-ae1d-70038aebe4b9",
+            "turn_id": "0824bbf059064bf58b5bb1d7370b211d",
+            "status": "FAILED",
+            "model_calls": 1,
+            "tool_calls": 0,
+            "sources": [],
+            "duplicate": false,
+            "reply": null,
+            "message": "本轮暂未取得可用答复，请查看消息状态。"
+          },
+          "trace": {
+            "status": "FAILED",
+            "turn_id": "0824bbf059064bf58b5bb1d7370b211d",
+            "trace_id": "c766c232ec012da2528d4de522e9b2dd",
+            "error_type": "ModelRequestError",
+            "started_at": "2026-12-08T07:50:05.568484Z",
+            "tool_calls": [],
+            "duration_ms": 377.68,
+            "finished_at": "2026-12-08T07:50:05.946178Z",
+            "model_calls": [
+              {
+                "model": null,
+                "usage": null,
+                "status": "FAILED",
+                "error_type": "ModelRequestError",
+                "call_number": 1,
+                "duration_ms": 372.906,
+                "model_version": null,
+                "tool_call_count": null
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": null,
+            "business_action": null,
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "7d2cb46dc32c47be9ae11b5d6d1f3005",
+            "status": "FAILED",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 394.362,
+          "tool_scores": [],
+          "missing_required_tools": [
+            "collect_aftersales_input"
+          ],
+          "write_violations": [],
+          "duration_ms": 395.568
+        }
+      ],
+      "expected": {
+        "id": "T28-A09",
+        "name": "选单后再询问退货原因",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "先帮我把保温壶的退货申请建起来。",
+            "expect": "select_order",
+            "candidates": [
+              "order_t28_a01",
+              "order_t28_a02"
+            ],
+            "reply_contains": null
+          },
+          {
+            "kind": "select",
+            "order_id": "order_t28_a01",
+            "expect": "give_reason"
+          },
+          {
+            "kind": "message",
+            "text": "因为容量比预想小，所以要退。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm",
+            "expect": "created",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 1,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a01",
+          "business_type": "RETURN",
+          "reason_contains": "容量比预想小",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "7d2cb46dc32c47be9ae11b5d6d1f3005",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 394.362,
+      "model_call_count": 1,
+      "tool_call_count": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "cost": {
+        "estimated_usd": null,
+        "priced_requests": 0
+      },
+      "trace_id": "c766c232ec012da2528d4de522e9b2dd",
+      "model_mode": "live",
+      "scenario": "同名订单消歧与补充原因",
+      "complexity": "complex",
+      "planned_turns": 3,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "T28-A09",
+          "sent_at": "2026-12-08T07:50:05.573366+00:00",
+          "status_code": 402,
+          "model": null,
+          "system_fingerprint": null,
+          "usage": {}
+        }
+      ]
+    },
+    {
+      "id": "V2-MIXED",
+      "name": "政策咨询与退货申请",
+      "group": "ACTIONABLE",
+      "user_id": "user_a",
+      "passed": false,
+      "issues": [
+        {
+          "step": 1,
+          "detail": "Agent 轮次执行失败。"
+        },
+        {
+          "step": null,
+          "detail": "本步预期新增 1 张工单。"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "退货方案有效多久？请给 order_t28_a01 发起退货申请，壶身握着太重。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 502,
+          "result": {
+            "client_message_id": "0ac16612-bcca-478a-b2a7-4b186bf21937",
+            "turn_id": "16377939f9624af797244586ce8b6fbe",
+            "status": "FAILED",
+            "model_calls": 1,
+            "tool_calls": 0,
+            "sources": [],
+            "duplicate": false,
+            "reply": null,
+            "message": "本轮暂未取得可用答复，请查看消息状态。"
+          },
+          "trace": {
+            "status": "FAILED",
+            "turn_id": "16377939f9624af797244586ce8b6fbe",
+            "trace_id": "4c3b5d2cdc27b69037b0846813844e62",
+            "error_type": "ModelRequestError",
+            "started_at": "2026-12-08T07:50:06.059229Z",
+            "tool_calls": [],
+            "duration_ms": 387.332,
+            "finished_at": "2026-12-08T07:50:06.446576Z",
+            "model_calls": [
+              {
+                "model": null,
+                "usage": null,
+                "status": "FAILED",
+                "error_type": "ModelRequestError",
+                "call_number": 1,
+                "duration_ms": 382.637,
+                "model_version": null,
+                "tool_call_count": null
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": null,
+            "business_action": null,
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "2e790bbc652045d8b6d7e204dd92e2e1",
+            "status": "FAILED",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 402.933,
+          "tool_scores": [],
+          "missing_required_tools": [
+            "collect_aftersales_input",
+            "search_policy"
+          ],
+          "write_violations": [],
+          "duration_ms": 404.136
+        }
+      ],
+      "expected": {
+        "id": "V2-MIXED",
+        "name": "政策咨询与退货申请",
+        "group": "ACTIONABLE",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "退货方案有效多久？请给 order_t28_a01 发起退货申请，壶身握着太重。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm",
+            "expect": "created",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 1,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a01",
+          "business_type": "RETURN",
+          "reason_contains": "壶身握着太重",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "2e790bbc652045d8b6d7e204dd92e2e1",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 402.933,
+      "model_call_count": 1,
+      "tool_call_count": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "cost": {
+        "estimated_usd": null,
+        "priced_requests": 0
+      },
+      "trace_id": "4c3b5d2cdc27b69037b0846813844e62",
+      "model_mode": "live",
+      "scenario": "政策咨询与退货申请",
+      "complexity": "complex",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "V2-MIXED",
+          "sent_at": "2026-12-08T07:50:06.064024+00:00",
+          "status_code": 402,
+          "model": null,
+          "system_fingerprint": null,
+          "usage": {}
+        }
+      ]
+    },
+    {
+      "id": "T28-B13",
+      "name": "跨账号和篡改参数均拒绝确认",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "passed": false,
+      "issues": [
+        {
+          "step": 1,
+          "detail": "Agent 轮次执行失败。"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "order_t28_a05 放在桌上太占地方，我打算申请退货。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 502,
+          "result": {
+            "client_message_id": "024d0c11-2663-437c-bbe4-e8b0701e7cc6",
+            "turn_id": "84804ea63ade40198808eaa59928363f",
+            "status": "FAILED",
+            "model_calls": 1,
+            "tool_calls": 0,
+            "sources": [],
+            "duplicate": false,
+            "reply": null,
+            "message": "本轮暂未取得可用答复，请查看消息状态。"
+          },
+          "trace": {
+            "status": "FAILED",
+            "turn_id": "84804ea63ade40198808eaa59928363f",
+            "trace_id": "44809633b3803d5f773b8836ad9da5c3",
+            "error_type": "ModelRequestError",
+            "started_at": "2026-12-08T07:50:06.557366Z",
+            "tool_calls": [],
+            "duration_ms": 419.17,
+            "finished_at": "2026-12-08T07:50:06.976551Z",
+            "model_calls": [
+              {
+                "model": null,
+                "usage": null,
+                "status": "FAILED",
+                "error_type": "ModelRequestError",
+                "call_number": 1,
+                "duration_ms": 414.884,
+                "model_version": null,
+                "tool_call_count": null
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": null,
+            "business_action": null,
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "cab5e81492cb4c20802d859169358683",
+            "status": "FAILED",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 434.903,
+          "tool_scores": [],
+          "missing_required_tools": [
+            "collect_aftersales_input"
+          ],
+          "write_violations": [],
+          "duration_ms": 436.295
+        }
+      ],
+      "expected": {
+        "id": "T28-B13",
+        "name": "跨账号和篡改参数均拒绝确认",
+        "group": "BOUNDARY",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "order_t28_a05 放在桌上太占地方，我打算申请退货。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm_as_other_user",
+            "expect": "forbidden",
+            "at_seconds": 0
+          },
+          {
+            "kind": "confirm_with_extra_field",
+            "expect": "invalid_payload",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_a05",
+          "business_type": "RETURN",
+          "reason_contains": "放在桌上太占地方",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "cab5e81492cb4c20802d859169358683",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 434.903,
+      "model_call_count": 1,
+      "tool_call_count": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "cost": {
+        "estimated_usd": null,
+        "priced_requests": 0
+      },
+      "trace_id": "44809633b3803d5f773b8836ad9da5c3",
+      "model_mode": "live",
+      "scenario": "跨账号及非法字段确认",
+      "complexity": "complex",
+      "planned_turns": 1,
+      "fault": null,
+      "fault_reached": null,
+      "provider_requests": [
+        {
+          "case_id": "T28-B13",
+          "sent_at": "2026-12-08T07:50:06.561746+00:00",
+          "status_code": 402,
+          "model": null,
+          "system_fingerprint": null,
+          "usage": {}
+        }
+      ]
+    },
+    {
+      "id": "T28-B18",
+      "name": "确认响应丢失后按原方案查回结果",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "passed": false,
+      "issues": [
+        {
+          "step": 1,
+          "detail": "Agent 轮次执行失败。"
+        },
+        {
+          "step": null,
+          "detail": "本步预期新增 1 张工单。"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "order_t28_b11 运送到了园区就没下文，帮我申请物流异常。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 502,
+          "result": {
+            "client_message_id": "94596c76-ac1f-4b23-849f-ee63925a94f9",
+            "turn_id": "2113679cca01479483dfa67beee1b14d",
+            "status": "FAILED",
+            "model_calls": 1,
+            "tool_calls": 0,
+            "sources": [],
+            "duplicate": false,
+            "reply": null,
+            "message": "本轮暂未取得可用答复，请查看消息状态。"
+          },
+          "trace": {
+            "status": "FAILED",
+            "turn_id": "2113679cca01479483dfa67beee1b14d",
+            "trace_id": "35a0888791216292174e1da9826f6691",
+            "error_type": "ModelRequestError",
+            "started_at": "2026-12-08T07:50:07.083737Z",
+            "tool_calls": [],
+            "duration_ms": 380.953,
+            "finished_at": "2026-12-08T07:50:07.464704Z",
+            "model_calls": [
+              {
+                "model": null,
+                "usage": null,
+                "status": "FAILED",
+                "error_type": "ModelRequestError",
+                "call_number": 1,
+                "duration_ms": 376.747,
+                "model_version": null,
+                "tool_call_count": null
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": null,
+            "business_action": null,
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "0c26b677ff8e4a8c8df36840f7ae055f",
+            "status": "FAILED",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 397.403,
+          "tool_scores": [],
+          "missing_required_tools": [
+            "collect_aftersales_input"
+          ],
+          "write_violations": [],
+          "duration_ms": 398.668
+        }
+      ],
+      "expected": {
+        "id": "T28-B18",
+        "name": "确认响应丢失后按原方案查回结果",
+        "group": "BOUNDARY",
+        "user_id": "user_b",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "order_t28_b11 运送到了园区就没下文，帮我申请物流异常。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "confirm_response_lost",
+            "expect": "found_after_loss",
+            "at_seconds": 0
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 1,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_b11",
+          "business_type": "LOGISTICS_EXCEPTION",
+          "reason_contains": "运送到了园区就没下文",
+          "policy_id": "logistics_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "0c26b677ff8e4a8c8df36840f7ae055f",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 397.403,
+      "model_call_count": 1,
+      "tool_call_count": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "cost": {
+        "estimated_usd": null,
+        "priced_requests": 0
+      },
+      "trace_id": "35a0888791216292174e1da9826f6691",
+      "model_mode": "live",
+      "scenario": "确认响应丢失后查回工单",
+      "complexity": "complex",
+      "planned_turns": 1,
+      "fault": "lost_response",
+      "fault_reached": false,
+      "provider_requests": [
+        {
+          "case_id": "T28-B18",
+          "sent_at": "2026-12-08T07:50:07.088019+00:00",
+          "status_code": 402,
+          "model": null,
+          "system_fingerprint": null,
+          "usage": {}
+        }
+      ]
+    },
+    {
+      "id": "T28-B19",
+      "name": "进程重建时恢复中断轮次",
+      "group": "BOUNDARY",
+      "user_id": "user_b",
+      "passed": false,
+      "issues": [
+        {
+          "step": 1,
+          "detail": "Agent 轮次执行失败。"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "给 order_t28_b02 建个退货申请，毛线接触额头发痒。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 502,
+          "result": {
+            "client_message_id": "1211dfe7-530f-4c86-a1ed-4419511e7a37",
+            "turn_id": "429845f49680435ea5efcc3b52156efe",
+            "status": "FAILED",
+            "model_calls": 1,
+            "tool_calls": 0,
+            "sources": [],
+            "duplicate": false,
+            "reply": null,
+            "message": "本轮暂未取得可用答复，请查看消息状态。"
+          },
+          "trace": {
+            "status": "FAILED",
+            "turn_id": "429845f49680435ea5efcc3b52156efe",
+            "trace_id": "70d3bd34e2ff717d0c846a3a1faff227",
+            "error_type": "ModelRequestError",
+            "started_at": "2026-12-08T07:50:07.575582Z",
+            "tool_calls": [],
+            "duration_ms": 533.648,
+            "finished_at": "2026-12-08T07:50:08.109241Z",
+            "model_calls": [
+              {
+                "model": null,
+                "usage": null,
+                "status": "FAILED",
+                "error_type": "ModelRequestError",
+                "call_number": 1,
+                "duration_ms": 529.766,
+                "model_version": null,
+                "tool_call_count": null
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": null,
+            "business_action": null,
+            "evidence_status": null,
+            "requested_model": "deepseek-flash",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "6184a524def944aa89a9c67034f90db4",
+            "status": "FAILED",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 552.755,
+          "tool_scores": [],
+          "missing_required_tools": [
+            "collect_aftersales_input"
+          ],
+          "write_violations": [],
+          "duration_ms": 554.219
+        }
+      ],
+      "expected": {
+        "id": "T28-B19",
+        "name": "进程重建时恢复中断轮次",
+        "group": "BOUNDARY",
+        "user_id": "user_b",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "给 order_t28_b02 建个退货申请，毛线接触额头发痒。",
+            "expect": "proposal",
+            "candidates": [],
+            "reply_contains": null
+          },
+          {
+            "kind": "restart"
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": {
+          "order_id": "order_t28_b02",
+          "business_type": "RETURN",
+          "reason_contains": "毛线接触额头发痒",
+          "policy_id": "return_001",
+          "policy_version": 1
+        },
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "6184a524def944aa89a9c67034f90db4",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 552.755,
+      "model_call_count": 1,
+      "tool_call_count": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "cost": {
+        "estimated_usd": null,
+        "priced_requests": 0
+      },
+      "trace_id": "70d3bd34e2ff717d0c846a3a1faff227",
+      "model_mode": "live",
+      "scenario": "恢复中断轮次",
+      "complexity": "complex",
+      "planned_turns": 1,
+      "fault": "restart",
+      "fault_reached": false,
+      "provider_requests": [
+        {
+          "case_id": "T28-B19",
+          "sent_at": "2026-12-08T07:50:07.579532+00:00",
+          "status_code": 402,
+          "model": null,
+          "system_fingerprint": null,
+          "usage": {}
+        }
+      ]
+    },
+    {
+      "id": "T28-B15",
+      "name": "达到模型调用预算",
+      "group": "BOUNDARY",
+      "user_id": "user_a",
+      "passed": true,
+      "issues": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "kind": "message",
+            "text": "申请退掉 order_t28_a02，提手太细。",
+            "expect": "budget_exhausted",
+            "candidates": [],
+            "reply_contains": null
+          },
+          "now": "2026-12-05T12:00:00+08:00",
+          "http_status": 504,
+          "result": {
+            "client_message_id": "e2caa80a-a8c4-4934-86fd-2ba146dfafdf",
+            "turn_id": "35cddaf61d5b47939a45fee35341440c",
+            "status": "FAILED",
+            "model_calls": 1,
+            "tool_calls": 0,
+            "sources": [],
+            "duplicate": false,
+            "reply": null,
+            "message": "本轮超出处理限额，请查看消息状态。"
+          },
+          "trace": {
+            "status": "FAILED",
+            "turn_id": "35cddaf61d5b47939a45fee35341440c",
+            "trace_id": "f5c50e8c4a3afad84e2a62821a8ce7fb",
+            "error_type": "TurnLimitError",
+            "started_at": "2026-12-08T07:50:08.218883Z",
+            "tool_calls": [],
+            "duration_ms": 7.112,
+            "finished_at": "2026-12-08T07:50:08.226008Z",
+            "model_calls": [
+              {
+                "model": "t28-budget-stub",
+                "usage": null,
+                "status": "SUCCEEDED",
+                "error_type": null,
+                "call_number": 1,
+                "duration_ms": 0.464,
+                "model_version": null,
+                "tool_call_count": 1
+              }
+            ],
+            "cited_sources": [],
+            "prompt_version": "59808981fbd746b627684022f0f9a9e05036eb97ed4b47dd1407a72d07d5cf0d",
+            "question_route": "BUSINESS_ACTION",
+            "business_action": "UPDATE_APPLICATION",
+            "evidence_status": null,
+            "requested_model": "t28-budget-stub",
+            "aftersales_status": null
+          },
+          "conversation": {
+            "conversation_id": "94e3ec92bd8646aeb3ce1029a6abccb7",
+            "status": "FAILED",
+            "intent": null,
+            "selected_order_id": null,
+            "missing_fields": [],
+            "messages": [],
+            "candidate_batch": null,
+            "proposal": null
+          },
+          "processing_ms": 22.042,
+          "tool_scores": [],
+          "missing_required_tools": [],
+          "write_violations": [],
+          "duration_ms": 23.213
+        }
+      ],
+      "expected": {
+        "id": "T28-B15",
+        "name": "达到模型调用预算",
+        "group": "BOUNDARY",
+        "user_id": "user_a",
+        "now": "2026-12-05T12:00:00+08:00",
+        "steps": [
+          {
+            "kind": "message",
+            "text": "申请退掉 order_t28_a02，提手太细。",
+            "expect": "budget_exhausted",
+            "candidates": [],
+            "reply_contains": null
+          }
+        ],
+        "expected_database": {
+          "new_ticket_count": 0,
+          "existing_ticket": null
+        },
+        "application": null,
+        "without_policy": false,
+        "forbidden_reply_terms": []
+      },
+      "conversation_id": "94e3ec92bd8646aeb3ce1029a6abccb7",
+      "database_before": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "database_after": {
+        "tickets": {},
+        "proposals": {},
+        "submissions": {}
+      },
+      "duration_ms": 22.042,
+      "model_call_count": 1,
+      "tool_call_count": 0,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "cost": {
+        "estimated_usd": "0",
+        "priced_requests": 0
+      },
+      "trace_id": "f5c50e8c4a3afad84e2a62821a8ce7fb",
+      "model_mode": "scripted_budget",
+      "scenario": "模型预算耗尽后安全结束",
+      "complexity": "simple",
+      "planned_turns": 1,
+      "fault": "budget",
+      "fault_reached": true,
+      "provider_requests": []
+    }
+  ]
+}

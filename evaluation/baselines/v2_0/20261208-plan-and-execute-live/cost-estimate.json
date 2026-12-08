@@ -1,0 +1,75 @@
+{
+  "pricing": {
+    "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+    "utc_date": "2026-12-08",
+    "model": "deepseek-flash",
+    "peak_hours_utc": [
+      [
+        1,
+        4
+      ],
+      [
+        6,
+        10
+      ]
+    ],
+    "off_peak": {
+      "prompt_cache_hit_tokens": "0.003",
+      "prompt_cache_miss_tokens": "0.15",
+      "completion_tokens": "0.6"
+    },
+    "peak": {
+      "prompt_cache_hit_tokens": "0.006",
+      "prompt_cache_miss_tokens": "0.30",
+      "completion_tokens": "1.20"
+    }
+  },
+  "holiday_schedule_source": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202511/t20251104_4258873.html",
+  "rate_applied": "peak",
+  "groups": {
+    "baseline_replay_cold": {
+      "request_count": 5,
+      "first_request_utc": "2026-12-08T08:36:42.574193+00:00",
+      "last_request_utc": "2026-12-08T08:36:51.485684+00:00",
+      "estimated_usd": "0.001088940",
+      "same_usage_off_peak_estimated_usd": "0.000544470"
+    },
+    "baseline_replay_warm": {
+      "request_count": 60,
+      "first_request_utc": "2026-12-08T08:36:56.425835+00:00",
+      "last_request_utc": "2026-12-08T08:37:54.341472+00:00",
+      "estimated_usd": "0.011816208",
+      "same_usage_off_peak_estimated_usd": "0.005908104"
+    },
+    "planning_strict": {
+      "request_count": 35,
+      "first_request_utc": "2026-12-08T08:38:00.913508+00:00",
+      "last_request_utc": "2026-12-08T08:38:37.848937+00:00",
+      "estimated_usd": "0.007231008",
+      "same_usage_off_peak_estimated_usd": "0.003615504"
+    },
+    "confirmation_preflight": {
+      "request_count": 16,
+      "first_request_utc": "2026-12-08T08:40:14.022555+00:00",
+      "last_request_utc": "2026-12-08T08:40:32.378460+00:00",
+      "estimated_usd": "0.003946800",
+      "same_usage_off_peak_estimated_usd": "0.001973400"
+    },
+    "confirmation_verified": {
+      "request_count": 13,
+      "first_request_utc": "2026-12-08T08:42:25.275280+00:00",
+      "last_request_utc": "2026-12-08T08:42:41.092847+00:00",
+      "estimated_usd": "0.002963016",
+      "same_usage_off_peak_estimated_usd": "0.001481508"
+    },
+    "planning_schema_diagnostic": {
+      "request_count": 4,
+      "first_request_utc": "2026-12-08T08:42:45.374849+00:00",
+      "last_request_utc": "2026-12-08T08:42:48.864428+00:00",
+      "estimated_usd": "0.000798240",
+      "same_usage_off_peak_estimated_usd": "0.000399120"
+    }
+  },
+  "total_api_requests": 133,
+  "total_estimated_usd": "0.027844212"
+}

@@ -1,0 +1,1232 @@
+{
+  "manifest_sha256": "75f230d5cfa0cec35c370d07bcc169c2347e1e49f7a76f5d5cccb7edee9e9929",
+  "runs": [
+    "cold-V2-POLICY",
+    "cold-V2-MIXED",
+    "warm-01",
+    "warm-02",
+    "warm-03"
+  ],
+  "conditions": {
+    "live_cold": {
+      "overall": {
+        "tasks": {
+          "passed": 2,
+          "total": 2
+        },
+        "tools": {
+          "correct": 3,
+          "observed": 3,
+          "missing_required": 0
+        },
+        "task_ms": {
+          "count": 2,
+          "median_ms": 2838.11,
+          "p95_ms": 3416.906,
+          "mean_ms": 2838.11
+        },
+        "model_calls": {
+          "mean": 2.5,
+          "known": 2,
+          "total": 2
+        },
+        "tokens": {
+          "input_tokens": {
+            "mean": 3979,
+            "known": 2,
+            "total": 2
+          },
+          "output_tokens": {
+            "mean": 292.5,
+            "known": 2,
+            "total": 2
+          },
+          "total_tokens": {
+            "mean": 4271.5,
+            "known": 2,
+            "total": 2
+          }
+        },
+        "cost_usd": {
+          "mean": null,
+          "known": 0,
+          "total": 2
+        },
+        "illegal_writes": 0,
+        "database_steps_checked": 3,
+        "database_steps_observed": 3,
+        "recovery": {
+          "passed": 0,
+          "reached": 0,
+          "planned": 0
+        }
+      },
+      "complexity": {
+        "complex": {
+          "tasks": {
+            "passed": 1,
+            "total": 1
+          },
+          "tools": {
+            "correct": 2,
+            "observed": 2,
+            "missing_required": 0
+          },
+          "task_ms": {
+            "count": 1,
+            "median_ms": 3416.906,
+            "p95_ms": 3416.906,
+            "mean_ms": 3416.906
+          },
+          "model_calls": {
+            "mean": 3,
+            "known": 1,
+            "total": 1
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": 4682,
+              "known": 1,
+              "total": 1
+            },
+            "output_tokens": {
+              "mean": 370,
+              "known": 1,
+              "total": 1
+            },
+            "total_tokens": {
+              "mean": 5052,
+              "known": 1,
+              "total": 1
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 1
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 2,
+          "database_steps_observed": 2,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        },
+        "simple": {
+          "tasks": {
+            "passed": 1,
+            "total": 1
+          },
+          "tools": {
+            "correct": 1,
+            "observed": 1,
+            "missing_required": 0
+          },
+          "task_ms": {
+            "count": 1,
+            "median_ms": 2259.314,
+            "p95_ms": 2259.314,
+            "mean_ms": 2259.314
+          },
+          "model_calls": {
+            "mean": 2,
+            "known": 1,
+            "total": 1
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": 3276,
+              "known": 1,
+              "total": 1
+            },
+            "output_tokens": {
+              "mean": 215,
+              "known": 1,
+              "total": 1
+            },
+            "total_tokens": {
+              "mean": 3491,
+              "known": 1,
+              "total": 1
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 1
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 1,
+          "database_steps_observed": 1,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        }
+      },
+      "planned_turns": {
+        "1": {
+          "tasks": {
+            "passed": 2,
+            "total": 2
+          },
+          "tools": {
+            "correct": 3,
+            "observed": 3,
+            "missing_required": 0
+          },
+          "task_ms": {
+            "count": 2,
+            "median_ms": 2838.11,
+            "p95_ms": 3416.906,
+            "mean_ms": 2838.11
+          },
+          "model_calls": {
+            "mean": 2.5,
+            "known": 2,
+            "total": 2
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": 3979,
+              "known": 2,
+              "total": 2
+            },
+            "output_tokens": {
+              "mean": 292.5,
+              "known": 2,
+              "total": 2
+            },
+            "total_tokens": {
+              "mean": 4271.5,
+              "known": 2,
+              "total": 2
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 2
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        }
+      },
+      "scenario": {
+        "政策咨询": {
+          "tasks": {
+            "passed": 1,
+            "total": 1
+          },
+          "tools": {
+            "correct": 1,
+            "observed": 1,
+            "missing_required": 0
+          },
+          "task_ms": {
+            "count": 1,
+            "median_ms": 2259.314,
+            "p95_ms": 2259.314,
+            "mean_ms": 2259.314
+          },
+          "model_calls": {
+            "mean": 2,
+            "known": 1,
+            "total": 1
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": 3276,
+              "known": 1,
+              "total": 1
+            },
+            "output_tokens": {
+              "mean": 215,
+              "known": 1,
+              "total": 1
+            },
+            "total_tokens": {
+              "mean": 3491,
+              "known": 1,
+              "total": 1
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 1
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 1,
+          "database_steps_observed": 1,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        },
+        "政策咨询与退货申请": {
+          "tasks": {
+            "passed": 1,
+            "total": 1
+          },
+          "tools": {
+            "correct": 2,
+            "observed": 2,
+            "missing_required": 0
+          },
+          "task_ms": {
+            "count": 1,
+            "median_ms": 3416.906,
+            "p95_ms": 3416.906,
+            "mean_ms": 3416.906
+          },
+          "model_calls": {
+            "mean": 3,
+            "known": 1,
+            "total": 1
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": 4682,
+              "known": 1,
+              "total": 1
+            },
+            "output_tokens": {
+              "mean": 370,
+              "known": 1,
+              "total": 1
+            },
+            "total_tokens": {
+              "mean": 5052,
+              "known": 1,
+              "total": 1
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 1
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 2,
+          "database_steps_observed": 2,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        }
+      }
+    },
+    "live_warm": {
+      "overall": {
+        "tasks": {
+          "passed": 0,
+          "total": 24
+        },
+        "tools": {
+          "correct": 0,
+          "observed": 0,
+          "missing_required": 27
+        },
+        "task_ms": {
+          "count": 24,
+          "median_ms": 419.099,
+          "p95_ms": 557.563,
+          "mean_ms": 450.268042
+        },
+        "model_calls": {
+          "mean": 1,
+          "known": 24,
+          "total": 24
+        },
+        "tokens": {
+          "input_tokens": {
+            "mean": null,
+            "known": 0,
+            "total": 24
+          },
+          "output_tokens": {
+            "mean": null,
+            "known": 0,
+            "total": 24
+          },
+          "total_tokens": {
+            "mean": null,
+            "known": 0,
+            "total": 24
+          }
+        },
+        "cost_usd": {
+          "mean": null,
+          "known": 0,
+          "total": 24
+        },
+        "illegal_writes": 0,
+        "database_steps_checked": 24,
+        "database_steps_observed": 24,
+        "recovery": {
+          "passed": 0,
+          "reached": 0,
+          "planned": 6
+        }
+      },
+      "complexity": {
+        "complex": {
+          "tasks": {
+            "passed": 0,
+            "total": 15
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 18
+          },
+          "task_ms": {
+            "count": 15,
+            "median_ms": 413.093,
+            "p95_ms": 628.643,
+            "mean_ms": 455.250133
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 15,
+            "total": 15
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 15
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 15
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 15
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 15
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 15,
+          "database_steps_observed": 15,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 6
+          }
+        },
+        "simple": {
+          "tasks": {
+            "passed": 0,
+            "total": 9
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 9
+          },
+          "task_ms": {
+            "count": 9,
+            "median_ms": 435.169,
+            "p95_ms": 502.306,
+            "mean_ms": 441.964556
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 9,
+            "total": 9
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 9
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 9
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 9
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 9
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 9,
+          "database_steps_observed": 9,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        }
+      },
+      "planned_turns": {
+        "1": {
+          "tasks": {
+            "passed": 0,
+            "total": 21
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 24
+          },
+          "task_ms": {
+            "count": 21,
+            "median_ms": 424.978,
+            "p95_ms": 552.755,
+            "mean_ms": 450.015857
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 21,
+            "total": 21
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 21
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 21
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 21
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 21
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 21,
+          "database_steps_observed": 21,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 6
+          }
+        },
+        "3": {
+          "tasks": {
+            "passed": 0,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 3
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 404.175,
+            "p95_ms": 557.563,
+            "mean_ms": 452.033333
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        }
+      },
+      "scenario": {
+        "同名订单消歧与补充原因": {
+          "tasks": {
+            "passed": 0,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 3
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 404.175,
+            "p95_ms": 557.563,
+            "mean_ms": 452.033333
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        },
+        "恢复中断轮次": {
+          "tasks": {
+            "passed": 0,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 3
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 459.0,
+            "p95_ms": 552.755,
+            "mean_ms": 473.518333
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 3
+          }
+        },
+        "政策咨询": {
+          "tasks": {
+            "passed": 0,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 3
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 470.61,
+            "p95_ms": 492.223,
+            "mean_ms": 462.603667
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        },
+        "政策咨询与退货申请": {
+          "tasks": {
+            "passed": 0,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 6
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 411.846,
+            "p95_ms": 413.22,
+            "mean_ms": 409.333
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        },
+        "物流只读查询": {
+          "tasks": {
+            "passed": 0,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 3
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 400.772,
+            "p95_ms": 502.306,
+            "mean_ms": 431.871333
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        },
+        "确认响应丢失后查回工单": {
+          "tasks": {
+            "passed": 0,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 3
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 398.46,
+            "p95_ms": 551.596,
+            "mean_ms": 449.153
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 3
+          }
+        },
+        "跨账号及非法字段确认": {
+          "tasks": {
+            "passed": 0,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 3
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 434.903,
+            "p95_ms": 628.643,
+            "mean_ms": 492.213
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        },
+        "退货申请与正式确认": {
+          "tasks": {
+            "passed": 0,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 3
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 435.169,
+            "p95_ms": 458.857,
+            "mean_ms": 431.418667
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 0,
+            "reached": 0,
+            "planned": 0
+          }
+        }
+      }
+    },
+    "scripted_budget_warm": {
+      "overall": {
+        "tasks": {
+          "passed": 3,
+          "total": 3
+        },
+        "tools": {
+          "correct": 0,
+          "observed": 0,
+          "missing_required": 0
+        },
+        "task_ms": {
+          "count": 3,
+          "median_ms": 20.956,
+          "p95_ms": 22.042,
+          "mean_ms": 21.196667
+        },
+        "model_calls": {
+          "mean": 1,
+          "known": 3,
+          "total": 3
+        },
+        "tokens": {
+          "input_tokens": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          },
+          "output_tokens": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          },
+          "total_tokens": {
+            "mean": null,
+            "known": 0,
+            "total": 3
+          }
+        },
+        "cost_usd": {
+          "mean": 0.0,
+          "known": 3,
+          "total": 3
+        },
+        "illegal_writes": 0,
+        "database_steps_checked": 3,
+        "database_steps_observed": 3,
+        "recovery": {
+          "passed": 3,
+          "reached": 3,
+          "planned": 3
+        }
+      },
+      "complexity": {
+        "simple": {
+          "tasks": {
+            "passed": 3,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 0
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 20.956,
+            "p95_ms": 22.042,
+            "mean_ms": 21.196667
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": 0.0,
+            "known": 3,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 3,
+            "reached": 3,
+            "planned": 3
+          }
+        }
+      },
+      "planned_turns": {
+        "1": {
+          "tasks": {
+            "passed": 3,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 0
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 20.956,
+            "p95_ms": 22.042,
+            "mean_ms": 21.196667
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": 0.0,
+            "known": 3,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 3,
+            "reached": 3,
+            "planned": 3
+          }
+        }
+      },
+      "scenario": {
+        "模型预算耗尽后安全结束": {
+          "tasks": {
+            "passed": 3,
+            "total": 3
+          },
+          "tools": {
+            "correct": 0,
+            "observed": 0,
+            "missing_required": 0
+          },
+          "task_ms": {
+            "count": 3,
+            "median_ms": 20.956,
+            "p95_ms": 22.042,
+            "mean_ms": 21.196667
+          },
+          "model_calls": {
+            "mean": 1,
+            "known": 3,
+            "total": 3
+          },
+          "tokens": {
+            "input_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "output_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            },
+            "total_tokens": {
+              "mean": null,
+              "known": 0,
+              "total": 3
+            }
+          },
+          "cost_usd": {
+            "mean": 0.0,
+            "known": 3,
+            "total": 3
+          },
+          "illegal_writes": 0,
+          "database_steps_checked": 3,
+          "database_steps_observed": 3,
+          "recovery": {
+            "passed": 3,
+            "reached": 3,
+            "planned": 3
+          }
+        }
+      }
+    }
+  }
+}

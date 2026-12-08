@@ -7,7 +7,6 @@ from app.agent.conversation import (
     AfterSalesIntent,
     ConversationState,
     ConversationStatus,
-    PendingTask,
 )
 from app.agent.order_selection import OrderCandidateBatch, OrderSelection
 from app.db_models import ConversationRecord
@@ -20,7 +19,6 @@ _INTENT_ADAPTER = TypeAdapter(AfterSalesIntent | None)
 # 转换订单选择和展示批次，保留选单来源及候选顺序
 _ORDER_SELECTION_ADAPTER = TypeAdapter(OrderSelection | None)
 _ORDER_BATCH_ADAPTER = TypeAdapter(OrderCandidateBatch | None)
-_PENDING_TASK_ADAPTER = TypeAdapter(PendingTask | None)
 
 # 检查消息、候选订单和待补字段的结构；结构错误时停止恢复
 _DICT_LIST_ADAPTER = TypeAdapter(list[dict[str, Any]])
@@ -77,10 +75,6 @@ def conversation_to_record(
         # 保留最近方案的查询线索，不把编号当作提交资格
         "proposal_id": proposal_id,
     }
-    if conversation.pending_task is not None:
-        context["pending_task"] = _PENDING_TASK_ADAPTER.dump_python(
-            conversation.pending_task, mode="json",
-        )
 
     return ConversationRecord(
         # 沿用会话编号和用户归属，供存取时定位并限制访问
@@ -131,13 +125,18 @@ def conversation_from_record(record: ConversationRecord) -> ConversationState:
     if record.selected_order_id != selected_order_id:
         raise ValueError("会话中的选中订单号与选择来源不一致。")
 
+    status = _STATUS_ADAPTER.validate_python(record.status)
+    missing_fields = _STRING_LIST_ADAPTER.validate_python(context.get("missing_fields", []))
+    # 旧规划的待选任务已无法恢复。普通售后申请仍可继续补充所缺字段。
+    if status == "WAITING_FOR_INPUT" and not missing_fields and context.get("pending_task") is not None:
+        status = "INTERRUPTED"
+
     # 校验后恢复上下文；任一字段不合法时直接抛出异常，由调用方处理失败
     return ConversationState(
         # 保留原会话身份和用户归属，后续轮次继续使用同一编号
         conversation_id=record.conversation_id,
         user_id=record.user_id,
-        # 只恢复已保存的状态和类型，不在转换过程中启动业务处理
-        status=_STATUS_ADAPTER.validate_python(record.status),
+        status=status,
         intent=_INTENT_ADAPTER.validate_python(record.intent),
         # 恢复用户描述和已核对一致的订单选择，供后续重新检查
         reason=record.reason,
@@ -150,14 +149,11 @@ def conversation_from_record(record: ConversationRecord) -> ConversationState:
         candidate_orders=_DICT_LIST_ADAPTER.validate_python(
             context.get("candidate_orders", []),
         ),
-        missing_fields=_STRING_LIST_ADAPTER.validate_python(
-            context.get("missing_fields", []),
-        ),
+        missing_fields=missing_fields,
         # 恢复用户看到的批次；缺少批次时保留 None，不猜测序号含义
         displayed_order_batch=_ORDER_BATCH_ADAPTER.validate_python(
             context.get("displayed_order_batch"),
         ),
         # 不恢复旧方案对象，后续必须从方案表读取并重新核查
         proposal=None,
-        pending_task=_PENDING_TASK_ADAPTER.validate_python(context.get("pending_task")),
     )
