@@ -29,7 +29,7 @@ from app.services.policy_search import build_policy_chunks
 
 
 ORIGIN = {"origin": DEMO_ORIGIN}
-START = "蓝牙耳机尺寸不合适，我想退货"
+START = "我要把蓝牙耳机退了，不好用"
 CHANGE = "把退货原因改成佩戴不舒服"
 STALLED = "请稍等"
 CONSULT = "退货政策是什么？"
@@ -154,7 +154,7 @@ class ModelStub:
                 args = {"route": "CLARIFY", "reply": "请描述需要办理的售后业务。"}
         elif name == "collect_aftersales_input":
             if raw == START:
-                args = {"intent": "RETURN", "product_name": "蓝牙耳机", "reason": "尺寸不合适"}
+                args = {"intent": "RETURN", "product_name": "蓝牙耳机退了", "reason": "不好用"}
             elif raw == LOGISTICS:
                 args = {"intent": "LOGISTICS_EXCEPTION", "order_id": "order_a_004", "reason": "物流一直没更新"}
             else:
@@ -251,6 +251,10 @@ async def _check_application(a, b, factory, model) -> None:
     assert (await send(START)).status_code == 200
     batch = (await a.get(url)).json()["candidate_batch"]
     assert {order["order_id"] for order in batch["orders"]} == {"order_a_001", "order_a_002"}
+    product_reply = await send("蓝牙耳机")
+    assert product_reply.status_code == 200 and product_reply.json()["model_calls"] == 0
+    batch = (await a.get(url)).json()["candidate_batch"]
+    assert {order["order_id"] for order in batch["orders"]} == {"order_a_001", "order_a_002"}
     choice = {"client_message_id": str(uuid4()), "batch_id": batch["batch_id"], "order_id": "order_a_001"}
     route = f"{url}/selection"
     before_choice = model.calls
@@ -262,6 +266,7 @@ async def _check_application(a, b, factory, model) -> None:
     view = (await a.get(url)).json()
     proposal = view["proposal"]
     assert view["selected_order_id"] == proposal["order_id"] == "order_a_001"
+    assert proposal["reason"] == "不好用"
     assert not view["candidate_batch"]
     assert (await a.post(route, headers=ORIGIN, json=choice)).json()["duplicate"]
     proposal_url = f"/api/proposals/{proposal['proposal_id']}"

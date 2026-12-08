@@ -7,6 +7,7 @@ from app.agent.conversation import (
     AfterSalesIntent,
     ConversationState,
     ConversationStatus,
+    PendingTask,
 )
 from app.agent.order_selection import OrderCandidateBatch, OrderSelection
 from app.db_models import ConversationRecord
@@ -19,6 +20,7 @@ _INTENT_ADAPTER = TypeAdapter(AfterSalesIntent | None)
 # 转换订单选择和展示批次，保留选单来源及候选顺序
 _ORDER_SELECTION_ADAPTER = TypeAdapter(OrderSelection | None)
 _ORDER_BATCH_ADAPTER = TypeAdapter(OrderCandidateBatch | None)
+_PENDING_TASK_ADAPTER = TypeAdapter(PendingTask | None)
 
 # 检查消息、候选订单和待补字段的结构；结构错误时停止恢复
 _DICT_LIST_ADAPTER = TypeAdapter(list[dict[str, Any]])
@@ -75,6 +77,10 @@ def conversation_to_record(
         # 保留最近方案的查询线索，不把编号当作提交资格
         "proposal_id": proposal_id,
     }
+    if conversation.pending_task is not None:
+        context["pending_task"] = _PENDING_TASK_ADAPTER.dump_python(
+            conversation.pending_task, mode="json",
+        )
 
     return ConversationRecord(
         # 沿用会话编号和用户归属，供存取时定位并限制访问
@@ -153,4 +159,5 @@ def conversation_from_record(record: ConversationRecord) -> ConversationState:
         ),
         # 不恢复旧方案对象，后续必须从方案表读取并重新核查
         proposal=None,
+        pending_task=_PENDING_TASK_ADAPTER.validate_python(context.get("pending_task")),
     )

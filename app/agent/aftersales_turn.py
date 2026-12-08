@@ -9,7 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.agent.clarification import apply_request_update, build_next_question
 from app.agent.conversation import AfterSalesIntent, ConversationState
 from app.agent.model_client import ModelResponseError
-from app.agent.order_selection import build_order_candidate_batch, mentioned_order_ids, resolve_order_selection
+from app.agent.order_selection import (
+    build_order_candidate_batch,
+    is_order_number_reply,
+    mentioned_order_ids,
+    order_id_from_reply,
+    resolve_order_selection,
+)
 from app.agent.telemetry import start_agent_span
 from app.agent.tools import find_orders, prepare_proposal
 from app.data.loader import DemoData
@@ -136,6 +142,96 @@ def _quoted_text(value: str | None, user_message: str) -> str | None:
     return None
 
 
+def _owned_product_names(current_user_id: str, demo_data: DemoData) -> set[str]:
+    return {
+        order.product_name.casefold()
+        for order in demo_data.orders
+        if order.user_id == current_user_id
+    }
+
+
+def product_name_from_order_reply(
+    user_message: str,
+    *,
+    conversation: ConversationState,
+    demo_data: DemoData | None,
+) -> str | None:
+    """在等待选单时，识别仅回复已购商品名称的消息。"""
+    if (
+        demo_data is None
+        or conversation.intent is None
+        or conversation.selected_order_id is not None
+        or "selected_order_id" not in conversation.missing_fields
+    ):
+        return None
+
+    names = _owned_product_names(conversation.user_id, demo_data)
+    reply = user_message.strip()
+    if reply.casefold() not in names:
+        reply = reply.rstrip("。！？.!?").rstrip()
+    name = reply.casefold()
+    if name not in names or is_order_number_reply(reply) or mentioned_order_ids(reply):
+        return None
+
+    return reply
+
+
+_RETURN_PRODUCT_REQUEST = re.compile(
+    r"(?:我说的是\s*)?(?:把\s*(?P<before>.+?)\s*退(?:货|了|掉)?|(?:我?[想要]|改)?退(?!货)\s*(?P<after>.+))"
+)
+
+
+def _resolve_product_name(
+    product_name: str | None,
+    user_message: str,
+    *,
+    intent: AfterSalesIntent,
+    conversation: ConversationState,
+    demo_data: DemoData,
+) -> str | None:
+    names = _owned_product_names(conversation.user_id, demo_data)
+    if product_name is None and intent == "RETURN":
+        # 模型漏掉商品关键词时，从明确的退货短句补取当前账号买过的商品。
+        request = user_message.strip().rstrip("。！.!").rstrip()
+        match = _RETURN_PRODUCT_REQUEST.fullmatch(request)
+        if match is not None:
+            keyword = (match.group("before") or match.group("after")).strip()
+            if keyword and any(keyword.casefold() in name for name in names):
+                return keyword
+
+    if product_name is not None and any(product_name.casefold() in name for name in names):
+        return product_name
+
+    # 已有办理目标时，原因里偶然提到的其他商品不足以触发换单。
+    if product_name is None and (
+        conversation.selected_order_id is not None or conversation.displayed_order_batch is not None
+    ):
+        return None
+
+    # 提取值夹带动作时只在该片段内找商品，避免换成原话中其他位置提到的商品。
+    clue = (product_name or user_message).casefold()
+    matches = {name for name in names if name in clue}
+    if len(matches) == 1:
+        return matches.pop()
+    return product_name
+
+
+def _changes_product(
+    product_name: str, conversation: ConversationState, demo_data: DemoData,
+) -> bool:
+    """用查单的关键词匹配规则判断本轮商品是否偏离当前目标。"""
+    keyword = product_name.casefold()
+    order_id = conversation.selected_order_id
+    if order_id is not None:
+        return not any(
+            order.id == order_id and order.user_id == conversation.user_id
+            and keyword in order.product_name.casefold()
+            for order in demo_data.orders
+        )
+    batch = conversation.displayed_order_batch
+    return batch is not None and not any(keyword in order.product_name.casefold() for order in batch.orders)
+
+
 # 补取未更新或停在某个节点的原话，实际资格仍由物流记录决定。
 _LOGISTICS_DELAY_PATTERN = re.compile(
     r"(?:物流|快递|包裹|运单)(?:信息|状态|轨迹|进度|记录)?(?:已经|已)?"
@@ -148,6 +244,21 @@ _LOGISTICS_STOP_PATTERN = re.compile(
 )
 _REASON_LABEL = re.compile(r"^(?:退货|申请|售后|物流异常)?原因\s*(?:是|为|[:：])\s*(.+)$")
 _HYPOTHETICAL_OR_QUOTED = ("如果", "假如", "假设", "要是", '"', "'", "“", "”", "「", "」", "『", "』")
+
+
+def logistics_delay_reason(user_message: str) -> str | None:
+    """提取独立停滞反馈里的物流原话，带申请动作或条件的请求继续正常分流。"""
+    text = user_message.strip().rstrip("。！？.!?").rstrip()
+    match = _LOGISTICS_DELAY_PATTERN.search(text) or _LOGISTICS_STOP_PATTERN.search(text)
+    if match is None:
+        return None
+    prefix = text[:match.start()].strip().rstrip("，,：:").strip()
+    prefix = prefix.removeprefix("我的").strip().removesuffix("的").strip()
+    if prefix in {"", "物流", "快递", "包裹", "运单", "这单", "我这单", "这笔订单", "我这笔订单"} or (
+        order_id_from_reply(prefix, None) is not None
+    ):
+        return match.group()
+    return None
 
 
 def _reason_clauses(user_message: str) -> list[str]:
@@ -284,7 +395,8 @@ async def handle_aftersales_input(
     proposed_order_id = _quoted_text(params.order_id, user_message)
 
     # 检查本轮或会话里的申请类型。办理物流异常时，补取缺失的具体描述。
-    if (params.intent or conversation.intent) == "LOGISTICS_EXCEPTION":
+    intent = params.intent or conversation.intent
+    if intent == "LOGISTICS_EXCEPTION":
         reason = _resolve_logistics_reason(reason, user_message)
 
     # 优先使用用户正在看的批次。已选单后明确改选时，可沿用原选择的批次
@@ -308,9 +420,18 @@ async def handle_aftersales_input(
         proposed_order_id=proposed_order_id,
     )
 
-    # 用户明确换单或指定不同的编号时，旧订单不能作为本轮的申请目标
-    order_change_requested = params.order_change_requested or bool(
-        mentioned_ids - {conversation.selected_order_id}
+    if intent is not None and selection is None and not mentioned_ids:
+        product_name = _resolve_product_name(
+            product_name, selection_text, intent=intent, conversation=conversation, demo_data=demo_data,
+        )
+    else:
+        product_name = None
+
+    # 换商品时先清除已选订单和旧原因，让查单使用本轮目标。
+    order_change_requested = (
+        params.order_change_requested
+        or bool(mentioned_ids - {conversation.selected_order_id})
+        or (product_name is not None and _changes_product(product_name, conversation, demo_data))
     )
     apply_request_update(
         conversation,
@@ -323,12 +444,8 @@ async def handle_aftersales_input(
 
     # 订单尚未确定且用户给出商品线索时，查询当前用户的候选订单
     candidate_batch = None if mentioned_ids else displayed_batch
-    if (
-        conversation.intent is not None
-        and conversation.selected_order_id is None
-        and not mentioned_ids
-        and product_name is not None
-    ):
+    product_lookup_error = None
+    if product_name is not None and conversation.selected_order_id is None:
         with start_agent_span("tool.find_orders") as span:
             result = find_orders(
                 {"product_name": product_name},
@@ -340,7 +457,8 @@ async def handle_aftersales_input(
             if result["ok"]:
                 span.set_attribute("agent.order_count", len(result["data"]["orders"]))
             else:
-                span.set_attribute("agent.tool.error_code", result["error"]["code"])
+                product_lookup_error = result["error"]["code"]
+                span.set_attribute("agent.tool.error_code", product_lookup_error)
         candidate_batch = (
             build_order_candidate_batch(result["data"]["orders"]) if result["ok"] else None
         )
@@ -354,6 +472,8 @@ async def handle_aftersales_input(
             question = "本轮提到了多笔订单。请明确指定要办理的一笔。"
         elif asking_for_order and mentioned_ids:
             question = "未能确认这笔订单。" + question
+        elif asking_for_order and product_lookup_error == "NO_MATCH":
+            question = "没有找到与这个商品名匹配的订单。请核对商品名，或提供完整订单号。"
 
         # 订单不可查询时带回统一错误码，让评测能确认这轮执行过查验
         question_data = {"reply": question}

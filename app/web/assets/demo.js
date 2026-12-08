@@ -3,7 +3,7 @@
 const byId = (id) => document.getElementById(id);
 const view = {
   accounts: [], user: null, saved: {}, conversation: null, conversationUnavailable: false,
-  turn: null, tickets: null, submission: null, busy: false,
+  turn: null, sending: null, tickets: null, submission: null, busy: false,
 };
 const loginSignal = "aftersales:account-changed";
 const businessNames = { RETURN: "退货", LOGISTICS_EXCEPTION: "物流异常" };
@@ -16,6 +16,9 @@ const conversationLabels = {
   INTERRUPTED: "上一轮处理已中断，可以继续发送消息",
 };
 const turnLabels = { RUNNING: "处理中", SUCCEEDED: "处理完成", FAILED: "处理失败", INTERRUPTED: "已中断" };
+const orderPrompt = /(^|\n)请回复序号或完整订单号，选择一笔订单：(?:\n\d+\. [^\n]+ \| 订单号：order_[\w-]+ \| 购买时间：[^\n]+)+/;
+const proposalEvidence = /\n政策依据《[^\n]+》（版本 (\d+)） · [^\n]+（([\w-]+)）\n[\s\S]*?\n原文位置 [^\n]+/g;
+const consultationEvidence = /\n依据：《[^\n]+》·[^\n]+（([\w-]+)，版本(\d+)，出处：[^\n]+）\n原文：[^\n]+(?:(?!\n依据：《)\n[^\n]+)*/g;
 const formatDate = new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" });
 const compactLayout = matchMedia("(max-width: 48rem)");
 const desktopSidebar = byId("desktop-sidebar");
@@ -78,6 +81,7 @@ function clearWorkspace() {
   view.conversation = null;
   view.conversationUnavailable = false;
   view.turn = null;
+  view.sending = null;
   view.tickets = null;
   view.submission = null;
   byId("message").value = "";
@@ -170,17 +174,65 @@ function openTicket(ticketId) {
   });
 }
 
-function renderMessages(messages) {
+function renderAssistantReply(item, content, { batch, proposal, sources, status, latest }) {
+  // 识别服务端生成的格式。缺少本轮卡片时，保留仍待用户选择的文字选项。
+  if (batch || !latest || status !== "WAITING_FOR_INPUT") {
+    content = content.replace(orderPrompt, "$1已找到可选订单。");
+  }
+  const previousEvidence = [];
+  const moveEvidence = (reference, id, version) => {
+    if (!sources.has(`${id}:${version}`)) previousEvidence.push(reference.trim());
+    return "";
+  };
+  content = content
+    .replace(proposalEvidence, (reference, version, id) => moveEvidence(reference, id, version))
+    .replace(consultationEvidence, moveEvidence);
+  if (latest && proposal) {
+    const judgment = `订单 ${proposal.order_id} 符合${businessNames[proposal.business_type]}资格。${proposal.eligibility_reason}`;
+    if (content.endsWith(judgment)) {
+      content = content.slice(0, -judgment.length) + "已生成待确认方案，请查看下方卡片。";
+    }
+  }
+  item.append(element("p", content, "body"));
+  if (previousEvidence.length) {
+    const details = element("details", undefined, "message-evidence");
+    details.append(element("summary", "政策依据"), element("p", previousEvidence.join("\n\n"), "body"));
+    item.append(details);
+  }
+}
+
+function pendingText(pending) {
+  return pending.endpoint === "messages" ? pending.body.message : `选择 ${pending.body.order_id}`;
+}
+
+function renderMessages(messages, context) {
   const list = byId("messages");
-  if (list.renderedMessages === messages) return false;
-  list.renderedMessages = messages;
-  list.hidden = !messages?.length;
-  list.replaceChildren(...(messages ?? []).map(({ role, content }) => {
+  const { batch, proposal, pending, thinking, status } = context;
+  const renderState = [messages, batch, proposal, pending, thinking, status, view.turn?.sources];
+  if (list.renderState && renderState.every((value, index) => value === list.renderState[index])) return false;
+  list.renderState = renderState;
+  const items = (messages ?? []).map(({ role, content }, index) => {
     const item = element("li", undefined, role === "user" ? "user" : "assistant");
     // 回复、原因和原文都当作纯文本写入，避免把资料或模型内容交给 HTML 解析器。
-    item.append(element("p", role === "user" ? "你" : "售后助手", "author"), element("p", content, "body"));
+    item.append(element("p", role === "user" ? "你" : "售后助手", "author"));
+    if (role === "user") item.append(element("p", content, "body"));
+    else renderAssistantReply(item, content, { ...context, latest: index === messages.length - 1 });
     return item;
-  }));
+  });
+  if (pending) {
+    const item = element("li", undefined, "user");
+    item.append(element("p", "你", "author"), element("p", pendingText(pending), "body"));
+    items.push(item);
+  }
+  if (thinking) {
+    const item = element("li", undefined, "assistant thinking");
+    const indicator = element("p", "正在思考", "body");
+    indicator.setAttribute("role", "status");
+    item.append(element("p", "售后助手", "author"), indicator);
+    items.push(item);
+  }
+  list.hidden = !items.length;
+  list.replaceChildren(...items);
   return true;
 }
 
@@ -201,6 +253,7 @@ function renderSources(proposal) {
   ));
   byId("policy-references").hidden = !links.length;
   byId("sources").replaceChildren(...links);
+  return sources;
 }
 
 function render() {
@@ -209,6 +262,8 @@ function render() {
   const batch = view.conversationUnavailable ? null : conversation?.candidate_batch;
   const submission = view.submission;
   const messages = conversation?.messages ?? null;
+  const pending = view.sending ?? view.saved.pendingMessage;
+  const thinking = Boolean(view.sending) || conversation?.status === "RUNNING";
   const signedIn = Boolean(view.user);
   const accountForm = byId("account-form");
   const accountSlot = byId(signedIn ? "toolbar-account" : "welcome-account");
@@ -218,21 +273,23 @@ function render() {
   byId("switch-account").textContent = view.user ? "切换" : "进入";
   byId("current-conversation").hidden = !signedIn;
   const firstMessage = messages?.find(({ role }) => role === "user");
-  byId("conversation-label").textContent = firstMessage?.content.split("\n", 1)[0].trim() || "新对话";
-  const hasContent = Boolean(messages?.length || batch || proposal || submission);
+  const firstText = firstMessage?.content ?? (pending ? pendingText(pending) : "");
+  byId("conversation-label").textContent = firstText.split("\n", 1)[0].trim() || "新对话";
+  const hasContent = Boolean(messages?.length || pending || thinking || batch || proposal || submission);
   byId("chat-start").hidden = hasContent;
-  byId("conversation-status").textContent = view.conversationUnavailable
+  byId("conversation-status").textContent = view.sending ? "" : view.conversationUnavailable
     ? "会话状态暂不可用，请刷新后继续"
     : conversationLabels[conversation?.status ?? "IDLE"];
-  const messagesChanged = renderMessages(messages);
+  const sources = renderSources(proposal);
+  const messagesChanged = renderMessages(messages, { batch, proposal, pending, thinking, sources, status: conversation?.status });
 
-  byId("candidates").hidden = !batch;
+  byId("candidates").hidden = !batch || thinking;
   byId("candidate-list").replaceChildren(...(batch?.orders ?? []).map((order) => actionButton(
     `${order.product_name} · ${order.order_id}\n购买时间 ${dateLabel(order.purchased_at)}`,
     () => sendTurn("selection", { batch_id: batch.batch_id, order_id: order.order_id }),
   )));
 
-  byId("confirmation").hidden = !proposal;
+  byId("confirmation").hidden = !proposal || thinking;
   showFields(byId("proposal-fields"), proposal ? [
     ["订单", proposal.order_id], ["申请类型", businessNames[proposal.business_type]],
     ["申请原因", proposal.reason], ["资格说明", proposal.eligibility_reason],
@@ -244,25 +301,30 @@ function render() {
   byId("check-submission").hidden = !submission || Boolean(submission.ticketId);
   byId("submitted-ticket").hidden = !submission?.ticketId;
 
-  renderSources(proposal);
-  const tickets = view.tickets?.map((ticket) => actionButton(
-    `${businessNames[ticket.business_type]} · ${ticket.order_id}\n工单编号 ${ticket.ticket_id}`,
-    () => openTicket(ticket.ticket_id),
-  ));
+  const tickets = view.tickets?.map((ticket) => {
+    const id = ticket.ticket_id;
+    const shortId = id.length > 13 ? `${id.slice(0, 8)}…${id.slice(-4)}` : id;
+    const button = actionButton(`${businessNames[ticket.business_type]} · ${ticket.order_id}\n工单编号 ${shortId}`,
+      () => openTicket(id));
+    button.title = `工单编号 ${id}`;
+    return button;
+  });
   let emptyText = "暂无已提交的工单。";
   if (!signedIn) emptyText = "选择账号后可查看工单。";
   else if (view.tickets === null) emptyText = "尚未读取工单，请刷新状态。";
   byId("tickets").replaceChildren(...(tickets?.length ? tickets : [element("p", emptyText, "muted")]));
 
   const turn = view.turn;
-  byId("execution").hidden = !turn && !view.saved.pendingMessage;
-  byId("summary").textContent = view.saved.pendingMessage ? "消息结果待核查。可以刷新状态或用原消息重试。"
-    : turn ? `${turnLabels[turn.status]} · 模型调用 ${turn.model_calls} 次 · 工具调用 ${turn.tool_calls} 次`
+  byId("execution").hidden = !turn && !pending && !thinking;
+  byId("summary").textContent = thinking ? "处理中"
+    : pending ? "消息结果待核查。可以刷新状态或用原消息重试。"
+    : turn ? `${turnLabels[turn.status]}\n模型调用 ${turn.model_calls} 次\n工具调用 ${turn.tool_calls} 次`
     : "发送消息后可查看本轮调用情况。";
   syncControls();
   if (messagesChanged) {
     const scroll = byId("chat-scroll");
-    scroll.scrollTop = hasContent ? scroll.scrollHeight : 0;
+    if (thinking) byId("messages").lastElementChild.scrollIntoView({ block: "end" });
+    else scroll.scrollTop = hasContent ? scroll.scrollHeight : 0;
   }
 }
 
@@ -272,13 +334,16 @@ function syncControls() {
   const hasPending = Boolean(view.saved.pendingMessage);
   const message = byId("message");
   for (const button of document.querySelectorAll("#workspace button, #tickets button")) button.disabled = busy;
+  for (const button of document.querySelectorAll("#candidate-list button, #confirmation button")) {
+    button.disabled = busy || waiting || hasPending;
+  }
   byId("new-conversation").disabled = busy || !view.user;
   byId("account").disabled = busy || !view.accounts.length;
   byId("switch-account").disabled = busy || !byId("account").value || byId("account").value === view.user?.id;
   byId("refresh").disabled = busy;
   message.disabled = busy || waiting || hasPending;
   byId("send").disabled = message.disabled || !message.value.trim();
-  byId("retry-message").hidden = !hasPending;
+  byId("retry-message").hidden = !hasPending || view.conversation?.status === "RUNNING";
   byId("retry-message").disabled = busy || waiting;
   for (const button of document.querySelectorAll("[data-prompt]")) button.disabled = message.disabled;
 }
@@ -324,24 +389,37 @@ async function createConversation() {
 async function loadConversation() {
   if (!view.saved.conversationId) return;
   view.conversationUnavailable = true;
+  let conversation;
   try {
-    view.conversation = await api(conversationPath());
+    conversation = await api(conversationPath());
   } catch (error) {
     if (error.status !== 404) throw error;
-    view.conversation = null;
+    conversation = null;
     view.turn = null;
     delete view.saved.conversationId;
     delete view.saved.messageId;
     delete view.saved.pendingMessage;
     save();
   }
+  const pendingId = view.saved.pendingMessage?.body.client_message_id;
+  if (pendingId && (view.turn?.client_message_id !== pendingId || view.turn.status === "RUNNING")) {
+    // 核查期间后台可能已完成该轮。重新取快照，避免回显和已保存消息同时出现。
+    await lookupTurn();
+    if (view.turn?.client_message_id === pendingId && view.turn.status !== "RUNNING") {
+      conversation = await api(conversationPath());
+    }
+  }
+  if (pendingId && view.turn?.client_message_id === pendingId && view.turn.status !== "RUNNING") {
+    delete view.saved.pendingMessage;
+    save();
+  }
+  view.conversation = conversation;
   view.conversationUnavailable = false;
 }
 
 function rememberTurn(turn) {
   view.turn = turn;
   view.saved.messageId = turn.client_message_id;
-  delete view.saved.pendingMessage;
   save();
 }
 
@@ -361,6 +439,7 @@ async function submitTurn(pending) {
   save();
   view.conversationUnavailable = true;
   let notice;
+  let checkResult = false;
   try {
     const turn = await api(`${conversationPath()}/${pending.endpoint}`, {
       method: "POST", body: pending.body, timeout: 70000,
@@ -371,8 +450,7 @@ async function submitTurn(pending) {
       rememberTurn(error.payload);
       notice = error.message;
     } else if ([0, 200, 202].includes(error.status) || error.status >= 500) {
-      await lookupTurn();
-      notice = view.saved.pendingMessage ? "暂未查到消息结果。可以用原消息重试。" : "已核查本轮消息状态。";
+      checkResult = true;
     } else {
       if (error.status === 401) throw error;
       delete view.saved.pendingMessage;
@@ -381,16 +459,33 @@ async function submitTurn(pending) {
     }
   }
   await loadConversation();
+  view.sending = null;
+  render();
   await loadTickets();
+  if (checkResult) return view.turn?.client_message_id === pending.body.client_message_id
+    ? "已核查本轮消息状态。" : "暂未查到消息结果。可以用原消息重试。";
   return notice;
 }
 
-function sendTurn(endpoint, fields) {
-  return run("正在处理，请稍候…", async () => {
-    if (!view.conversation) await createConversation();
-    if (endpoint === "messages") byId("message").value = "";
-    return submitTurn({ endpoint, body: { client_message_id: crypto.randomUUID(), ...fields } });
+function showAndSubmitTurn(pending) {
+  return run("", async () => {
+    view.sending = pending;
+    const message = byId("message");
+    if (pending.endpoint === "messages") message.value = "";
+    render();
+    try {
+      if (!view.conversation) await createConversation();
+      return await submitTurn(pending);
+    } finally {
+      view.sending = null;
+      const succeeded = view.turn?.client_message_id === pending.body.client_message_id && view.turn.status === "SUCCEEDED";
+      if (pending.endpoint === "messages" && !view.saved.pendingMessage && !succeeded) message.value = pending.body.message;
+    }
   });
+}
+
+function sendTurn(endpoint, fields) {
+  return showAndSubmitTurn({ endpoint, body: { client_message_id: crypto.randomUUID(), ...fields } });
 }
 
 function submitted(ticketId) {
@@ -493,7 +588,7 @@ mobileSidebar.addEventListener("click", (event) => {
 for (const button of document.querySelectorAll("[data-prompt]")) {
   button.addEventListener("click", () => {
     const message = byId("message");
-    if (!message.value.trim()) message.value = button.dataset.prompt;
+    message.value = button.dataset.prompt;
     message.focus();
     syncControls();
   });
@@ -512,7 +607,7 @@ byId("new-conversation").addEventListener("click", () => {
     byId("message").value = "";
   });
 });
-byId("retry-message").addEventListener("click", () => run("正在核查原消息…", () => submitTurn(view.saved.pendingMessage)));
+byId("retry-message").addEventListener("click", () => showAndSubmitTurn(view.saved.pendingMessage));
 byId("confirm").addEventListener("click", confirmProposal);
 byId("cancel").addEventListener("click", () => run("正在取消方案…", async () => {
   const proposalId = view.conversation.proposal.proposal_id;

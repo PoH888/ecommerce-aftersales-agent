@@ -1,12 +1,13 @@
 import json
 from asyncio import timeout_at
-from datetime import UTC, datetime
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
-from typing import Any, Literal
+from datetime import UTC, datetime
 from time import perf_counter
+from typing import Any, Literal
+from uuid import uuid4
 
 import httpx
-from collections.abc import Awaitable
 
 from opentelemetry.trace import get_current_span
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -15,6 +16,7 @@ from app.agent.model_client import (
     ModelResponse,
     ModelResponseError,
     ModelRetryableError,
+    ToolCall,
     build_assistant_tool_message,
     build_tool_result_message,
     request_model_async,
@@ -35,11 +37,13 @@ from app.agent.aftersales_turn import (
     AFTERSALES_TOOL_NAME,
     handle_aftersales_follow_up,
     handle_aftersales_input,
+    product_name_from_order_reply,
 )
 from app.agent.conversation import ConversationState
 from app.agent.execution_budget import TurnBudget, TurnLimitError
 from app.agent.question_routing import ActionKind, classify_question_for_turn
 from app.agent.consultation_turn import answer_consultation
+from app.agent.planning import is_task_follow_up, run_task_plan
 
 
 def _prepare_model_input(
@@ -117,6 +121,7 @@ class _TurnState:
     latest_candidate_orders: list[dict[str, Any]] | None = None
     has_query_result: bool = False
     failed_query_calls: dict[tuple[str, str], str] = field(default_factory=dict)
+    tool_results: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     @property
     def remaining_tool_calls(self) -> int:
@@ -188,6 +193,7 @@ async def _execute_tool_batch(
     aftersales_draft: ConversationState | None = None,
     user_message: str = "",
     now: datetime | None = None,
+    offload_reads: bool = False,
 ) -> str | None:
     """顺序执行本批工具、回填结果，并按需采集工具事件。
 
@@ -206,6 +212,7 @@ async def _execute_tool_batch(
         aftersales_draft: 本轮使用的临时售后会话，普通查单时为 None。
         user_message: 本轮用户原文，供售后工具核对订单和描述。
         now: 调用方指定的带时区业务时间。None 表示由业务函数读取当前时间。
+        offload_reads: 规划执行器传入时允许同步查询与独立步骤重叠。
 
     Returns:
         售后工具生成的本轮答复。
@@ -332,6 +339,7 @@ async def _execute_tool_batch(
                         demo_data=demo_data,
                         now=now,
                         session_factory=session_factory,
+                        **({"offload_sync": True} if offload_reads else {}),
                     ),
                     deadline=state.deadline,
                 )
@@ -352,6 +360,7 @@ async def _execute_tool_batch(
             state.messages.append(
                 build_tool_result_message(call.call_id, result)
             )
+            state.tool_results[call.call_id] = result
 
             # 只在候选筛选完成时更新列表。参数或资料有问题时，沿用此前的候选结果
             if call.name == "find_orders":
@@ -394,6 +403,139 @@ async def _execute_tool_batch(
 
     return aftersales_reply
 
+
+def _apply_aftersales_draft(conversation: ConversationState, draft: ConversationState) -> None:
+    """在售后工具成功返回后同步申请字段，保留会话的身份和历史。"""
+    conversation.intent = draft.intent
+    conversation.reason = draft.reason
+    conversation.order_selection = draft.order_selection
+    conversation.proposal = draft.proposal
+    conversation.displayed_order_batch = draft.displayed_order_batch
+    conversation.missing_fields[:] = draft.missing_fields
+
+
+async def _finish_aftersales_turn(
+    response: ModelResponse,
+    state: _TurnState,
+    *,
+    conversation: ConversationState,
+    user_message: str,
+    demo_data: DemoData | None,
+    session_factory: async_sessionmaker[AsyncSession] | None,
+    trace: TurnTrace | None,
+    now: datetime | None,
+    model_call_number: int | None = None,
+) -> str:
+    # 在同一份草稿中执行模型提取结果和直接核实的线索，避免失败时写回部分信息。
+    draft = replace(conversation, missing_fields=conversation.missing_fields.copy())
+    answer = await _execute_tool_batch(
+        response,
+        state,
+        current_user_id=conversation.user_id,
+        demo_data=demo_data,
+        session_factory=session_factory,
+        model_call_number=model_call_number,
+        trace=trace,
+        aftersales_draft=draft,
+        user_message=user_message,
+        now=now,
+    )
+    state.check_deadline()
+    if answer is None:
+        raise ModelResponseError("售后信息处理没有生成答复。")
+
+    _apply_aftersales_draft(conversation, draft)
+    conversation.messages.extend([
+        {"role": "user", "content": user_message},
+        {"role": "assistant", "content": answer},
+    ])
+    return answer
+
+
+async def _run_planned_turn(
+    client: httpx.AsyncClient,
+    settings: Settings,
+    user_message: str,
+    *,
+    conversation: ConversationState,
+    demo_data: DemoData | None,
+    session_factory: async_sessionmaker[AsyncSession] | None,
+    budget: TurnBudget,
+    trace: TurnTrace | None,
+    now: datetime | None,
+    before_application_change: Callable[[], Awaitable[None]] | None,
+) -> str:
+    """按共享预算执行只读计划，条件满足时复用售后工具和事务入口。"""
+    async def execute(
+        name: str, arguments: dict[str, str], model_call: int | None
+    ) -> dict[str, Any]:
+        call = ToolCall(call_id=uuid4().hex, name=name, arguments=arguments)
+        state = _TurnState(messages=[], budget=budget)
+        try:
+            await _execute_tool_batch(
+                ModelResponse(model=settings.model_name, tool_calls=[call]), state,
+                current_user_id=conversation.user_id, demo_data=demo_data,
+                session_factory=session_factory, model_call_number=model_call,
+                trace=trace, now=now, offload_reads=True,
+            )
+        except TimeoutError:
+            return {"ok": False, "error": {
+                "code": "TOOL_TIMEOUT", "message": "查询超时，请稍后重试。",
+            }}
+        return state.tool_results[call.call_id]
+
+    budget.check_deadline()
+    proposal = conversation.proposal
+    # 保护用户仍在补充或确认的申请，物流反馈在这时仅返回查询结果。
+    allow_logistics_proposal = not conversation.missing_fields and (
+        proposal is None or not proposal.is_active(now=datetime.now(UTC) if now is None else now)
+    )
+    outcome = await run_task_plan(
+        client, settings, user_message, pending=conversation.pending_task,
+        message_index=len(conversation.messages), budget=budget, trace=trace,
+        execute=execute, allow_logistics_proposal=allow_logistics_proposal,
+    )
+    reply = outcome.reply
+    application = outcome.application
+    draft = None
+    if application is not None:
+        # 此处才进入既有申请事务，条件不成立的查询不作废原方案。
+        budget.check_deadline()
+        if budget.remaining_tool_calls < 1:
+            raise TurnLimitError("本轮没有剩余工具次数生成方案。")
+        if before_application_change is not None:
+            await before_application_change()
+        conversation.invalidate_proposal()
+        draft = replace(
+            conversation, intent=application.intent, reason=application.reason,
+            order_selection=application.selection, proposal=None,
+            displayed_order_batch=None, missing_fields=[],
+        )
+        state = _TurnState(messages=[], budget=budget)
+        response = ModelResponse(model=settings.model_name, tool_calls=[ToolCall(
+            call_id=uuid4().hex, name=AFTERSALES_TOOL_NAME,
+            arguments={"intent": application.intent},
+        )])
+        answer = await _execute_tool_batch(
+            response, state, current_user_id=conversation.user_id, demo_data=demo_data,
+            session_factory=session_factory, trace=trace, aftersales_draft=draft,
+            user_message=user_message, now=now,
+        )
+        if answer is None:
+            raise ModelResponseError("售后信息处理没有生成答复。")
+        reply = f"{reply}\n{answer}" if reply else answer
+
+    budget.check_deadline()
+    if draft is not None:
+        _apply_aftersales_draft(conversation, draft)
+    conversation.pending_task = outcome.pending
+    conversation.messages.extend([
+        {"role": "user", "content": user_message},
+        {"role": "assistant", "content": reply},
+    ])
+    return reply
+
+
 async def run_agent_turn(
     client: httpx.AsyncClient,
     settings: Settings,
@@ -409,6 +551,7 @@ async def run_agent_turn(
     now: datetime | None = None,
     budget: TurnBudget | None = None,
     business_action: ActionKind | None = None,
+    before_application_change: Callable[[], Awaitable[None]] | None = None,
 ) -> str:
     """处理一次用户输入，并按需采集模型请求事件。
     
@@ -428,6 +571,7 @@ async def run_agent_turn(
         budget: 整轮共用的预算。None表示兼容独立调用，在此创建一次。
         business_action: 分流阶段确定的业务动作；NONE不能进入本函数。
             None表示保留原调用方式，咨询和无关问题由外层直接处理。
+        before_application_change: 持久化入口提供的事务回调，仅在条件计划开始办理时执行。
 
     Returns:
         本轮给用户的答复或追问。
@@ -458,6 +602,15 @@ async def run_agent_turn(
         candidate_orders = conversation.candidate_orders
         aftersales_only = (
             conversation.intent is not None or bool(conversation.missing_fields)
+        )
+
+    if business_action == "PLAN_TASK":
+        if conversation is None or not user_message.strip():
+            raise ValueError("规划任务需要当前会话和用户消息。")
+        return await _run_planned_turn(
+            client, settings, user_message, conversation=conversation,
+            demo_data=demo_data, session_factory=session_factory, budget=budget,
+            trace=trace, now=now, before_application_change=before_application_change,
         )
 
     messages, tools = _prepare_model_input(user_message, history=history)
@@ -533,6 +686,21 @@ async def run_agent_turn(
         messages=messages,
         budget=budget,
     )
+
+    if aftersales_only and conversation is not None:
+        product_reply = product_name_from_order_reply(
+            user_message, conversation=conversation, demo_data=demo_data,
+        )
+        if product_reply is not None:
+            response = ModelResponse(model=settings.model_name, tool_calls=[ToolCall(
+                call_id=uuid4().hex,
+                name=AFTERSALES_TOOL_NAME,
+                arguments={"product_name": product_reply},
+            )])
+            return await _finish_aftersales_turn(
+                response, state, conversation=conversation, user_message=user_message,
+                demo_data=demo_data, session_factory=session_factory, trace=trace, now=now,
+            )
 
     # 保存最近一批查询的错误说明。模型结束时用它回答只有失败结果的查询。
     query_error_reply: str | None = None
@@ -633,41 +801,11 @@ async def run_agent_turn(
                     continue
                 raise ModelResponseError("本轮需要一次独立的售后信息提取。")
 
-            # 创建临时会话 draft。本轮失败时不把处理到一半的信息写回
-            # replace()：创建 dataclass 对象的浅拷贝
-            draft = replace(conversation, missing_fields=conversation.missing_fields.copy())
-            answer = await _execute_tool_batch(
-                response,
-                state,
-                current_user_id=current_user_id,
-                demo_data=demo_data,
-                session_factory=session_factory,
+            return await _finish_aftersales_turn(
+                response, state, conversation=conversation, user_message=user_message,
+                demo_data=demo_data, session_factory=session_factory, trace=trace, now=now,
                 model_call_number=model_call_number,
-                trace=trace,
-                aftersales_draft=draft,
-                user_message=user_message,
-                now=now,
             )
-            state.check_deadline()
-            if answer is None:
-                raise ModelResponseError("售后信息处理没有生成答复。")
-
-            # 保存已完成的申请信息和用户实际看到的答复，供下轮继续
-            conversation.intent = draft.intent
-            conversation.reason = draft.reason
-            conversation.order_selection = draft.order_selection
-            # 为同步本轮完成后的方案状态，写回临时会话中的方案
-            # 查到已有工单时，None 表示清除旧的待确认方案入口
-            conversation.proposal = draft.proposal
-            conversation.displayed_order_batch = draft.displayed_order_batch
-            conversation.missing_fields[:] = draft.missing_fields
-            conversation.messages.extend(
-                [
-                    state.messages[turn_start_index],
-                    {"role": "assistant", "content": answer},
-                ]
-            )
-            return answer
 
         # 模型结束调用时，选择用户实际看到的答复。
         if not response.tool_calls:
@@ -770,6 +908,10 @@ async def run_conversation_turn(
     # 分类也属于本轮处理，必须在首次await前占用会话。
     conversation.status = "RUNNING"
     try:
+        if conversation.pending_task is not None and not is_task_follow_up(
+            user_message, conversation.pending_task,
+        ):
+            conversation.pending_task = None
         decision = await classify_question_for_turn(
             client,
             settings,
@@ -832,7 +974,7 @@ async def run_conversation_turn(
     proposal = conversation.proposal
     if proposal is not None and proposal.is_active(now=checked_at):
         conversation.status = "WAITING_FOR_CONFIRMATION"
-    elif conversation.missing_fields:
+    elif conversation.missing_fields or conversation.pending_task is not None:
         conversation.status = "WAITING_FOR_INPUT"
     else:
         conversation.status = "IDLE"

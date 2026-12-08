@@ -1,4 +1,5 @@
 import json
+import re
 from asyncio import get_running_loop
 from typing import Any, Literal, Self
 
@@ -23,6 +24,10 @@ from app.services.consultation_search import ConsultationChunk
 
 
 EvidenceStatus = Literal["FULL", "PARTIAL", "NONE"]
+_QUESTION_MARKER = re.compile(
+    r"[？?]|请问|多久|多长|多少|何时|是否|能否|能不能|可不可以|怎么|如何|什么|"
+    r"几(?:天|小时|周|个月)|哪(?:里|个|种|些|笔)|[吗么呢]\s*[。！.!]?$"
+)
 
 
 class EvidenceCitation(BaseModel):
@@ -238,6 +243,20 @@ async def assess_evidence(
         raise ModelResponseError("证据判断结果结构无效。") from error
 
     validate_evidence_assessment(assessment, user_message, matches)
+
+    # 办理语句可能带订单和原因，证据判断容易把整句多列为一个无法回答的问点。
+    # 只排除与已识别动作重叠的陈述，保留有询问含义的问点和已核验的引用。
+    if action_text is not None and len(assessment.points) > 1:
+        action = action_text.strip("。！.! \t\r\n")
+        if action:
+            points = [
+                point for point in assessment.points
+                if point.has_sufficient_evidence
+                or action not in point.question
+                or _QUESTION_MARKER.search(point.question)
+            ]
+            if points:
+                assessment = EvidenceAssessment(points=points)
     return assessment, response
 
 

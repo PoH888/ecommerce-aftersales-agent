@@ -11,7 +11,9 @@ from app.data.loader import DemoData
 _ORDER_ID = r"order_[A-Za-z0-9_-]+"
 _ORDER_ID_TOKEN = re.compile(rf"(?<![A-Za-z0-9_-]){_ORDER_ID}")
 _ORDER_ID_REPLY = re.compile(
-    rf"(?:(?:选择|改选|改成|就是|选)\s*)?({_ORDER_ID})(?:\s*(?:这笔订单|这单))?"
+    rf"(?:(?:选择|改选|改成|就是|选)\s*)?"
+    rf"(?:(?:我的)?订单(?:号)?\s*(?:(?:是|为)\s*)?[：:]?\s*)?"
+    rf"({_ORDER_ID})(?:\s*(?:这笔订单|这单))?"
 )
 
 # 只匹配整条序号回复，避免把商品名或数量中的数字当成选单序号
@@ -167,6 +169,23 @@ def mentioned_order_ids(user_message: str) -> set[str]:
     return set(_ORDER_ID_TOKEN.findall(user_message))
 
 
+def is_order_number_reply(reply: str) -> bool:
+    """判断回复是否只含选单序号，包括超出候选范围的序号。"""
+    return _ORDER_NUMBER_REPLY.fullmatch(reply) is not None
+
+
+def order_id_from_reply(
+    user_message: str, displayed_batch: OrderCandidateBatch | None
+) -> str | None:
+    """提取选单回复中的编号，归属由执行该编号的工具核对。"""
+    reply = user_message.strip().rstrip("。！？.!?").rstrip()
+    order_id = _order_id_from_number(reply, displayed_batch)
+    if order_id is not None:
+        return order_id
+    match = _ORDER_ID_REPLY.fullmatch(reply)
+    return match.group(1) if match is not None else None
+
+
 def resolve_order_selection(
     user_message: str,
     *,
@@ -198,13 +217,9 @@ def resolve_order_selection(
         return None, "AMBIGUOUS_ORDER"
 
     # 优先按候选批次解释序号。无法解释时，再检查用户是否写了完整编号
-    order_id = _order_id_from_number(reply, displayed_batch)
-    if order_id is None:
-        match = _ORDER_ID_REPLY.fullmatch(reply)
-        if match is not None:
-            order_id = match.group(1)
-        elif proposed_order_id is not None and mentioned_ids == {proposed_order_id}:
-            order_id = proposed_order_id
+    order_id = order_id_from_reply(reply, displayed_batch)
+    if order_id is None and proposed_order_id is not None and mentioned_ids == {proposed_order_id}:
+        order_id = proposed_order_id
 
     if order_id is None and not mentioned_ids:
         return None, None

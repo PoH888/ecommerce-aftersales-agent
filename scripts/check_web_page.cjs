@@ -69,6 +69,7 @@ async function snapshot(page, result) {
 async function choose(page, order) {
   const options = page.locator("#candidate-list button");
   assert.equal(await options.count(), 2);
+  assert.doesNotMatch(await page.locator("#messages .assistant").last().innerText(), /购买时间：|请回复序号/);
   const [response] = await Promise.all([
     page.waitForResponse((item) => item.url().endsWith("/selection") && item.request().method() === "POST"),
     options.filter({ hasText: order }).click(),
@@ -91,7 +92,8 @@ async function viewSource(page, clause, pattern) {
 }
 
 async function viewTicket(page, ticket, fromList = false) {
-  const button = fromList ? page.locator("#tickets button").filter({ hasText: ticket.id }) : page.locator("#submitted-ticket");
+  const button = fromList ? page.locator("#tickets").getByTitle(`工单编号 ${ticket.id}`, { exact: true }) : page.locator("#submitted-ticket");
+  if (fromList) assert.match(await button.innerText(), /工单编号 [a-f0-9]{8}…[a-f0-9]{4}$/);
   await button.click();
   await page.locator("#details[open]").waitFor();
   const text = await page.locator("#detail-body").innerText();
@@ -160,7 +162,7 @@ async function live(browser) {
   pass("复用 M3 用户消息，核对身份与正式提交边界");
 
   await account(page, "user_b");
-  assert.equal((await page.locator("#tickets").innerText()).includes(returned.id), false);
+  assert.equal(await page.locator("#tickets").getByTitle(`工单编号 ${returned.id}`, { exact: true }).count(), 0);
   assert.equal(await page.locator("#messages .body").count(), 0);
   const request = await send(page, "我要申请物流异常，订单 order_b_002，原因是物流四天没更新。");
   assert.ok(request.body.model_calls > 0);
@@ -215,10 +217,55 @@ async function startMessage(page, message) {
 async function faults(browser) {
   const a = await open(browser, "user_a");
   const b = await open(browser, "user_b");
-  await send(a, "检查纯文本");
+  assert.equal(await a.locator("h1").innerText(), "电商售后工单助手");
+  const disclaimer = a.locator("#chat-scroll .assistant-disclaimer");
+  assert.equal(await disclaimer.innerText(), "电商售后工单助手 可能会出错，请核查重要信息。");
+  const footer = await disclaimer.boundingBox();
+  const scroll = await a.locator("#chat-scroll").boundingBox();
+  const composer = await a.locator("#message-form").boundingBox();
+  assert.ok(Math.abs(footer.y + footer.height - (scroll.y + scroll.height)) < 1);
+  assert.ok(footer.y + footer.height <= composer.y);
+  const startHeading = a.locator("#start-heading");
+  const titleText = "需要什么售后帮助";
+  assert.equal(await startHeading.innerText(), `${titleText}？`);
+  const heading = await startHeading.boundingBox();
+  const icon = await a.locator("#chat-start .app-mark").boundingBox();
+  const textCenter = await startHeading.evaluate((node, length) => {
+    const range = document.createRange();
+    range.setStart(node.firstChild, 0);
+    range.setEnd(node.firstChild, length);
+    const { x, width } = range.getBoundingClientRect();
+    return x + width / 2;
+  }, titleText.length);
+  assert.ok(heading.y >= icon.y + icon.height);
+  assert.ok(Math.abs(textCenter - (icon.x + icon.width / 2)) < 1);
+  await a.getByRole("button", { name: /申请退货/ }).click();
+  assert.equal(await a.locator("#message").inputValue(), "我想退蓝牙耳机。");
+  await a.getByRole("button", { name: /处理物流异常/ }).click();
+  assert.equal(await a.locator("#message").inputValue(), "我的物流四天没更新了。");
+
+  let releaseCreation;
+  const holdCreation = new Promise((resolve) => { releaseCreation = resolve; });
+  await a.route("**/api/conversations", async (route) => {
+    await holdCreation;
+    await route.continue();
+  }, { times: 1 });
+  const sending = send(a, "检查纯文本");
+  try {
+    await a.locator("#messages .thinking").waitFor();
+    assert.equal(await a.locator("#messages .user .body").innerText(), "检查纯文本");
+    assert.equal(await a.locator("#messages .thinking .body").innerText(), "正在思考");
+    assert.equal(await a.locator("#notice").innerText(), "");
+  } finally {
+    releaseCreation();
+    await sending;
+  }
+  assert.equal(await a.locator("#messages .user").count(), 1);
+  assert.equal(await a.locator("#messages .thinking").count(), 0);
+  assert.match(await a.locator("#summary").innerText(), /^处理完成\n模型调用 \d+ 次\n工具调用 \d+ 次$/);
   assert.match(await a.locator("#messages").innerText(), /<b>模型返回的原文<\/b>/);
   assert.equal(await a.locator("#messages b").count(), 0);
-  pass("模型输出中的标记按纯文本显示");
+  pass("示例可切换，首条消息即时显示，回复后回显不重复且保留纯文本");
 
   await a.route("**/messages", (route) => route.abort("failed"), { times: 1 });
   const lostMessage = await startMessage(a, "等待中的重复消息");
@@ -230,10 +277,12 @@ async function faults(browser) {
   ]);
   assert.deepEqual(retry.postDataJSON(), original);
   const turnUrl = await waitRunning(a, retry);
-  assert.match(await a.locator("#notice").innerText(), /正在核查原消息/);
+  assert.equal(await a.locator("#messages .thinking .body").innerText(), "正在思考");
+  assert.equal(await a.locator("#notice").innerText(), "");
   assert.equal((await post(a, retry.url(), original)).status(), 202);
   assert.equal((await post(a, retry.url(), { ...original, client_message_id: randomUUID() })).status(), 409);
   await ready(a);
+  assert.equal(await a.locator("#messages .user .body").filter({ hasText: original.message }).count(), 1);
   const repeat = await post(a, retry.url(), original);
   assert.equal(repeat.status(), 200);
   assert.equal((await repeat.json()).duplicate, true);
@@ -243,6 +292,10 @@ async function faults(browser) {
   const started = await send(a, start);
   const selected = await choose(a, "order_a_001");
   const old = selected.proposal;
+  const reply = await a.locator("#messages .assistant").last().innerText();
+  assert.match(reply, /已生成待确认方案/);
+  assert.doesNotMatch(reply, /政策依据《|原文位置/);
+  await viewSource(a, "return_001", /168小时/);
   const oldUrl = `${origin}/api/proposals/${old.proposal_id}`;
   const editing = await startMessage(a, change);
   await waitRunning(a, editing);

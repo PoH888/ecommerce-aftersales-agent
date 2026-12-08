@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181c24" media="(prefers-color-scheme: dark)">
-  <title>电商售后助手</title>
+  <title>电商售后工单助手</title>
   <link rel="stylesheet" href="/assets/demo.css">
   <script src="/assets/demo.js" defer></script>
 </head>
@@ -50,7 +50,7 @@
                   title="显示或收起侧栏" aria-controls="desktop-sidebar" aria-expanded="true">
             <span class="icon sidebar-icon" aria-hidden="true"></span>
           </button>
-          <h1>电商售后助手</h1>
+          <h1>电商售后工单助手</h1>
         </div>
         <button id="refresh" type="button" class="icon-button quiet" aria-label="刷新状态" title="刷新状态">
           <span class="symbol" aria-hidden="true">↻</span>
@@ -83,7 +83,7 @@
           <div class="thread">
             <section id="chat-start" class="chat-start" aria-labelledby="start-heading">
               <span class="app-mark" aria-hidden="true"><span class="icon parcel-icon"></span></span>
-              <h2 id="start-heading" class="display-heading">需要什么售后帮助？</h2>
+              <h2 id="start-heading" class="display-heading">需要什么售后帮助<span class="heading-punctuation">？</span></h2>
               <p class="intro">描述遇到的问题，也可以从下面的示例开始。</p>
               <div class="prompts">
                 <button type="button" class="secondary prompt" data-prompt="我想退蓝牙耳机。">
@@ -130,6 +130,7 @@
               <div id="sources" class="action-list"></div>
             </section>
           </div>
+          <footer class="assistant-disclaimer">电商售后工单助手 可能会出错，请核查重要信息。</footer>
         </div>
 
         <div class="composer-dock">
@@ -139,7 +140,7 @@
               <label for="message" class="visually-hidden">你的消息</label>
               <textarea id="message" rows="2" maxlength="4000" required placeholder="描述你的售后问题…"></textarea>
               <button id="send" type="submit" class="icon-button send-button" aria-label="发送" title="发送">
-                <span class="symbol" aria-hidden="true">↑</span>
+                <span class="icon send-icon" aria-hidden="true"></span>
               </button>
               <button id="retry-message" type="button" class="secondary" hidden>用原消息重试</button>
             </form>

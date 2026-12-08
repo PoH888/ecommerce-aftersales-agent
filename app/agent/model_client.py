@@ -420,6 +420,7 @@ async def request_model_async(
     *,
     deadline: float,
     tool_choice: Literal["auto", "required"] = "auto",
+    max_tokens: int | None = None,
 ) -> ModelResponse:
     """在本次等待上限和本轮总时限内发起一次模型请求。
 
@@ -431,6 +432,7 @@ async def request_model_async(
         deadline: 调用方用事件循环时钟计算的本轮总截止点。
         tool_choice: 有工具时使用的调用方式。auto 由模型决定是否调用，
             required 要求模型发起工具调用。
+        max_tokens: 本次响应的生成上限。为 None 时使用服务端默认值。
 
     Returns:
         校验通过的模型回复，供运行时回答用户或执行工具。
@@ -446,6 +448,9 @@ async def request_model_async(
     url, headers, payload = _build_model_request_parts(
         settings, messages, tools, tool_choice
     )
+
+    if max_tokens is not None:
+        payload["max_tokens"] = max_tokens
 
     # 用本轮总截止点和单次等待上限计算本次截止点
     loop = get_running_loop()

@@ -18,6 +18,15 @@ ConversationStatus = Literal[
     "INTERRUPTED",
 ]
 
+
+@dataclass(frozen=True)
+class PendingTask:
+    """保存等待用户选择订单的任务原文和已展示批次。"""
+
+    goal: str
+    batch: OrderCandidateBatch | None = None
+
+
 @dataclass
 class ConversationState:
     """保存同一用户在一段售后会话中的上下文。
@@ -36,6 +45,7 @@ class ConversationState:
         missing_fields: 当前需要用户补充的字段名，供决定下一问。
         displayed_order_batch: 当前实际展示给用户的待选批次，供下一轮解析序号。
         proposal: 本会话最近一次生成的方案。作废后保留记录，尚未生成时为 None。
+        pending_task: 等待用户补充订单的规划任务。
     """
     conversation_id: str
     user_id: str
@@ -50,6 +60,7 @@ class ConversationState:
     missing_fields: list[str] = field(default_factory=list)
     displayed_order_batch: OrderCandidateBatch | None = None
     proposal: Proposal | None = None
+    pending_task: PendingTask | None = None
 
     def invalidate_proposal(self) -> None:
         """使本会话当前的待确认方案失效。"""

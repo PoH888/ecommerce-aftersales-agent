@@ -152,7 +152,7 @@ class TurnTrace(BaseModel):
     ] | None = None
     business_action: Literal[
         "NONE", "READ_ONLY_QUERY", "UPDATE_APPLICATION",
-        "CANCEL_APPLICATION", "VIEW_PROPOSAL",
+        "CANCEL_APPLICATION", "VIEW_PROPOSAL", "PLAN_TASK",
     ] | None = None
     evidence_status: Literal["FULL", "PARTIAL", "NONE"] | None = None
     cited_sources: list[CitedSource] = Field(default_factory=list)

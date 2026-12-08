@@ -19,6 +19,7 @@ from app.agent.conversation_store import InMemoryConversationStore
 from app.agent.execution_budget import TurnBudget, TurnLimitError
 from app.agent.model_client import ModelTimeoutError
 from app.agent.order_selection import OrderCandidateChoice
+from app.agent.planning import is_task_follow_up
 from app.agent.prompts import ROUTED_TURN_PROMPT_SNAPSHOT
 from app.agent.question_routing import classify_question_for_turn
 from app.agent.runtime import ConversationBusyError, _await_tool_result, run_agent_turn
@@ -82,6 +83,7 @@ def _copy_conversation_content(
     target.order_selection = source.order_selection
     target.displayed_order_batch = source.displayed_order_batch
     target.proposal = source.proposal
+    target.pending_task = source.pending_task
 
     # 深复制嵌套列表，同时保留原列表引用，避免未完成副本连带修改真实会话
     target.messages[:] = deepcopy(source.messages)
@@ -239,6 +241,12 @@ async def run_persistent_conversation_turn(
             candidate_orders=deepcopy(conversation.candidate_orders),
             missing_fields=conversation.missing_fields.copy(),
         )
+        if draft.pending_task is not None and (
+            candidate_choice is not None or not is_task_follow_up(user_message, draft.pending_task)
+        ):
+            conversation.pending_task = None
+            draft.pending_task = None
+
         # 页面候选选择是明确的业务操作，直接进入售后处理，避免模型重新猜意图。
         decision = None
         if candidate_choice is None:
@@ -249,7 +257,8 @@ async def run_persistent_conversation_turn(
                 )
         action = decision.action if decision is not None else "UPDATE_APPLICATION"
 
-        if action == "UPDATE_APPLICATION":
+        async def begin_change() -> None:
+            nonlocal application_changed
             # 复用已登记轮次；旧方案作废先提交，后续处理失败也不能恢复其资格
             budget.check_deadline()
             with start_agent_span("db.application.change") as db_span:
@@ -270,6 +279,9 @@ async def run_persistent_conversation_turn(
             draft.invalidate_proposal()
             if cancellation is not None:
                 raise cancellation
+
+        if action == "UPDATE_APPLICATION":
+            await begin_change()
 
         answer = decision.reply if decision is not None else None
         if decision is not None and decision.needs_retrieval:
@@ -325,6 +337,7 @@ async def run_persistent_conversation_turn(
                 session_factory=session_factory, trace=trace,
                 conversation=draft, now=now, budget=budget,
                 business_action=action,
+                before_application_change=begin_change,
             )
             answer = (
                 f"{consultation_reply}\n\n{business_reply}"
@@ -390,7 +403,7 @@ async def run_persistent_conversation_turn(
         end_status: ConversationStatus
         if draft.proposal is not None and draft.proposal.is_active(now=checked_at):
             end_status = "WAITING_FOR_CONFIRMATION"
-        elif draft.missing_fields:
+        elif draft.missing_fields or draft.pending_task is not None:
             end_status = "WAITING_FOR_INPUT"
         else:
             end_status = "IDLE"

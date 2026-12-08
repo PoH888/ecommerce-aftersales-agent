@@ -1,4 +1,5 @@
 import json
+import re
 from time import perf_counter
 from typing import Any, Literal, Self
 
@@ -12,10 +13,14 @@ from pydantic import (
     model_validator,
 )
 
-from app.agent.aftersales_turn import classify_aftersales_follow_up
+from app.agent.aftersales_turn import (
+    classify_aftersales_follow_up,
+    product_name_from_order_reply,
+)
 from app.agent.conversation import AfterSalesIntent, ConversationState
 from app.agent.execution_budget import TurnBudget
 from app.agent.order_selection import mentioned_order_ids
+from app.agent.planning import direct_order_lookup, is_planning_command
 from app.agent.tools import get_order
 from app.agent.tracing import ModelCallTrace, TurnTrace
 from app.agent.model_client import (
@@ -34,9 +39,9 @@ RouteKind = Literal[
 # [与售后无关, 售后政策咨询, 业务操作, 同时包含咨询和业务操作, 意图不明确，需要追问]
 ActionKind = Literal[
     "NONE", "READ_ONLY_QUERY", "UPDATE_APPLICATION",
-    "CANCEL_APPLICATION", "VIEW_PROPOSAL",
+    "CANCEL_APPLICATION", "VIEW_PROPOSAL", "PLAN_TASK",
 ]
-# [无业务动作, 只读业务查询, 新建或修改申请, 取消申请, 查看处理方案]
+# [无业务动作, 只读业务查询, 新建或修改申请, 取消申请, 查看处理方案, 规划任务]
 
 
 class RoutingDecision(BaseModel):
@@ -70,6 +75,8 @@ class RoutingDecision(BaseModel):
         Raises:
             ValueError: 路线与动作、动作原文或直接答复相互矛盾。
         """
+        if self.action == "PLAN_TASK" and self.route != "BUSINESS_ACTION":
+            raise ValueError("规划任务须归入业务操作路线。")
         needs_action = self.route in {"BUSINESS_ACTION", "MIXED"}
 
         # 拒绝“纯咨询却要求修改申请”的矛盾结果，避免调度层误执行。
@@ -286,6 +293,28 @@ async def classify_question_for_turn(
         raise ValueError("用户问题不能为空。")
 
     budget.check_deadline()
+    lookup = direct_order_lookup(user_message)
+    awaiting_logistics_reason = (
+        conversation.intent == "LOGISTICS_EXCEPTION"
+        and "reason" in conversation.missing_fields
+        and not (mentioned_order_ids(user_message) - {conversation.selected_order_id})
+    )
+    has_application = (
+        conversation.intent is not None
+        or conversation.proposal is not None
+        or bool(conversation.missing_fields)
+    )
+    if (
+        is_planning_command(user_message, conversation.pending_task)
+        or (lookup == "get_logistics" and not awaiting_logistics_reason)
+        or (lookup == "get_order" and not has_application)
+    ):
+        if trace is not None:
+            trace.question_route = "BUSINESS_ACTION"
+            trace.business_action = "PLAN_TASK"
+        return RoutingDecision(
+            route="BUSINESS_ACTION", action="PLAN_TASK", action_text=user_message,
+        )
     if conversation.intent is not None or conversation.proposal is not None:
         operation = classify_aftersales_follow_up(user_message)
         if operation in {"CANCEL", "VIEW"}:
@@ -295,6 +324,14 @@ async def classify_question_for_turn(
                 trace.question_route = "BUSINESS_ACTION"
                 trace.business_action = action
             return RoutingDecision(route="BUSINESS_ACTION", action=action, action_text=user_message)
+
+    if product_name_from_order_reply(user_message, conversation=conversation, demo_data=demo_data) is not None:
+        if trace is not None:
+            trace.question_route = "BUSINESS_ACTION"
+            trace.business_action = "UPDATE_APPLICATION"
+        return RoutingDecision(
+            route="BUSINESS_ACTION", action="UPDATE_APPLICATION", action_text=user_message,
+        )
 
     for attempt in range(2):
         model_call_number = budget.take_model_call()
@@ -350,6 +387,14 @@ async def classify_question_for_turn(
                 ) or decision
 
         budget.check_deadline()
+        if decision.changes_application and re.search(
+            r"如果|假如|假设|要是|倘若|只有|只要|一旦|(?:^|[\s，。！？,.])若",
+            user_message,
+        ):
+            decision = RoutingDecision(
+                route="CLARIFY",
+                reply="请说明要核对的条件和订单。符合资格后可生成待确认方案。",
+            )
         if trace is not None:
             trace.question_route = decision.route
             trace.business_action = decision.action
